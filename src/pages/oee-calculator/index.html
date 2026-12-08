@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OEE Calculator: Availability, Performance, Quality</title>
+<meta name="description" content="Free OEE calculator. Enter planned time, downtime, ideal cycle time and counts to get availability, performance, quality, OEE and time lost to each.">
+<link rel="canonical" href="https://qmstools.flow360.tech/oee-calculator/">
+<meta property="og:title" content="OEE Calculator: Availability, Performance, Quality">
+<meta property="og:description" content="Free OEE calculator. Enter planned time, downtime, ideal cycle time and counts to get availability, performance, quality, OEE and time lost to each.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"OEE Calculator","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"url":"https://qmstools.flow360.tech/oee-calculator/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<main class="wrap">
+<h1>OEE calculator</h1>
+<p class="lead">Overall Equipment Effectiveness for a shift, a day or a month. Enter your numbers; results update as you type.</p>
+
+<section class="tool" data-tool="oee">
+  <form id="oee-form" novalidate>
+    <div class="row2">
+      <div><label for="planned">Planned production time <small>(minutes)</small></label><input id="planned" type="number" min="0" step="any" value="480"></div>
+      <div><label for="downtime">Downtime <small>(minutes)</small></label><input id="downtime" type="number" min="0" step="any" value="47"></div>
+    </div>
+    <label for="cycle">Ideal cycle time <small>(seconds per piece)</small></label><input id="cycle" type="number" min="0" step="any" value="1.0">
+    <div class="row2">
+      <div><label for="total">Total pieces <small>(including scrap and rework)</small></label><input id="total" type="number" min="0" step="1" value="19271"></div>
+      <div><label for="good">Good pieces</label><input id="good" type="number" min="0" step="1" value="18848"></div>
+    </div>
+    <button type="button" class="secondary no-print" id="print">Print / save as PDF</button>
+  </form>
+  <div aria-live="polite">
+    <div class="kpis">
+      <div class="kpi main"><div class="v" id="r-oee">–</div><div class="l">OEE</div></div>
+      <div class="kpi"><div class="v" id="r-a">–</div><div class="l">Availability</div></div>
+      <div class="kpi"><div class="v" id="r-p">–</div><div class="l">Performance</div></div>
+      <div class="kpi"><div class="v" id="r-q">–</div><div class="l">Quality</div></div>
+      <div class="kpi"><div class="v" id="r-run">–</div><div class="l">Run time (min)</div></div>
+    </div>
+    <h2 style="margin-top:1em;font-size:1.05rem">Where the time went</h2>
+    <table><tbody id="losses"></tbody></table>
+    <div id="msg" class="msg"></div>
+  </div>
+</section>
+
+<h2>How to use it</h2>
+<ol>
+  <li><strong>Planned production time</strong>: the time the machine was scheduled to run, after planned breaks.</li>
+  <li><strong>Downtime</strong>: all stops inside that time (breakdowns, changeovers, waiting for material).</li>
+  <li><strong>Ideal cycle time</strong>: the fastest possible time for one piece on this machine, from the machine rating or the best sustained rate you have seen.</li>
+  <li><strong>Total and good pieces</strong>: everything produced, and what passed first time without rework.</li>
+</ol>
+
+<h2 data-section="formula">Formula</h2>
+<pre class="formula">Run time      = Planned production time − Downtime
+Availability  = Run time ÷ Planned production time
+Performance   = (Ideal cycle time × Total pieces) ÷ Run time
+Quality       = Good pieces ÷ Total pieces
+OEE           = Availability × Performance × Quality</pre>
+<p>OEE also equals fully productive time (good pieces × ideal cycle time) divided by planned production time, so the four rows in "Where the time went" always add up to the planned time.</p>
+
+<h2 data-section="example">Worked example</h2>
+<p>A machine is scheduled for 252 hours. It runs for 162.75 hours, so 89.25 hours are downtime. At an ideal 60 seconds per piece it could have made 9,765 pieces in that run time. It made 8,300, of which 8,000 were good.</p>
+<table>
+  <tr><th>Factor</th><th>Calculation</th><th>Result</th></tr>
+  <tr><td>Availability</td><td>162.75 ÷ 252</td><td>64.6%</td></tr>
+  <tr><td>Performance</td><td>(60 s × 8,300) ÷ (162.75 h × 3,600 s)</td><td>85.0%</td></tr>
+  <tr><td>Quality</td><td>8,000 ÷ 8,300</td><td>96.4%</td></tr>
+  <tr><td>OEE</td><td>0.646 × 0.850 × 0.964</td><td>52.9%</td></tr>
+</table>
+<p class="note">Enter 15120 planned minutes, 5355 downtime minutes, 60 s ideal cycle, 8300 total and 8000 good to reproduce it above.</p>
+
+<h2 data-section="sources">Sources</h2>
+<ul>
+  <li>Formulas and the worked example inputs: <a href="https://evocon.com/kb/how-to-calculate-oee-formulas-examples" rel="nofollow">Evocon, "How to calculate OEE"</a>. The OEE result (52.9%) is our multiplication of the three factors shown there.</li>
+</ul>
+</main>
+<!--FOOTER-->
+<script type="module">
+import { calculateOee } from '/assets/js/lib/oee.js';
+const $ = (id) => document.getElementById(id);
+const pct = (x) => (x * 100).toFixed(1) + '%';
+const min = (x) => x.toLocaleString('en-IN', { maximumFractionDigits: 1 });
+function run() {
+  const r = calculateOee({
+    plannedMinutes: parseFloat($('planned').value), downtimeMinutes: parseFloat($('downtime').value),
+    idealCycleSeconds: parseFloat($('cycle').value), totalCount: parseFloat($('total').value), goodCount: parseFloat($('good').value),
+  });
+  const msg = $('msg');
+  if (!r.ok) {
+    ['r-oee','r-a','r-p','r-q','r-run'].forEach((id) => $(id).textContent = '–');
+    $('losses').innerHTML = ''; msg.className = 'msg err'; msg.textContent = r.errors.join('. ') + '.'; return;
+  }
+  $('r-oee').textContent = pct(r.oee); $('r-a').textContent = pct(r.availability);
+  $('r-p').textContent = pct(r.performance); $('r-q').textContent = pct(r.quality); $('r-run').textContent = min(r.runMinutes);
+  const l = r.losses, planned = parseFloat($('planned').value);
+  const rows = [['Fully productive time', l.fullyProductiveMinutes], ['Lost to downtime (availability)', l.availabilityMinutes],
+    ['Lost to slow running (performance)', l.performanceMinutes], ['Lost to defects (quality)', l.qualityMinutes]];
+  $('losses').innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td>${min(v)} min</td><td>${pct(v / planned)}</td></tr>`).join('');
+  msg.className = r.warnings.length ? 'msg warn' : 'msg'; msg.textContent = r.warnings.join(' ');
+}
+document.getElementById('oee-form').addEventListener('input', run);
+document.getElementById('print').addEventListener('click', () => window.print());
+run();
+</script>
+</body>
+</html>

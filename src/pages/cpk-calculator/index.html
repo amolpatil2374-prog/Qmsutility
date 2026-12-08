@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cp Cpk Calculator from Raw Data (with Pp, Ppk)</title>
+<meta name="description" content="Paste measurements from Excel and get Cp, Cpk, Pp, Ppk, mean, sigma and a histogram against your spec limits. Free, and your data stays in your browser.">
+<link rel="canonical" href="https://qmstools.flow360.tech/cpk-calculator/">
+<meta property="og:title" content="Cp Cpk Calculator from Raw Data (with Pp, Ppk)">
+<meta property="og:description" content="Paste measurements from Excel and get Cp, Cpk, Pp, Ppk and a histogram. Free, and your data stays in your browser.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Cp Cpk Calculator","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"url":"https://qmstools.flow360.tech/cpk-calculator/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<main class="wrap">
+<h1>Cp / Cpk calculator from raw data</h1>
+<p class="lead">Paste a column of measurements, in the order they were taken, and enter your specification limits. Leave one limit empty for a one-sided spec.</p>
+
+<section class="tool" data-tool="cpk">
+  <form id="cpk-form" novalidate>
+    <label for="data">Measurements <small>(paste from Excel: one per line, or separated by spaces/commas)</small></label>
+    <textarea id="data" spellcheck="false">10.02
+9.98
+10.05
+10.01
+9.97
+10.03
+10.00
+9.99
+10.04
+10.02
+9.96
+10.01
+10.03
+9.98
+10.00
+10.02
+9.99
+10.01
+10.04
+9.97
+10.00
+10.02
+10.01
+9.98
+10.03
+10.00
+9.99
+10.02
+10.01
+10.00</textarea>
+    <div class="row2">
+      <div><label for="lsl">Lower spec limit (LSL)</label><input id="lsl" type="number" step="any" value="9.90"></div>
+      <div><label for="usl">Upper spec limit (USL)</label><input id="usl" type="number" step="any" value="10.10"></div>
+    </div>
+    <button type="button" class="secondary no-print" id="print">Print / save as PDF</button>
+  </form>
+  <div aria-live="polite">
+    <div class="kpis">
+      <div class="kpi"><div class="v" id="r-cp">–</div><div class="l">Cp (within)</div></div>
+      <div class="kpi"><div class="v" id="r-cpk">–</div><div class="l">Cpk (within)</div></div>
+      <div class="kpi"><div class="v" id="r-pp">–</div><div class="l">Pp (overall)</div></div>
+      <div class="kpi"><div class="v" id="r-ppk">–</div><div class="l">Ppk (overall)</div></div>
+    </div>
+    <table style="margin-top:10px"><tbody id="stats"></tbody></table>
+    <div id="hist" style="margin-top:10px"></div>
+    <div id="msg" class="msg"></div>
+  </div>
+</section>
+
+<h2>How to read the results</h2>
+<ul>
+  <li><strong>Cp / Pp</strong> compare the width of your tolerance with the spread of the process. They ignore where the process is centred.</li>
+  <li><strong>Cpk / Ppk</strong> take centring into account: they use the distance from the mean to the nearer limit.</li>
+  <li><strong>Within</strong> (Cp, Cpk) uses short-term variation from consecutive measurements. <strong>Overall</strong> (Pp, Ppk) uses the standard deviation of all values. A large gap between them suggests the process drifted during the period.</li>
+  <li>The indices assume the data is roughly normal and the process is stable. Check a control chart before relying on them. Customer requirements for the minimum Cpk vary, so use the figure in your customer's quality manual.</li>
+</ul>
+
+<h2 data-section="formula">Formula</h2>
+<pre class="formula">Cp  = (USL − LSL) ÷ (6σ)
+Cpu = (USL − mean) ÷ (3σ)
+Cpl = (mean − LSL) ÷ (3σ)
+Cpk = min(Cpu, Cpl)
+
+Within σ  (for Cp, Cpk) = average moving range ÷ 1.128
+Overall σ (for Pp, Ppk) = sample standard deviation (n − 1)</pre>
+
+<h2 data-section="example">Worked example</h2>
+<p>A characteristic has USL = 20 and LSL = 8. The process mean is 16 and σ is 2.</p>
+<table>
+  <tr><th>Index</th><th>Calculation</th><th>Result</th></tr>
+  <tr><td>Cp</td><td>(20 − 8) ÷ (6 × 2)</td><td>1.00</td></tr>
+  <tr><td>Cpu</td><td>(20 − 16) ÷ (3 × 2)</td><td>0.67</td></tr>
+  <tr><td>Cpl</td><td>(16 − 8) ÷ (3 × 2)</td><td>1.33</td></tr>
+  <tr><td>Cpk</td><td>min(0.67, 1.33)</td><td>0.67</td></tr>
+</table>
+<p>The spread would just fit the tolerance (Cp = 1.00), but the process sits close to the upper limit, so Cpk is only 0.67. Centring the process would raise Cpk towards Cp.</p>
+
+<h2 data-section="sources">Sources</h2>
+<ul>
+  <li>Cp, Cpk, Cpu, Cpl formulas and the worked example: <a href="https://itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm">NIST/SEMATECH e-Handbook of Statistical Methods, 6.1.6 Process capability</a>.</li>
+  <li>Moving range ÷ 1.128 (d2 for n = 2): <a href="https://itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm">NIST/SEMATECH e-Handbook, 6.3.2.2 Individuals control charts</a>.</li>
+</ul>
+</main>
+<!--FOOTER-->
+<script type="module">
+import { parseValues, capability } from '/assets/js/lib/capability.js';
+const $ = (id) => document.getElementById(id);
+const f = (x, d = 2) => (x === null || x === undefined ? '–' : x.toFixed(d));
+const num = (id) => { const v = $(id).value.trim(); return v === '' ? null : Number(v); };
+function histogram(values, lsl, usl) {
+  const lo = Math.min(...values, lsl ?? Infinity), hi = Math.max(...values, usl ?? -Infinity);
+  const pad = (hi - lo) * 0.05 || 1, a = lo - pad, b = hi + pad;
+  const bins = Math.max(5, Math.min(20, Math.round(Math.sqrt(values.length))));
+  const w = (Math.max(...values) - Math.min(...values)) / bins || 1, start = Math.min(...values);
+  const counts = new Array(bins).fill(0);
+  values.forEach((v) => counts[Math.min(bins - 1, Math.floor((v - start) / w))]++);
+  const W = 420, H = 160, x = (v) => 10 + ((v - a) / (b - a)) * (W - 20), maxC = Math.max(...counts);
+  let s = `<svg viewBox="0 0 ${W} ${H + 20}" width="100%" role="img" aria-label="Histogram of measurements with specification limits">`;
+  counts.forEach((c, i) => { const x0 = x(start + i * w), x1 = x(start + (i + 1) * w), h = (c / maxC) * (H - 20);
+    s += `<rect x="${x0 + 1}" y="${H - h}" width="${Math.max(1, x1 - x0 - 2)}" height="${h}" fill="#2d5bd7" opacity=".75"><title>${c}</title></rect>`; });
+  for (const [v, name] of [[lsl, 'LSL'], [usl, 'USL']]) if (v !== null)
+    s += `<line x1="${x(v)}" x2="${x(v)}" y1="8" y2="${H}" stroke="#b3261e" stroke-width="2"/><text x="${name === 'USL' ? x(v) - 3 : x(v) + 3}" y="16" text-anchor="${name === 'USL' ? 'end' : 'start'}" style="fill:#b3261e">${name} ${v}</text>`;
+  s += `<line x1="10" x2="${W - 10}" y1="${H}" y2="${H}" stroke="#999"/></svg>`;
+  return s;
+}
+function run() {
+  const { values, rejected } = parseValues($('data').value);
+  const lsl = num('lsl'), usl = num('usl'), msg = $('msg');
+  const r = capability(values, { usl, lsl });
+  if (!r.ok) {
+    ['r-cp','r-cpk','r-pp','r-ppk'].forEach((id) => $(id).textContent = '–');
+    $('stats').innerHTML = ''; $('hist').innerHTML = ''; msg.className = 'msg err'; msg.textContent = r.errors.join('. ') + '.'; return;
+  }
+  $('r-cp').textContent = f(r.cp); $('r-cpk').textContent = f(r.cpk); $('r-pp').textContent = f(r.pp); $('r-ppk').textContent = f(r.ppk);
+  const s = r.stats;
+  $('stats').innerHTML = [['Values (n)', s.n], ['Mean', f(s.mean, 4)], ['Within σ (MR̄ ÷ 1.128)', f(s.withinSigma, 4)], ['Overall σ', f(s.overallSigma, 4)],
+    ['Min / max', `${s.min} / ${s.max}`], ['Cpu / Cpl', `${f(r.cpu)} / ${f(r.cpl)}`]].map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+  $('hist').innerHTML = histogram(values, lsl, usl);
+  const notes = [...r.warnings];
+  if (rejected.length) notes.push(`Ignored ${rejected.length} non-numeric entr${rejected.length === 1 ? 'y' : 'ies'}: ${rejected.slice(0, 5).join(', ')}.`);
+  msg.className = notes.length ? 'msg warn' : 'msg'; msg.textContent = notes.join(' ');
+}
+$('cpk-form').addEventListener('input', run);
+$('print').addEventListener('click', () => window.print());
+run();
+</script>
+</body>
+</html>
