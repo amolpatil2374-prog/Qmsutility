@@ -9,7 +9,8 @@ plus paid Excel toolkits. Separate from the Flow360 marketing site (www.flow360.
 - Never spend money or add paid services. No Anthropic API calls anywhere in the product.
 - Never merge to `main` without all CI checks green.
 - Never publish fabricated reviews, testimonials, sales numbers or compliance claims.
-- Never reproduce ISO/ANSI standard tables or competitor text.
+- Never reproduce ISO/ANSI standard tables or competitor text. Public-domain US Government standards
+  (e.g. MIL-STD-105E, cited with its DTIC copy) may be transcribed; test every table against an independent copy.
 
 ## How work flows
 1. Branch `feat/<slug>` or `content/<slug>`.
