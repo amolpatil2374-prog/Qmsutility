@@ -115,7 +115,8 @@
 <script type="module">
 import { DISCIPLINES, META_FIELDS, W2H, SYSTEM_DOCS, TABLES, emptyReport, normalizeReport, progress, toSheetRows } from '/assets/js/lib/eightd.js';
 import { EXAMPLE_8D } from '/assets/js/lib/eightd-example.js';
-import { writeXlsx, XLSX_MIME } from '/assets/js/lib/xlsx.js';
+import { XLSX_MIME } from '/assets/js/lib/xlsx.js';
+import { eightdWorkbook } from '/assets/js/lib/exports.js';
 
 const KEY = 'qmstools.8d.v1';
 const $ = (id) => document.getElementById(id);
@@ -250,8 +251,7 @@ $('form').addEventListener('click', (e) => {
   }
 });
 $('xlsx').addEventListener('click', () => {
-  const sheet = toSheetRows(report);
-  download(writeXlsx([{ name: '8D report', ...sheet }]), fileName('xlsx'), XLSX_MIME);
+  download(eightdWorkbook(report), fileName('xlsx'), XLSX_MIME);
   const p = progress(report);
   msg(p.missing.length ? `Downloaded. Still incomplete: ${p.missing.join('; ')}.` : 'Downloaded the complete report.', p.missing.length ? 'warn' : 'ok');
 });

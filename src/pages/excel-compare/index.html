@@ -143,7 +143,8 @@
 <!--FOOTER-->
 <script type="module">
 import { parseCsv, toCsv, toTable, compareTables, findDuplicates } from '/assets/js/lib/table.js';
-import { readXlsx, writeXlsx, XLSX_MIME } from '/assets/js/lib/xlsx.js';
+import { readXlsx, XLSX_MIME } from '/assets/js/lib/xlsx.js';
+import { compareWorkbook } from '/assets/js/lib/exports.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -332,8 +333,7 @@ $('dl-xlsx').addEventListener('click', () => {
        ['Changed', result.r.keyed ? result.r.changed.length : 'n/a'], ['Unchanged', result.r.same], ['Columns only in A', result.r.onlyInAColumns.join(', ')], ['Columns only in B', result.r.onlyInBColumns.join(', ')], ['Created', stamp()]]
     : [['Item', 'Value'], ['File', src.a.name], ['Match on', result.r.keys.join(' + ')], ['Ignore extra spaces', $('trim').checked ? 'Yes' : 'No'], ['Ignore case', $('icase').checked ? 'Yes' : 'No'],
        ['Rows checked', result.A.rows.length], ['Duplicate groups', result.r.groups.length], ['Duplicate rows to remove', result.r.duplicateRows], ['Unique rows', result.r.unique.length], ['Created', stamp()]];
-  const sheets = [{ name: 'Summary', header: true, rows: summary }, ...result.sheets.map((s) => ({ name: s.label.replace(/\s*\(.*\)$/, ''), header: true, rows: [s.headers, ...s.rows] }))];
-  download(writeXlsx(sheets), `${result.kind === 'compare' ? 'compare' : 'duplicates'}-report-${stamp()}.xlsx`, XLSX_MIME);
+  download(compareWorkbook({ kind: result.kind, summary, sheets: result.sheets }), `${result.kind === 'compare' ? 'compare' : 'duplicates'}-report-${stamp()}.xlsx`, XLSX_MIME);
 });
 $('dl-csv').addEventListener('click', () => {
   if (!result) return;

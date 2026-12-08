@@ -72,7 +72,8 @@
     <table class="data" style="margin-top:12px"><thead><tr><th>Category</th><th class="num">Minutes</th><th class="num">Share</th></tr></thead><tbody id="losses"></tbody></table>
     <div class="alert" id="msg" role="status"></div>
     <div class="actions" style="margin-top:14px">
-      <button type="button" class="btn primary" id="copy"><!--ICON:copy-->Copy results</button>
+      <button type="button" class="btn primary" id="xlsx"><!--ICON:table-->Download Excel</button>
+      <button type="button" class="btn" id="copy"><!--ICON:copy-->Copy results</button>
       <button type="button" class="btn" id="print"><!--ICON:print-->Print / save PDF</button>
     </div>
   </div>
@@ -153,6 +154,9 @@ OEE           = Availability × Performance × Quality</pre>
 <!--FOOTER-->
 <script type="module">
 import { calculateOee } from '/assets/js/lib/oee.js';
+import { oeeWorkbook } from '/assets/js/lib/exports.js';
+import { download, today } from '/assets/js/lib/ui.js';
+import { XLSX_MIME } from '/assets/js/lib/xlsx.js';
 const $ = (id) => document.getElementById(id);
 const ids = ['planned', 'downtime', 'cycle', 'total', 'good'];
 const EXAMPLE = { planned: 15120, downtime: 5355, cycle: 60, total: 8300, good: 8000 };
@@ -184,6 +188,7 @@ function run() {
 $('oee-form').addEventListener('input', run);
 $('example').addEventListener('click', () => { ids.forEach((id) => ($(id).value = EXAMPLE[id])); run(); });
 $('reset').addEventListener('click', () => { ids.forEach((id) => ($(id).value = '')); run(); $('planned').focus(); });
+$('xlsx').addEventListener('click', () => { if (last) download(oeeWorkbook(last.v, last.r), `oee-${today()}.xlsx`, XLSX_MIME); });
 $('print').addEventListener('click', () => window.print());
 $('copy').addEventListener('click', async () => {
   if (!last) return;

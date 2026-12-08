@@ -73,7 +73,8 @@
     <table class="data"><thead><tr><th>Sigma level</th><th class="num">DPMO</th><th class="num">Yield</th></tr></thead><tbody id="scale"></tbody></table>
     <div class="alert" id="msg" role="status"></div>
     <div class="actions" style="margin-top:14px">
-      <button type="button" class="btn primary" id="copy"><!--ICON:copy-->Copy results</button>
+      <button type="button" class="btn primary" id="xlsx"><!--ICON:table-->Download Excel</button>
+      <button type="button" class="btn" id="copy"><!--ICON:copy-->Copy results</button>
       <button type="button" class="btn" id="print"><!--ICON:print-->Print / save PDF</button>
     </div>
   </div>
@@ -155,6 +156,9 @@ Sigma level       = NORMSINV(1 − DPO) + 1.5</pre>
 <!--FOOTER-->
 <script type="module">
 import { calculateSigma, dpmoFromSigma } from '/assets/js/lib/sigma.js';
+import { ppmWorkbook } from '/assets/js/lib/exports.js';
+import { download, today } from '/assets/js/lib/ui.js';
+import { XLSX_MIME } from '/assets/js/lib/xlsx.js';
 const $ = (id) => document.getElementById(id);
 const ids = ['units', 'rejected', 'defects', 'opps'];
 const EXAMPLE = { units: 100, rejected: 7, defects: '', opps: 1 };
@@ -193,6 +197,7 @@ $('ppm-form').addEventListener('input', run);
 $('shift').addEventListener('change', run);
 $('example').addEventListener('click', () => { ids.forEach((id) => ($(id).value = EXAMPLE[id])); $('shift').value = '1.5'; run(); });
 $('reset').addEventListener('click', () => { ids.forEach((id) => ($(id).value = '')); $('opps').value = 1; run(); $('units').focus(); });
+$('xlsx').addEventListener('click', () => { if (last) download(ppmWorkbook(last.v, last.r, last.shift), `ppm-sigma-${today()}.xlsx`, XLSX_MIME); });
 $('print').addEventListener('click', () => window.print());
 $('copy').addEventListener('click', async () => {
   if (!last) return;

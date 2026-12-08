@@ -60,7 +60,8 @@
     <div class="chart" id="hist" aria-label="Histogram"></div>
     <div class="alert" id="msg" role="status"></div>
     <div class="actions" style="margin-top:14px">
-      <button type="button" class="btn primary" id="copy"><!--ICON:copy-->Copy results</button>
+      <button type="button" class="btn primary" id="xlsx"><!--ICON:table-->Download Excel</button>
+      <button type="button" class="btn" id="copy"><!--ICON:copy-->Copy results</button>
       <button type="button" class="btn" id="print"><!--ICON:print-->Print / save PDF</button>
     </div>
   </div>
@@ -143,6 +144,9 @@ Overall σ (Pp, Ppk) = sample standard deviation (n − 1)</pre>
 <!--FOOTER-->
 <script type="module">
 import { parseValues, capability } from '/assets/js/lib/capability.js';
+import { cpkWorkbook } from '/assets/js/lib/exports.js';
+import { download, today } from '/assets/js/lib/ui.js';
+import { XLSX_MIME } from '/assets/js/lib/xlsx.js';
 const $ = (id) => document.getElementById(id);
 const f = (x, d = 2) => (x === null || x === undefined ? '–' : x.toFixed(d));
 const num = (id) => { const v = $(id).value.trim(); return v === '' ? null : Number(v); };
@@ -192,6 +196,7 @@ function run() {
 $('cpk-form').addEventListener('input', run);
 $('example').addEventListener('click', () => { $('data').value = EXAMPLE.data; $('lsl').value = EXAMPLE.lsl; $('usl').value = EXAMPLE.usl; run(); });
 $('reset').addEventListener('click', () => { $('data').value = ''; $('lsl').value = ''; $('usl').value = ''; run(); $('data').focus(); });
+$('xlsx').addEventListener('click', () => { if (last) download(cpkWorkbook(parseValues($('data').value).values, last.lsl, last.usl, last.r), `capability-${today()}.xlsx`, XLSX_MIME); });
 $('print').addEventListener('click', () => window.print());
 $('copy').addEventListener('click', async () => {
   if (!last) return;
