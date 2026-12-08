@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OEE Explained: Availability, Performance, Quality</title>
+<meta name="description" content="How OEE is calculated from availability, performance and quality, the six big losses, realistic targets and common mistakes, with a worked example.">
+<link rel="canonical" href="https://qmstools.flow360.tech/guides/oee/">
+<meta property="og:title" content="OEE Explained: Availability, Performance, Quality">
+<meta property="og:description" content="How OEE is calculated, the six big losses and how to use OEE to improve a machine.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "OEE explained", "author": {"@type": "Organization", "name": "Flow360"}, "publisher": {"@type": "Organization", "name": "Flow360"}, "datePublished": "2026-12-08", "mainEntityOfPage": "https://qmstools.flow360.tech/guides/oee/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head short"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / <a href="/guides/">Guides</a> / Productivity</div>
+  <h1>OEE explained</h1>
+  <p class="lead">Overall equipment effectiveness shows how much of the planned time a machine spends making good parts at full speed. Here is how it is calculated, what the losses mean and how to use it.</p>
+</div></div>
+
+<main class="container">
+<section class="block guide article">
+  <article class="prose">
+    <nav class="toc" aria-label="On this page"><strong>On this page</strong>
+      <a href="#what">What OEE measures</a><a href="#calc">How it is calculated</a><a href="#example">Worked example</a><a href="#losses">The six big losses</a><a href="#targets">What is a good OEE?</a><a href="#use">Using OEE to improve</a><a href="#mistakes">Common mistakes</a><a href="#faq">Questions</a>
+    </nav>
+
+    <h2 id="what">What OEE measures</h2>
+    <p>OEE compares what a machine actually produced with what it could have produced in the planned time. A score of 100% means it made only good parts, as fast as possible, with no stops. OEE splits the gap into three factors, so you can see whether time was lost to stops, slow running or defects.</p>
+
+    <h2 id="calc">How it is calculated</h2>
+    <pre class="formula">Availability = run time ÷ planned production time
+Performance  = (ideal cycle time × total count) ÷ run time
+Quality      = good count ÷ total count
+OEE          = Availability × Performance × Quality</pre>
+    <ul>
+      <li><strong>Planned production time</strong> is the time the machine is scheduled to run. Planned breaks and periods with no orders are left out.</li>
+      <li><strong>Run time</strong> is planned time minus unplanned and planned stops, such as breakdowns, changeovers and material shortages.</li>
+      <li><strong>Ideal cycle time</strong> is the fastest cycle the machine can sustain for this part, usually the design or nameplate speed. It is not the average speed.</li>
+      <li><strong>Good count</strong> means parts that pass the first time. Reworked parts count as defects.</li>
+    </ul>
+    <p>OEE also equals fully productive time ÷ planned time, where fully productive time = good count × ideal cycle time. That gives a quick cross-check.</p>
+
+    <h2 id="example">Worked example</h2>
+    <p>This uses the example inputs published by Evocon:</p>
+    <table class="data">
+      <thead><tr><th>Input</th><th class="num">Value</th></tr></thead>
+      <tbody>
+        <tr><td>Planned production time</td><td class="num">15,120 min</td></tr>
+        <tr><td>Downtime</td><td class="num">5,355 min</td></tr>
+        <tr><td>Ideal cycle time</td><td class="num">60 s per part</td></tr>
+        <tr><td>Total count / good count</td><td class="num">8,300 / 8,000</td></tr>
+      </tbody>
+    </table>
+    <table class="data">
+      <thead><tr><th>Factor</th><th>Calculation</th><th class="num">Result</th></tr></thead>
+      <tbody>
+        <tr><td>Run time</td><td>15,120 − 5,355</td><td class="num">9,765 min</td></tr>
+        <tr><td>Availability</td><td>9,765 ÷ 15,120</td><td class="num">64.6%</td></tr>
+        <tr><td>Performance</td><td>(1 min × 8,300) ÷ 9,765</td><td class="num">85.0%</td></tr>
+        <tr><td>Quality</td><td>8,000 ÷ 8,300</td><td class="num">96.4%</td></tr>
+        <tr><td><strong>OEE</strong></td><td>64.6% × 85.0% × 96.4%</td><td class="num"><strong>52.9%</strong></td></tr>
+      </tbody>
+    </table>
+    <p>The check gives the same answer: 8,000 good parts × 1 min = 8,000 min of fully productive time, and 8,000 ÷ 15,120 = 52.9%. Downtime is clearly the biggest loss here, at 35% of planned time, so it is the first place to look.</p>
+
+    <h2 id="losses">The six big losses</h2>
+    <p>The six big losses come from Seiichi Nakajima's work on total productive maintenance (TPM). Each one belongs to one OEE factor:</p>
+    <table class="data">
+      <thead><tr><th>Loss</th><th>OEE factor</th><th>Examples</th></tr></thead>
+      <tbody>
+        <tr><td>Equipment failure</td><td>Availability</td><td>Breakdowns, tool failure</td></tr>
+        <tr><td>Setup and adjustments</td><td>Availability</td><td>Changeovers, warm-up, first-off approval</td></tr>
+        <tr><td>Idling and minor stops</td><td>Performance</td><td>Jams, blocked sensors, short waits for material</td></tr>
+        <tr><td>Reduced speed</td><td>Performance</td><td>Running below the ideal rate</td></tr>
+        <tr><td>Process defects</td><td>Quality</td><td>Scrap and rework in steady running</td></tr>
+        <tr><td>Reduced yield</td><td>Quality</td><td>Scrap during start-up or after a changeover</td></tr>
+      </tbody>
+    </table>
+    <p>Short stops are often too brief to log as downtime, so they appear as lost performance. If performance is low but the machine runs at the right speed, look for frequent short stops.</p>
+
+    <h2 id="targets">What is a good OEE?</h2>
+    <p>An OEE of 85% is often called "world class". The figure comes from Nakajima's TPM work, together with factor targets of 90% availability, 95% performance and 99% quality. Those targets came from discrete manufacturing in Japan in the 1970s and 1980s. OEE.com notes that many plants run much nearer 60%. Compare a machine with its own history rather than with an outside benchmark, and set step-by-step targets.</p>
+
+    <h2 id="use">Using OEE to improve</h2>
+    <ol>
+      <li><strong>Measure one machine or line</strong> consistently, with clear rules for what counts as planned time and downtime.</li>
+      <li><strong>Find the largest loss</strong> in minutes, not in percent. The OEE calculator shows the planned time split into productive time and the three losses.</li>
+      <li><strong>Log reasons</strong> for each stop and each defect, so the biggest loss can be broken down further. A Pareto of downtime reasons is a good next step.</li>
+      <li><strong>Fix one cause at a time</strong> and watch OEE week by week.</li>
+    </ol>
+
+    <h2 id="mistakes">Common mistakes</h2>
+    <ul>
+      <li><strong>Using the average cycle time as the ideal.</strong> Performance then reads near 100% and speed losses disappear.</li>
+      <li><strong>Leaving changeovers out of planned time.</strong> Changeovers are a loss to reduce, not free time.</li>
+      <li><strong>Counting reworked parts as good.</strong> Quality should count first-pass good parts only.</li>
+      <li><strong>Comparing OEE between different machines.</strong> Ideal cycle times and planning rules differ. Use OEE to track one machine over time.</li>
+      <li><strong>Performance above 100%.</strong> The ideal cycle time is set too slow. Correct it before using the figures.</li>
+    </ul>
+
+    <h2 id="faq">Questions</h2>
+    <h3>Should planned maintenance count as downtime?</h3>
+    <p>If it happens during planned production time, yes. Some plants leave scheduled maintenance out of planned time. Either way works, as long as you use the same rule every time.</p>
+    <h3>What is TEEP?</h3>
+    <p>TEEP (total effective equipment performance) uses all calendar time instead of planned time, so it also shows unused capacity. OEE shows how well planned time is used.</p>
+
+    <h2 id="sources">Sources</h2>
+    <ul class="sources">
+      <li><a href="https://evocon.com/kb/how-to-calculate-oee-formulas-examples" rel="nofollow">Evocon, "How to calculate OEE"</a> (formulas and example inputs).</li>
+      <li><a href="https://www.oee.com/oee-six-big-losses/" rel="nofollow">OEE.com, "OEE and the six big losses"</a>.</li>
+      <li><a href="https://www.oee.com/world-class-oee/" rel="nofollow">OEE.com, "World-class OEE"</a> (origin of the 85% figure and typical values).</li>
+    </ul>
+  </article>
+  <aside class="side">
+    <div class="card tool-cta">
+      <h3>Calculate OEE</h3>
+      <p>Enter planned time, downtime, cycle time and counts, see the loss breakdown and download a formatted Excel report.</p>
+      <a class="btn primary" href="/oee-calculator/">Open the OEE calculator</a>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>More guides</h3>
+      <ul><li><a href="/guides/process-capability/">Process capability (Cp, Cpk) explained</a></li><li><a href="/guides/ppm-dpmo-sigma/">PPM, DPMO and sigma level</a></li><li><a href="/guides/8d-problem-solving/">8D problem solving explained</a></li><li><a href="/guides/compare-excel-files/">Comparing Excel files</a></li><li><a href="/guides/control-charts/">Control charts explained</a></li><li><a href="/guides/aql-sampling/">AQL sampling explained</a></li><li><a href="/guides/">All guides</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+</body>
+</html>
