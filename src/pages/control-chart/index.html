@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control Chart Maker: X-bar R, I-MR and p Chart</title>
+<meta name="description" content="Paste data from Excel to draw X-bar and R, individuals (I-MR) or p control charts with limits and run-rule signals. Excel export with live formulas.">
+<link rel="canonical" href="https://qmstools.flow360.tech/control-chart/">
+<meta property="og:title" content="Control Chart Maker: X-bar R, I-MR and p Chart">
+<meta property="og:description" content="X-bar and R, I-MR and p charts from pasted data, with run rules and an Excel export that keeps the formulas and charts.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Control Chart Maker","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"url":"https://qmstools.flow360.tech/control-chart/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / Statistical process control</div>
+  <h1>Control chart maker</h1>
+  <p class="lead">Paste your data from Excel and get an X-bar and R chart, an individuals and moving range (I-MR) chart, or a p chart, with control limits and the points that break the run rules flagged.</p>
+</div></div>
+
+<main class="container">
+<div class="card tool overlap" data-tool="spc">
+  <form class="inputs" id="form" novalidate autocomplete="off">
+    <div class="mode three" id="mode" role="group" aria-label="Chart type">
+      <button type="button" data-mode="xbar" aria-pressed="true">X-bar and R</button>
+      <button type="button" data-mode="imr" aria-pressed="false">I-MR</button>
+      <button type="button" data-mode="p" aria-pressed="false">p chart</button>
+    </div>
+    <p class="panel-title">1. Paste your data</p>
+    <div class="field">
+      <label for="data" id="data-label">Subgroups</label>
+      <textarea id="data" spellcheck="false" style="min-height:220px"></textarea>
+      <span class="hint" id="data-hint"></span>
+    </div>
+    <div class="field">
+      <label for="title">Characteristic <span style="font-weight:400;color:var(--muted)">(optional, for the report)</span></label>
+      <input id="title" type="text" placeholder="e.g. Shaft OD, mm">
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" id="example">Load example</button>
+      <button type="button" class="btn" id="reset"><!--ICON:reset-->Clear</button>
+    </div>
+  </form>
+
+  <div class="outputs" aria-live="polite">
+    <p class="panel-title">2. Your chart</p>
+    <div class="result-hero"><div><div class="label">Process status</div><div class="value" id="r-status" style="font-size:1.7rem">–</div></div><div style="text-align:right"><div class="label" id="r-sub-label">Points</div><div class="value" style="font-size:1.6rem" id="r-points">–</div></div></div>
+    <div class="chart" id="c1"></div>
+    <div class="chart" id="c2"></div>
+    <table class="data" style="margin-top:12px"><thead><tr><th>Chart</th><th class="num">LCL</th><th class="num">Centre</th><th class="num">UCL</th></tr></thead><tbody id="limits"></tbody></table>
+    <div id="signals"></div>
+    <div class="alert" id="msg" role="status"></div>
+    <div class="actions" style="margin-top:14px">
+      <button type="button" class="btn primary" id="xlsx"><!--ICON:table-->Download Excel</button>
+      <button type="button" class="btn" id="copy"><!--ICON:copy-->Copy limits</button>
+      <button type="button" class="btn" id="print"><!--ICON:print-->Print / save PDF</button>
+    </div>
+  </div>
+</div>
+
+<section class="block guide">
+  <div class="prose">
+    <h2>How to use the control chart maker</h2>
+    <ol class="steps">
+      <li><strong>Pick the chart.</strong> Use <em>X-bar and R</em> when you measure a few parts (2 to 10) at a time, <em>I-MR</em> when you get one measurement at a time, and <em>p chart</em> for the fraction of defective parts in each sample.</li>
+      <li><strong>Copy the data from Excel</strong> in time order and paste it. For X-bar and R, one subgroup per row with the measurements across the columns. For I-MR, one column of values. For a p chart, two columns: defectives and sample size.</li>
+      <li><strong>Read the status.</strong> "In control" means no point breaks the run rules. Red points show where to look for a special cause, such as a tool change, a new material lot or a different operator.</li>
+      <li><strong>Check the range chart first.</strong> If the R or MR chart is out of control, the limits on the X-bar or individuals chart are not reliable yet.</li>
+      <li><strong>Download Excel.</strong> The workbook has your data, the means, ranges and limits as formulas, and native Excel charts. Add new rows in Excel to keep the chart going.</li>
+    </ol>
+
+    <h2 data-section="formula">Formula</h2>
+    <pre class="formula">X-bar and R (subgroups of n):
+  UCL(X̄) = X̿ + A₂·R̄     LCL(X̄) = X̿ − A₂·R̄
+  UCL(R) = D₄·R̄          LCL(R) = D₃·R̄
+Individuals and moving range:
+  σ̂ = MR̄ ÷ 1.128         UCL(X) = X̄ + 3σ̂    LCL(X) = X̄ − 3σ̂
+  UCL(MR) = 3.267·MR̄
+p chart (defectives d in samples of size n):
+  p̄ = Σd ÷ Σn            UCL/LCL = p̄ ± 3·√(p̄(1 − p̄) ÷ n)</pre>
+    <div style="overflow-x:auto"><table class="data">
+      <thead><tr><th>n</th><th class="num">A₂</th><th class="num">D₃</th><th class="num">D₄</th><th>n</th><th class="num">A₂</th><th class="num">D₃</th><th class="num">D₄</th></tr></thead>
+      <tbody>
+        <tr><td>2</td><td class="num">1.880</td><td class="num">0</td><td class="num">3.267</td><td>6</td><td class="num">0.483</td><td class="num">0</td><td class="num">2.004</td></tr>
+        <tr><td>3</td><td class="num">1.023</td><td class="num">0</td><td class="num">2.575</td><td>7</td><td class="num">0.419</td><td class="num">0.076</td><td class="num">1.924</td></tr>
+        <tr><td>4</td><td class="num">0.729</td><td class="num">0</td><td class="num">2.282</td><td>8</td><td class="num">0.373</td><td class="num">0.136</td><td class="num">1.864</td></tr>
+        <tr><td>5</td><td class="num">0.577</td><td class="num">0</td><td class="num">2.115</td><td>9</td><td class="num">0.337</td><td class="num">0.184</td><td class="num">1.816</td></tr>
+        <tr><td></td><td></td><td></td><td></td><td>10</td><td class="num">0.308</td><td class="num">0.223</td><td class="num">1.777</td></tr>
+      </tbody>
+    </table></div>
+    <p>Points are flagged when they fall outside a control limit, when 8 in a row sit on one side of the centre line, or when 6 in a row keep rising or falling. When sample sizes differ, p chart limits are worked out for each sample.</p>
+
+    <h2 data-section="example">Worked example</h2>
+    <p><strong>X-bar and R.</strong> Purdue's cylinder liner boring case study uses subgroups of 5 with a grand mean of 200.25 and an average range of 7.60:</p>
+    <table class="data">
+      <thead><tr><th>Limit</th><th>Calculation</th><th class="num">Result</th></tr></thead>
+      <tbody>
+        <tr><td>UCL (X̄)</td><td>200.25 + 0.577 × 7.60</td><td class="num">204.64</td></tr>
+        <tr><td>LCL (X̄)</td><td>200.25 − 0.577 × 7.60</td><td class="num">195.86</td></tr>
+        <tr><td>UCL (R)</td><td>2.115 × 7.60</td><td class="num">16.07</td></tr>
+        <tr><td>LCL (R)</td><td>0 × 7.60</td><td class="num">0</td></tr>
+      </tbody>
+    </table>
+    <p><strong>p chart.</strong> NIST's example has 30 wafers with 50 chips tested on each. The fractions defective add up to 6.94, so p̄ = 6.94 ÷ 30 = 0.2313, and the limits are 0.2313 ± 3·√(0.2313 × 0.7687 ÷ 50) = 0.0524 to 0.4102. Wafers 15 (0.44) and 23 (0.48) are above the upper limit. Both examples are in this tool's tests.</p>
+    <p class="callout">In p chart mode, <em>Load example</em> loads the NIST wafer data. In the other modes it loads illustrative shaft diameter readings.</p>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><strong>Using specification limits as control limits.</strong> Control limits come from the process data. Spec limits come from the drawing. Compare them with the <a href="/cpk-calculator/">Cp / Cpk calculator</a>, not on this chart.</li>
+      <li><strong>Too little data.</strong> Set limits from 20 to 25 subgroups or more. With fewer, the limits move a lot when you add data.</li>
+      <li><strong>Data out of time order.</strong> Run rules only work when points are in the order they were made.</li>
+      <li><strong>Recalculating limits every day.</strong> Fix the limits once the process is stable, then plot new points against them. Recalculate only after a deliberate process change.</li>
+      <li><strong>Mixing streams.</strong> Two cavities, spindles or machines in one subgroup inflate the range and hide real shifts. Chart them separately.</li>
+    </ul>
+
+    <h2 data-section="sources">Sources</h2>
+    <ul class="sources">
+      <li>X-bar and R formulas and the A₂, D₃, D₄ table: <a href="https://itl.nist.gov/div898/handbook/pmc/section3/pmc321.htm" rel="nofollow">NIST/SEMATECH e-Handbook, 6.3.2.1</a>.</li>
+      <li>p chart formula and the wafer example: <a href="https://itl.nist.gov/div898/handbook/pmc/section3/pmc332.htm" rel="nofollow">NIST/SEMATECH e-Handbook, 6.3.3.2</a>.</li>
+      <li>Western Electric run rules: <a href="https://itl.nist.gov/div898/handbook/pmc/section3/pmc32.htm" rel="nofollow">NIST/SEMATECH e-Handbook, 6.3.2</a>.</li>
+      <li>Cylinder liner example: <a href="https://engineering.purdue.edu/LSM/courses/MEEM4650_5650A/QualityEngr_Lecture18.pdf" rel="nofollow">Purdue University, Quality Engineering lecture 18</a>.</li>
+    </ul>
+  </div>
+  <aside class="side">
+    <div class="card guide-card">
+      <h3>Read the guide</h3>
+      <p><a href="/guides/control-charts/">Control charts explained</a>: which chart to use, how limits work, run rules and how to react to a signal.</p>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>What you need</h3>
+      <ul class="checklist"><li>20 to 25 subgroups or more</li><li>Data in time order</li><li>One characteristic from one process stream</li></ul>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Related tools</h3>
+      <ul><li><a href="/cpk-calculator/">Cp / Cpk calculator</a></li><li><a href="/ppm-sigma-calculator/">PPM and sigma calculator</a></li><li><a href="/aql-sampling-plan/">AQL sampling plan</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+<script type="module">
+import { parseRows, xbarR, individuals, pChart, runRules } from '/assets/js/lib/spc.js';
+import { lineChart } from '/assets/js/lib/chart.js';
+import { writeXlsx, reportSheetWithRefs, dataSheet, colName, XLSX_MIME } from '/assets/js/lib/xlsx.js';
+import { $, esc, download, msg, copyText, segmented, today } from '/assets/js/lib/ui.js';
+
+const HINTS = {
+  xbar: ['Subgroups', 'One subgroup per row, measurements across (2 to 10 per row), in time order.', '10.02  9.98  10.01  10.00  9.99'],
+  imr: ['Individual values', 'One value per row, in time order.', '10.02\n9.98\n10.01'],
+  p: ['Defectives and sample size', 'Two columns per row: number of defective units, then the sample size.', '12  50\n15  50'],
+};
+const WAFERS = [0.24, 0.30, 0.16, 0.20, 0.08, 0.14, 0.32, 0.18, 0.28, 0.20, 0.10, 0.12, 0.34, 0.24, 0.44, 0.16, 0.20, 0.10, 0.26, 0.22, 0.40, 0.36, 0.48, 0.30, 0.18, 0.24, 0.14, 0.26, 0.18, 0.12];
+function rng(seed) { return () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296); }
+function normal(r) { return Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(2 * Math.PI * r()); }
+function example(m) {
+  if (m === 'p') return WAFERS.map((f) => `${Math.round(f * 50)}\t50`).join('\n');
+  const r = rng(7);
+  if (m === 'imr') return Array.from({ length: 30 }, (_, i) => (10 + 0.02 * normal(r) + (i > 24 ? 0.05 : 0)).toFixed(3)).join('\n');
+  return Array.from({ length: 25 }, (_, i) => Array.from({ length: 5 }, () => (10 + 0.02 * normal(r) + (i === 17 ? 0.04 : 0)).toFixed(3)).join('\t')).join('\n');
+}
+
+let mode = 'xbar', last = null;
+const out = $('msg');
+const dp = (x) => { const a = Math.abs(x); return a >= 100 ? 2 : a >= 1 ? 3 : 4; };
+const f = (x, d) => (Number.isFinite(x) ? x.toFixed(d) : '–');
+
+function setMode(m) {
+  mode = m;
+  const [label, hint, ph] = HINTS[m];
+  $('data-label').textContent = label; $('data-hint').textContent = hint; $('data').placeholder = ph;
+  run();
+}
+function clear(text, cls) {
+  ['r-status', 'r-points'].forEach((id) => ($(id).textContent = '–'));
+  $('c1').innerHTML = ''; $('c2').innerHTML = ''; $('limits').innerHTML = ''; $('signals').innerHTML = ''; last = null; msg(out, text, cls);
+}
+function chartOf(values, lim, title, flags, d, stepped) {
+  const pts = values.map((v, i) => [i + 1, v]);
+  const hl = stepped ? [{ y: lim.center, label: 'CL', color: '#0f8a5f' }] : [
+    { y: lim.ucl, label: `UCL ${f(lim.ucl, d)}`, color: '#c0362c', dash: true }, { y: lim.center, label: `CL ${f(lim.center, d)}`, color: '#0f8a5f' },
+    ...(lim.lcl !== null && lim.lcl !== undefined ? [{ y: lim.lcl, label: `LCL ${f(lim.lcl, d)}`, color: '#c0362c', dash: true }] : [])];
+  return lineChart({ title, series: [{ points: pts, color: '#4f46e5', dots: true, flags: flags.map((x) => x.length > 0) }], hlines: hl, stepLines: stepped || [],
+    yFmt: (v) => v.toFixed(d), xFmt: (v) => Math.round(v), xLabel: 'Sample', height: 230 });
+}
+function run() {
+  const text = $('data').value;
+  if (!text.trim()) return clear('Paste your data, or press Load example.', 'warn');
+  const { rows, rejected } = parseRows(text);
+  const notes = rejected.length ? [`Ignored ${rejected.length} line(s) that were not all numbers (lines ${rejected.slice(0, 6).join(', ')}).`] : [];
+  let r, main, second, mainLim, secLim, mainTitle, secTitle, d, stepped = null;
+  if (mode === 'xbar') {
+    r = xbarR(rows); if (!r.ok) return clear(r.errors.join('. ') + '.', 'err');
+    main = r.xbar; second = r.ranges; mainLim = r.x; secLim = r.r; mainTitle = `X-bar chart (n = ${r.n})`; secTitle = 'Range chart';
+    d = dp(r.x.center) + 1;
+  } else if (mode === 'imr') {
+    if (rows.some((x) => x.length !== 1)) notes.push('I-MR uses the first number on each line.');
+    r = individuals(rows.map((x) => x[0])); if (!r.ok) return clear(r.errors.join('. ') + '.', 'err');
+    main = rows.map((x) => x[0]); second = r.mr; mainLim = r.x; secLim = r.r; mainTitle = 'Individuals chart'; secTitle = 'Moving range chart';
+    d = dp(r.x.center) + 1;
+  } else {
+    if (rows.some((x) => x.length < 2)) return clear('Each line needs two numbers: defectives and sample size.', 'err');
+    r = pChart(rows.map((x) => ({ defectives: x[0], size: x[1] }))); if (!r.ok) return clear(r.errors.join('. ') + '.', 'err');
+    main = r.points.map((p) => p.p); mainTitle = 'p chart (fraction defective)'; d = 4;
+    mainLim = { center: r.pBar, ucl: r.constantSize ? r.points[0].ucl : null, lcl: r.constantSize ? r.points[0].lcl : null };
+    if (!r.constantSize) stepped = [{ points: r.points.flatMap((p, i) => [[i + 0.5, p.ucl], [i + 1.5, p.ucl]]), color: '#c0362c', dash: true }, { points: r.points.flatMap((p, i) => [[i + 0.5, p.lcl], [i + 1.5, p.lcl]]), color: '#c0362c', dash: true }];
+  }
+  let flags;
+  if (mode === 'p') {
+    const rr = runRules(main, r.pBar, Infinity, null);
+    flags = main.map((v, i) => (v > r.points[i].ucl || v < r.points[i].lcl ? ['Beyond a control limit'] : []).concat(rr[i]));
+  } else flags = runRules(main, mainLim.center, mainLim.ucl, mainLim.lcl);
+  const flags2 = second ? runRules(second, secLim.center, secLim.ucl, secLim.lcl > 0 ? secLim.lcl : null).map((x) => x.filter((y) => y === 'Beyond a control limit')) : [];
+  $('c1').innerHTML = chartOf(main, mainLim, mainTitle, flags, d, stepped);
+  $('c2').innerHTML = second ? chartOf(second, secLim, secTitle, flags2, d) : '';
+  $('c2').hidden = !second;
+  const lim = [[mainTitle.split(' (')[0], mainLim]]; if (second) lim.push([secTitle, secLim]);
+  $('limits').innerHTML = lim.map(([n, l]) => `<tr><td>${n}</td><td class="num">${l.lcl === null ? 'varies' : f(l.lcl, d)}</td><td class="num">${f(l.center, d)}</td><td class="num">${l.ucl === null ? 'varies' : f(l.ucl, d)}</td></tr>`).join('');
+  const sig = [];
+  flags.forEach((fl, i) => fl.forEach((t) => sig.push([`${mainTitle.split(' (')[0]}, point ${i + 1}`, t])));
+  flags2.forEach((fl, i) => fl.forEach((t) => sig.push([`${secTitle}, point ${mode === 'imr' ? i + 2 : i + 1}`, t])));
+  const pts = main.length;
+  $('r-status').textContent = sig.length ? `${sig.length} signal${sig.length > 1 ? 's' : ''}` : 'In control';
+  $('r-status').style.color = sig.length ? '#ffb4ad' : '#86efac';
+  $('r-points').textContent = pts;
+  $('signals').innerHTML = sig.length ? `<p class="panel-title" style="margin-top:14px">Signals to investigate</p><table class="data"><tbody>${sig.slice(0, 40).map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table>` : '';
+  if (pts < 20) notes.push(`Only ${pts} points: limits from fewer than 20 to 25 are a rough first estimate.`);
+  msg(out, notes.join(' '), notes.length ? 'warn' : '');
+  last = { mode, r, rows, main, second, mainLim, secLim, mainTitle, secTitle, d, flags };
+}
+
+function excel() {
+  if (!last) return;
+  const { r, rows, mode: m } = last;
+  const name = $('title').value.trim() || 'Characteristic';
+  const N = rows.length;
+  let data, build, charts;
+  if (m === 'xbar') {
+    const n = r.n, lc = colName(n), mean = colName(n + 1), rng = colName(n + 2);
+    const cols = [{ header: 'Subgroup', fmt: 'int', width: 10 }, ...Array.from({ length: n }, (_, i) => ({ header: `x${i + 1}`, fmt: 'dec4', width: 9 })),
+      { header: 'Mean', fmt: 'dec4' }, { header: 'Range', fmt: 'dec4' }, { header: 'X̄ CL', fmt: 'dec4' }, { header: 'X̄ UCL', fmt: 'dec4' }, { header: 'X̄ LCL', fmt: 'dec4' }, { header: 'R CL', fmt: 'dec4' }, { header: 'R UCL', fmt: 'dec4' }, { header: 'R LCL', fmt: 'dec4' }];
+    build = (refs) => {
+      const S = (k) => `Summary!${refs[k]}`;
+      data = dataSheet({ name: 'Data', columns: cols, rows: rows.map((g, i) => {
+        const row = i + 2;
+        return [i + 1, ...g, { f: `AVERAGE(B${row}:${lc}${row})`, v: r.xbar[i] }, { f: `MAX(B${row}:${lc}${row})-MIN(B${row}:${lc}${row})`, v: r.ranges[i] },
+          { f: S('xbb'), v: r.x.center }, { f: S('uclx'), v: r.x.ucl }, { f: S('lclx'), v: r.x.lcl }, { f: S('rbar'), v: r.r.center }, { f: S('uclr'), v: r.r.ucl }, { f: S('lclr'), v: r.r.lcl }];
+      }) });
+      const M = `Data!$${mean}$2:$${mean}$${N + 1}`, RG = `Data!$${rng}$2:$${rng}$${N + 1}`;
+      const sr = (c) => `$${colName(n + c)}$2:$${colName(n + c)}$${N + 1}`;
+      return { name: 'Summary', title: `X-bar and R chart: ${name}`, width: 8, blocks: [
+        { heading: 'Constants (NIST e-Handbook 6.3.2.1)', kv: [['Subgroup size n', n, 'int', null, 'n'], ['A2', r.constants.A2, 'dec3', null, 'a2'], ['D3', r.constants.D3, 'dec3', null, 'd3'], ['D4', r.constants.D4, 'dec3', null, 'd4']] },
+        { heading: 'Control limits (formulas)', kv: [
+          ['Grand mean X̿', { f: `AVERAGE(${M})`, v: r.x.center }, 'dec4', null, 'xbb'], ['Average range R̄', { f: `AVERAGE(${RG})`, v: r.r.center }, 'dec4', null, 'rbar'],
+          ['UCL X̄ = X̿ + A2·R̄', { f: `${refs.xbb}+${refs.a2}*${refs.rbar}`, v: r.x.ucl }, 'dec4', null, 'uclx'], ['LCL X̄ = X̿ − A2·R̄', { f: `${refs.xbb}-${refs.a2}*${refs.rbar}`, v: r.x.lcl }, 'dec4', null, 'lclx'],
+          ['UCL R = D4·R̄', { f: `${refs.d4}*${refs.rbar}`, v: r.r.ucl }, 'dec4', null, 'uclr'], ['LCL R = D3·R̄', { f: `${refs.d3}*${refs.rbar}`, v: r.r.lcl }, 'dec4', null, 'lclr'],
+          ['Estimated sigma R̄ ÷ d2', { f: `${refs.rbar}/${r.constants.d2}`, v: r.sigma }, 'dec4']] },
+        { chart: { title: 'X-bar chart', xRange: `$A$2:$A$${N + 1}`, xTitle: 'Subgroup', sheetRef: 'Data', series: [
+          { name: 'Mean', range: sr(1), marker: true }, { name: 'UCL', range: sr(4), color: 'C0362C', dash: true }, { name: 'CL', range: sr(3), color: '0F8A5F' }, { name: 'LCL', range: sr(5), color: 'C0362C', dash: true }] } },
+        { chart: { title: 'Range chart', xRange: `$A$2:$A$${N + 1}`, xTitle: 'Subgroup', sheetRef: 'Data', series: [
+          { name: 'Range', range: sr(2), marker: true }, { name: 'UCL', range: sr(7), color: 'C0362C', dash: true }, { name: 'CL', range: sr(6), color: '0F8A5F' }] } },
+      ] };
+    };
+  } else if (m === 'imr') {
+    build = (refs) => {
+      const S = (k) => `Summary!${refs[k]}`;
+      data = dataSheet({ name: 'Data', columns: [{ header: 'Point', fmt: 'int', width: 8 }, { header: 'Value', fmt: 'dec4' }, { header: 'Moving range', fmt: 'dec4' }, { header: 'X CL', fmt: 'dec4' }, { header: 'X UCL', fmt: 'dec4' }, { header: 'X LCL', fmt: 'dec4' }, { header: 'MR CL', fmt: 'dec4' }, { header: 'MR UCL', fmt: 'dec4' }],
+        rows: rows.map((g, i) => [i + 1, g[0], i ? { f: `ABS(B${i + 2}-B${i + 1})`, v: r.mr[i - 1] } : null, { f: S('xbar'), v: r.x.center }, { f: S('uclx'), v: r.x.ucl }, { f: S('lclx'), v: r.x.lcl }, { f: S('mrbar'), v: r.r.center }, { f: S('uclr'), v: r.r.ucl }]) });
+      return { name: 'Summary', title: `Individuals and moving range chart: ${name}`, width: 8, blocks: [
+        { heading: 'Constants', kv: [['d2 (n = 2)', 1.128, 'dec3', null, 'd2'], ['D4 (n = 2)', 3.267, 'dec3', null, 'd4']] },
+        { heading: 'Control limits (formulas)', kv: [
+          ['Mean X̄', { f: `AVERAGE(Data!$B$2:$B$${N + 1})`, v: r.x.center }, 'dec4', null, 'xbar'], ['Average moving range MR̄', { f: `AVERAGE(Data!$C$3:$C$${N + 1})`, v: r.r.center }, 'dec4', null, 'mrbar'],
+          ['Sigma = MR̄ ÷ d2', { f: `${refs.mrbar}/${refs.d2}`, v: r.sigma }, 'dec4', null, 'sig'],
+          ['UCL X = X̄ + 3σ', { f: `${refs.xbar}+3*${refs.sig}`, v: r.x.ucl }, 'dec4', null, 'uclx'], ['LCL X = X̄ − 3σ', { f: `${refs.xbar}-3*${refs.sig}`, v: r.x.lcl }, 'dec4', null, 'lclx'],
+          ['UCL MR = D4·MR̄', { f: `${refs.d4}*${refs.mrbar}`, v: r.r.ucl }, 'dec4', null, 'uclr']] },
+        { chart: { title: 'Individuals chart', xRange: `$A$2:$A$${N + 1}`, xTitle: 'Point', sheetRef: 'Data', series: [
+          { name: 'Value', range: `$B$2:$B$${N + 1}`, marker: true }, { name: 'UCL', range: `$E$2:$E$${N + 1}`, color: 'C0362C', dash: true }, { name: 'CL', range: `$D$2:$D$${N + 1}`, color: '0F8A5F' }, { name: 'LCL', range: `$F$2:$F$${N + 1}`, color: 'C0362C', dash: true }] } },
+        { chart: { title: 'Moving range chart', xRange: `$A$2:$A$${N + 1}`, xTitle: 'Point', sheetRef: 'Data', series: [
+          { name: 'MR', range: `$C$2:$C$${N + 1}`, marker: true }, { name: 'UCL', range: `$H$2:$H$${N + 1}`, color: 'C0362C', dash: true }, { name: 'CL', range: `$G$2:$G$${N + 1}`, color: '0F8A5F' }] } },
+      ] };
+    };
+  } else {
+    build = (refs) => {
+      data = dataSheet({ name: 'Data', columns: [{ header: 'Sample', fmt: 'int', width: 8 }, { header: 'Defectives', fmt: 'int' }, { header: 'Sample size', fmt: 'int' }, { header: 'p', fmt: 'dec4' }, { header: 'CL', fmt: 'dec4' }, { header: 'UCL', fmt: 'dec4' }, { header: 'LCL', fmt: 'dec4' }],
+        rows: rows.map((g, i) => { const k = i + 2; const pt = r.points[i]; return [i + 1, g[0], g[1], { f: `B${k}/C${k}`, v: pt.p }, { f: `Summary!${refs.pbar}`, v: r.pBar },
+          { f: `MIN(1,E${k}+3*SQRT(E${k}*(1-E${k})/C${k}))`, v: pt.ucl }, { f: `MAX(0,E${k}-3*SQRT(E${k}*(1-E${k})/C${k}))`, v: pt.lcl }]; }) });
+      return { name: 'Summary', title: `p chart: ${name}`, width: 7, blocks: [
+        { heading: 'Centre line (formula)', kv: [['Total defectives', { f: `SUM(Data!$B$2:$B$${N + 1})`, v: rows.reduce((a, g) => a + g[0], 0) }, 'int', null, 'td'], ['Total inspected', { f: `SUM(Data!$C$2:$C$${N + 1})`, v: rows.reduce((a, g) => a + g[1], 0) }, 'int', null, 'tn'], ['p̄ = Σd ÷ Σn', { f: `${refs.td}/${refs.tn}`, v: r.pBar }, 'dec4', null, 'pbar']] },
+        { text: 'UCL and LCL on the Data sheet use p̄ ± 3·√(p̄(1 − p̄) ÷ n) for each sample, so they follow the sample size.' },
+        { chart: { title: 'p chart', xRange: `$A$2:$A$${N + 1}`, xTitle: 'Sample', sheetRef: 'Data', yFmt: '0.00', series: [
+          { name: 'p', range: `$D$2:$D$${N + 1}`, marker: true }, { name: 'UCL', range: `$F$2:$F$${N + 1}`, color: 'C0362C', dash: true }, { name: 'CL', range: `$E$2:$E$${N + 1}`, color: '0F8A5F' }, { name: 'LCL', range: `$G$2:$G$${N + 1}`, color: 'C0362C', dash: true }] } },
+      ] };
+    };
+  }
+  const summary = reportSheetWithRefs(build);
+  download(writeXlsx([summary, data], { title: `Control chart: ${name}` }), `control-chart-${m}-${today()}.xlsx`, XLSX_MIME);
+}
+
+segmented($('mode'), setMode);
+$('form').addEventListener('input', (e) => { if (e.target.id === 'data') run(); });
+$('example').addEventListener('click', () => { $('data').value = example(mode); $('title').value = mode === 'p' ? 'Defective chips per wafer (NIST example)' : 'Shaft OD, mm (illustrative)'; run(); });
+$('reset').addEventListener('click', () => { $('data').value = ''; $('title').value = ''; run(); $('data').focus(); });
+$('xlsx').addEventListener('click', excel);
+$('print').addEventListener('click', () => window.print());
+$('copy').addEventListener('click', () => {
+  if (!last) return;
+  const L = [[last.mainTitle, last.mainLim], ...(last.second ? [[last.secTitle, last.secLim]] : [])];
+  copyText($('copy'), [['Chart', 'LCL', 'CL', 'UCL'], ...L.map(([n, l]) => [n, l.lcl ?? 'varies', l.center, l.ucl ?? 'varies'])].map((x) => x.join('\t')).join('\n'), () => msg(out, 'Your browser blocked copying.', 'warn'));
+});
+setMode('xbar'); $('example').click();
+</script>
+</body>
+</html>

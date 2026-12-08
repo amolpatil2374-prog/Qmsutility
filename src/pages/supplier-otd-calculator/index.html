@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Supplier On-Time Delivery (OTD) and OTIF Calculator</title>
+<meta name="description" content="Work out supplier OTD %, OTIF, early and late deliveries and a supplier scorecard from your delivery list. Excel export with live formulas. Free.">
+<link rel="canonical" href="https://qmstools.flow360.tech/supplier-otd-calculator/">
+<meta property="og:title" content="Supplier On-Time Delivery (OTD) and OTIF Calculator">
+<meta property="og:description" content="Supplier OTD %, OTIF and a scorecard from your delivery list, with an Excel export that keeps the formulas.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Supplier OTD and OTIF Calculator","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"url":"https://qmstools.flow360.tech/supplier-otd-calculator/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / Supplier quality</div>
+  <h1>Supplier on-time delivery (OTD) calculator</h1>
+  <p class="lead">Turn a list of deliveries into OTD %, OTIF, early and late counts and a ranked supplier scorecard, with your own delivery window. Download it as a formatted Excel workbook whose formulas recalculate.</p>
+</div></div>
+
+<main class="container">
+<div class="card tool overlap" data-tool="otd">
+  <form class="inputs" id="form" novalidate autocomplete="off">
+    <div class="mode" id="mode" role="group" aria-label="How do you want to enter data?">
+      <button type="button" data-mode="list" aria-pressed="true">From delivery list</button>
+      <button type="button" data-mode="totals" aria-pressed="false">From totals</button>
+    </div>
+
+    <div id="list-in">
+      <p class="panel-title">1. Your deliveries</p>
+      <div class="field">
+        <label for="file">Excel or CSV file</label>
+        <div class="drop" id="drop"><input id="file" type="file" accept=".xlsx,.csv,.tsv,.txt,text/csv"><div class="file-meta" id="file-meta">One row per delivery or GRN line, with a header row. Or paste below.</div></div>
+      </div>
+      <div class="field">
+        <label for="paste">Or paste cells from Excel</label>
+        <textarea id="paste" class="short" spellcheck="false" style="min-height:120px;font:13px/1.5 var(--mono)" placeholder="Supplier&#9;PO&#9;Due date&#9;Received date&#9;Ordered qty&#9;Received qty&#9;Rejected qty"></textarea>
+      </div>
+      <details class="field" id="map-box" open>
+        <summary style="font-weight:600;cursor:pointer;color:var(--ink)">Columns</summary>
+        <div class="row2" id="map" style="margin-top:10px"></div>
+        <span class="hint">Matched from your header names. Due and received dates are required; quantities are optional and add OTIF and PPM.</span>
+      </details>
+    </div>
+
+    <div id="totals-in" hidden>
+      <p class="panel-title">1. Your totals</p>
+      <div class="row2">
+        <div class="field"><label for="t-total">Deliveries in period</label><div class="input-wrap"><input id="t-total" type="number" min="0" step="1" inputmode="numeric"><span class="unit">no.</span></div></div>
+        <div class="field"><label for="t-ontime">Delivered on time</label><div class="input-wrap"><input id="t-ontime" type="number" min="0" step="1" inputmode="numeric"><span class="unit">no.</span></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="t-early">Of the rest, early <span style="font-weight:400;color:var(--muted)">(optional)</span></label><div class="input-wrap"><input id="t-early" type="number" min="0" step="1" inputmode="numeric"><span class="unit">no.</span></div></div>
+        <div class="field"><label for="t-full">Delivered in full <span style="font-weight:400;color:var(--muted)">(optional)</span></label><div class="input-wrap"><input id="t-full" type="number" min="0" step="1" inputmode="numeric"><span class="unit">no.</span></div><span class="hint">For OTIF, count deliveries both on time and in full.</span></div>
+      </div>
+    </div>
+
+    <p class="panel-title" style="margin-top:6px">2. Your delivery window</p>
+    <div class="row2">
+      <div class="field"><label for="early">Early allowed</label><div class="input-wrap"><input id="early" type="number" min="0" step="1" value="0" inputmode="numeric"><span class="unit">days</span></div><span class="hint">Days before the due date that still count as on time.</span></div>
+      <div class="field"><label for="late">Late allowed</label><div class="input-wrap"><input id="late" type="number" min="0" step="1" value="0" inputmode="numeric"><span class="unit">days</span></div><span class="hint">Days after the due date that still count as on time.</span></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" id="example">Load example</button>
+      <button type="button" class="btn" id="reset"><!--ICON:reset-->Clear</button>
+    </div>
+  </form>
+
+  <div class="outputs" aria-live="polite">
+    <p class="panel-title">3. Results</p>
+    <div class="result-hero"><div><div class="label">On-time delivery</div><div class="value" id="r-otd">–</div></div><div style="text-align:right"><div class="label">OTIF</div><div class="value" style="font-size:1.6rem" id="r-otif">–</div></div></div>
+    <div class="kpis">
+      <div class="kpi"><div class="value" id="r-lines">–</div><div class="label">Deliveries</div></div>
+      <div class="kpi"><div class="value" id="r-early">–</div><div class="label">Early</div></div>
+      <div class="kpi"><div class="value" id="r-late">–</div><div class="label">Late (avg days)</div></div>
+    </div>
+    <div class="stack" id="stack" aria-hidden="true"></div>
+    <div class="legend"><span><i style="background:#0f8a5f"></i>On time</span><span><i style="background:#e0a100"></i>Early</span><span><i style="background:#c0362c"></i>Late</span></div>
+    <div id="score-wrap" style="margin-top:14px">
+      <p class="panel-title">Supplier scorecard (worst first)</p>
+      <div class="scroll" style="max-height:320px"><table class="data"><thead><tr><th>Supplier</th><th class="num">Lines</th><th class="num">OTD</th><th class="num">OTIF</th><th class="num">Late</th><th class="num">PPM</th></tr></thead><tbody id="score"></tbody></table></div>
+    </div>
+    <div class="alert" id="msg" role="status"></div>
+    <div class="actions" style="margin-top:14px">
+      <button type="button" class="btn primary" id="xlsx"><!--ICON:table-->Download Excel</button>
+      <button type="button" class="btn" id="copy"><!--ICON:copy-->Copy results</button>
+      <button type="button" class="btn" id="print"><!--ICON:print-->Print / save PDF</button>
+    </div>
+  </div>
+</div>
+
+<section class="block guide">
+  <div class="prose">
+    <h2>How to use this calculator</h2>
+    <ol class="steps">
+      <li><strong>Export your receipts.</strong> From your ERP or GRN register, export one row per delivery line for the period with supplier, PO, due date, received date and, if you have them, ordered, received and rejected quantities.</li>
+      <li><strong>Load the file or paste the cells.</strong> Excel .xlsx and CSV files are read in your browser. The column boxes fill in from your header names; correct any that are wrong.</li>
+      <li><strong>Set the delivery window</strong> you agreed with suppliers. For example 2 days early and 0 days late means a delivery due on the 10th is on time from the 8th to the 10th.</li>
+      <li><strong>Read the results.</strong> OTD counts delivery lines inside the window. OTIF also needs the full quantity. The scorecard lists suppliers from worst to best OTD.</li>
+      <li><strong>Download Excel.</strong> The workbook has a formatted summary and scorecard, and a Data sheet where each status is a formula. Change a date or the window in Excel and every figure updates.</li>
+    </ol>
+    <p>Only have the totals? Switch to <em>From totals</em> and enter the number of deliveries and how many were on time.</p>
+
+    <h2 data-section="formula">Formula</h2>
+    <pre class="formula">Days late       = Received date − Due date        (negative = early)
+On time         = −Early allowed ≤ Days late ≤ Late allowed
+OTD %           = On-time delivery lines ÷ All delivery lines
+OTD % by qty    = Quantity received on time ÷ Quantity received
+In full         = Received qty ≥ Ordered qty
+OTIF %          = Lines both on time and in full ÷ Lines with quantities
+Supplier PPM    = Rejected qty ÷ Received qty × 1,000,000</pre>
+    <p>Counting lines treats a small late delivery the same as a large one. Counting quantity weights each delivery by its size. State which one you report; customer scorecards usually count lines.</p>
+
+    <h2 data-section="example">Worked example</h2>
+    <p>Oracle's published example: one shipment of 100 pieces is due on 15 February. It arrives as 10 pieces on each of 11, 12 and 13 February, and 70 pieces on 15 February. With no early allowance:</p>
+    <table class="data">
+      <thead><tr><th>Measure</th><th>Calculation</th><th class="num">Result</th></tr></thead>
+      <tbody>
+        <tr><td>Early, by count of receipts</td><td>3 ÷ 4</td><td class="num">75%</td></tr>
+        <tr><td>Early, by quantity</td><td>30 ÷ 100</td><td class="num">30%</td></tr>
+        <tr><td><strong>OTD by count</strong></td><td>1 ÷ 4</td><td class="num"><strong>25%</strong></td></tr>
+        <tr><td><strong>OTD by quantity</strong></td><td>70 ÷ 100</td><td class="num"><strong>70%</strong></td></tr>
+      </tbody>
+    </table>
+    <p>McKinsey's example shows why the level of in-full matters: an order of 100 cases on three lines (50, 30, 20) arrives as 50, 30 and 10. In full is 90% by cases, 67% by lines and 0% by order. Both examples are in this calculator's tests.</p>
+    <p class="callout">Press <em>Load example</em> above for a sample delivery list from three suppliers.</p>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><strong>Measuring against the wrong date.</strong> Use the date you asked for (the confirmed due date on the PO), not the supplier's dispatch date or a date that was moved later.</li>
+      <li><strong>Counting early deliveries as on time without agreeing it.</strong> Early stock costs space and cash. Set the early allowance on purpose.</li>
+      <li><strong>Mixing up lines and orders.</strong> A PO with five lines can be four-fifths on time by line but late as an order. Pick one level and keep it.</li>
+      <li><strong>Leaving out partial deliveries.</strong> Each receipt against a line is a delivery. Count them all, then report OTIF to show completeness.</li>
+      <li><strong>Small numbers.</strong> A supplier with two deliveries in the month swings between 0%, 50% and 100%. Look at three months or more before acting.</li>
+    </ul>
+
+    <h2 data-section="sources">Sources</h2>
+    <ul class="sources">
+      <li>Count and quantity methods and the early-delivery example: <a href="https://docs.oracle.com/en/applications/peoplesoft/financials-and-supply-chain-management/9.2.056/peoplesoft-esupplier-connection/time-metric.html" rel="nofollow">Oracle PeopleSoft eSupplier, "On-Time Metric"</a>.</li>
+      <li>In-full at case, line and order level: <a href="https://mckinsey.com/~/media/McKinsey/Business%20Functions/Operations/Our%20Insights/Defining%20ontime%20infull%20in%20the%20consumer%20sector/Defining-on-time-in-full-in-the-consumer-sector.pdf" rel="nofollow">McKinsey, "Defining on-time, in-full in the consumer sector"</a>.</li>
+      <li>Delivery windows (a day early or late accepted by some customers): <a href="https://ismworld.org/supply-management-news-and-reports/news-publications/inside-supply-management-magazine/blog/2017-11/the-monthly-metric-on-time-delivery" rel="nofollow">ISM, "The Monthly Metric: On-Time Delivery"</a>.</li>
+    </ul>
+  </div>
+  <aside class="side">
+    <div class="card guide-card">
+      <h3>Read the guide</h3>
+      <p><a href="/guides/supplier-on-time-delivery/">Supplier OTD and OTIF explained</a>: definitions, delivery windows, targets and how to run a supplier scorecard.</p>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>What you need</h3>
+      <ul class="checklist"><li>GRN or receipt register</li><li>PO due dates</li><li>Optional: ordered, received and rejected quantities</li></ul>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Related tools</h3>
+      <ul><li><a href="/ppm-sigma-calculator/">PPM and sigma calculator</a></li><li><a href="/aql-sampling-plan/">AQL sampling plan</a></li><li><a href="/8d-report-builder/">8D report builder</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+<script type="module">
+import { parseDate, summarize } from '/assets/js/lib/otd.js';
+import { parseCsv, toTable } from '/assets/js/lib/table.js';
+import { readXlsx, writeXlsx, reportSheet, dataSheet, XLSX_MIME } from '/assets/js/lib/xlsx.js';
+import { $, esc, fmtNum, fmtPct, download, msg, copyText, segmented, today } from '/assets/js/lib/ui.js';
+
+const FIELDS = [
+  ['supplier', 'Supplier', /supplier|vendor|party/i, true],
+  ['po', 'PO / order', /\bpo\b|order|po no|document/i, false],
+  ['due', 'Due date', /due|promis|required|request|schedul|need|commit/i, true],
+  ['received', 'Received date', /(receiv|receipt|grn|arriv|deliver).*date|date.*(receiv|receipt|grn|arriv)|actual/i, true],
+  ['ordered', 'Ordered qty', /order(ed)?.*q|po.*q|qty.*order/i, false],
+  ['receivedQty', 'Received qty', /(receiv|deliver|grn|accept).*q|qty.*(receiv|deliver)/i, false],
+  ['rejected', 'Rejected qty', /reject/i, false],
+];
+const EXAMPLE = `Supplier\tPO\tDue date\tReceived date\tOrdered qty\tReceived qty\tRejected qty
+Precision Castings\tPO-1041\t2026-03-02\t2026-03-02\t500\t500\t0
+Precision Castings\tPO-1047\t2026-03-09\t2026-03-12\t500\t500\t2
+Precision Castings\tPO-1052\t2026-03-16\t2026-03-16\t500\t460\t0
+Precision Castings\tPO-1060\t2026-03-23\t2026-03-25\t500\t500\t1
+Shree Fasteners\tPO-1042\t2026-03-03\t2026-03-01\t20000\t20000\t40
+Shree Fasteners\tPO-1048\t2026-03-10\t2026-03-10\t20000\t20000\t0
+Shree Fasteners\tPO-1053\t2026-03-17\t2026-03-16\t20000\t20000\t0
+Shree Fasteners\tPO-1061\t2026-03-24\t2026-03-24\t20000\t19500\t10
+Kaveri Plastics\tPO-1043\t2026-03-04\t2026-03-04\t2000\t2000\t0
+Kaveri Plastics\tPO-1049\t2026-03-11\t2026-03-11\t2000\t2000\t5
+Kaveri Plastics\tPO-1054\t2026-03-18\t2026-03-18\t2000\t2000\t0
+Kaveri Plastics\tPO-1062\t2026-03-25\t2026-03-26\t2000\t2000\t0`;
+
+let mode = 'list', table = null, last = null;
+const out = $('msg');
+
+function guessMap(headers) {
+  const used = new Set();
+  return Object.fromEntries(FIELDS.map(([k, , re]) => {
+    const i = headers.findIndex((h, j) => !used.has(j) && re.test(h));
+    if (i >= 0) used.add(i);
+    return [k, i];
+  }));
+}
+function renderMap(headers, map) {
+  $('map').innerHTML = FIELDS.map(([k, label, , req]) => `<div class="field" style="margin-bottom:8px"><label for="m-${k}">${label}${req ? '' : ' <span style="font-weight:400;color:var(--muted)">(optional)</span>'}</label>
+    <select class="select" id="m-${k}" data-map="${k}"><option value="-1">(none)</option>${headers.map((h, i) => `<option value="${i}"${map[k] === i ? ' selected' : ''}>${esc(h)}</option>`).join('')}</select></div>`).join('');
+}
+function currentMap() { return Object.fromEntries(FIELDS.map(([k]) => [k, +($(`m-${k}`)?.value ?? -1)])); }
+function setTable(raw, label) {
+  table = toTable(raw);
+  $('file-meta').textContent = table.headers.length ? `${label}: ${fmtNum(table.rows.length)} rows, ${table.headers.length} columns` : 'One row per delivery or GRN line, with a header row. Or paste below.';
+  renderMap(table.headers, guessMap(table.headers));
+}
+const num = (v) => { const t = String(v ?? '').replace(/,/g, '').trim(); return t === '' ? null : Number.isFinite(+t) ? +t : null; };
+
+function clear(text, cls) {
+  ['r-otd', 'r-otif', 'r-lines', 'r-early', 'r-late'].forEach((id) => ($(id).textContent = '–'));
+  $('stack').innerHTML = ''; $('score').innerHTML = ''; last = null; msg(out, text, cls);
+}
+function paint(t) {
+  $('r-otd').textContent = fmtPct(t.otd); $('r-otif').textContent = t.otif === null ? 'n/a' : fmtPct(t.otif);
+  $('r-lines').textContent = fmtNum(t.lines); $('r-early').textContent = fmtNum(t.early);
+  $('r-late').textContent = t.late === null ? '–' : `${fmtNum(t.late)}${t.avgDaysLate ? ` (${t.avgDaysLate.toFixed(1)})` : ''}`;
+  const seg = [[t.onTime, '#0f8a5f'], [t.early, '#e0a100'], [t.late, '#c0362c']];
+  $('stack').innerHTML = t.lines ? seg.map(([v, c]) => `<span style="width:${((v || 0) / t.lines) * 100}%;background:${c}"></span>`).join('') : '';
+}
+function run() {
+  const opts = { earlyDays: Math.max(0, +$('early').value || 0), lateDays: Math.max(0, +$('late').value || 0) };
+  if (mode === 'totals') {
+    $('score-wrap').hidden = true;
+    const total = num($('t-total').value), on = num($('t-ontime').value), early = num($('t-early').value), full = num($('t-full').value);
+    if (total === null || on === null) return clear('Enter the number of deliveries and how many were on time.', 'warn');
+    if (total <= 0 || on < 0 || on > total) return clear('On-time deliveries must be between 0 and the number of deliveries.', 'err');
+    if (early !== null && early > total - on) return clear('Early deliveries cannot be more than the deliveries that were not on time.', 'err');
+    if (full !== null && full > on) return clear('Deliveries on time and in full cannot be more than on-time deliveries.', 'err');
+    const t = { lines: total, onTime: on, early: early ?? null, late: early === null ? null : total - on - early, otd: on / total, otif: full === null ? null : full / total, avgDaysLate: 0 };
+    paint(t); msg(out, ''); last = { kind: 'totals', t, opts };
+    return;
+  }
+  $('score-wrap').hidden = false;
+  if (!table || !table.rows.length) return clear('Load a file, paste your deliveries, or press Load example.', 'warn');
+  const m = currentMap();
+  if (m.due < 0 || m.received < 0) return clear('Choose the due date and received date columns.', 'warn');
+  const lines = [], bad = [];
+  for (const r of table.rows) {
+    const c = r.cells;
+    const due = parseDate(c[m.due]), received = parseDate(c[m.received]);
+    if (due === null || received === null) { bad.push(r.n); continue; }
+    lines.push({ supplier: m.supplier >= 0 ? c[m.supplier].trim() : '(all)', po: m.po >= 0 ? c[m.po] : '', due, received,
+      ordered: m.ordered >= 0 ? num(c[m.ordered]) : null, receivedQty: m.receivedQty >= 0 ? num(c[m.receivedQty]) : null, rejected: m.rejected >= 0 ? num(c[m.rejected]) : null,
+      dueText: c[m.due], receivedText: c[m.received] });
+  }
+  if (!lines.length) return clear('No rows have readable due and received dates. Use dates like 2026-03-15 or 15/03/2026.', 'err');
+  const s = summarize(lines, opts);
+  paint(s.total);
+  const cls = (x) => (x === null ? '' : x >= 0.95 ? 'style="color:var(--ok);font-weight:700"' : x < 0.85 ? 'style="color:var(--bad);font-weight:700"' : 'style="color:var(--warn);font-weight:700"');
+  $('score').innerHTML = s.suppliers.map((x) => `<tr><td>${esc(x.name)}</td><td class="num">${x.lines}</td><td class="num" ${cls(x.otd)}>${fmtPct(x.otd)}</td><td class="num">${x.otif === null ? '–' : fmtPct(x.otif)}</td><td class="num">${x.late}</td><td class="num">${x.ppm === null ? '–' : fmtNum(x.ppm)}</td></tr>`).join('');
+  const notes = [];
+  if (bad.length) notes.push(`${bad.length} row(s) skipped because a date could not be read (rows ${bad.slice(0, 8).join(', ')}${bad.length > 8 ? '…' : ''}). Dates are read day first: 05/03/2026 is 5 March.`);
+  if (s.total.otif === null) notes.push('Add ordered and received quantity columns to see OTIF.');
+  msg(out, notes.join(' '), notes.length ? 'warn' : '');
+  last = { kind: 'list', s, lines, opts, map: m };
+}
+
+function excel() {
+  if (!last) return;
+  const { opts } = last;
+  if (last.kind === 'totals') {
+    const t = last.t;
+    const rep = reportSheet({ name: 'OTD summary', title: 'Supplier on-time delivery', width: 3, blocks: [
+      { heading: 'Inputs (change the blue cells)', kv: [['Deliveries in period', t.lines, 'int'], ['Delivered on time', t.onTime, 'int'], ['Delivered on time and in full', t.otif === null ? null : Math.round(t.otif * t.lines), 'int']] },
+      { heading: 'Results', kv: [['OTD %', { f: 'IFERROR(B6/B5,"")', v: t.otd }, 'pct'], ['OTIF %', { f: 'IF(B7="","",IFERROR(B7/B5,""))', v: t.otif ?? '' }, 'pct']] },
+    ] });
+    return download(writeXlsx([rep], { title: 'Supplier OTD' }), `supplier-otd-${today()}.xlsx`, XLSX_MIME);
+  }
+  const { s, lines } = last;
+  const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
+  const n = lines.length, R = (col) => `Data!$${col}$2:$${col}$${n + 1}`;
+  // Data sheet: status columns are formulas that read the window from the Summary sheet.
+  const data = dataSheet({ name: 'Data', columns: [
+    { header: 'Supplier' }, { header: 'PO / order' }, { header: 'Due date', fmt: 'date', width: 12 }, { header: 'Received date', fmt: 'date', width: 14 },
+    { header: 'Ordered qty', fmt: 'int' }, { header: 'Received qty', fmt: 'int' }, { header: 'Rejected qty', fmt: 'int' },
+    { header: 'Days late (− early)', fmt: 'int', width: 18 }, { header: 'Status', width: 10 }, { header: 'In full', width: 9 }, { header: 'OTIF', width: 8 }],
+  rows: lines.map((l, i) => {
+    const r = i + 2, days = Math.round((l.received - l.due) / 86400000);
+    const status = days < -opts.earlyDays ? 'Early' : days > opts.lateDays ? 'Late' : 'On time';
+    const full = Number.isFinite(l.ordered) && Number.isFinite(l.receivedQty) ? (l.receivedQty >= l.ordered ? 'Yes' : 'No') : '';
+    return [l.supplier, l.po, iso(l.due), iso(l.received), l.ordered, l.receivedQty, l.rejected,
+      { f: `D${r}-C${r}`, v: days },
+      { f: `IF(H${r}<-'OTD summary'!$B$5,"Early",IF(H${r}>'OTD summary'!$B$6,"Late","On time"))`, v: status },
+      { f: `IF(OR(E${r}="",F${r}=""),"",IF(F${r}>=E${r},"Yes","No"))`, v: full },
+      { f: `IF(J${r}="","",IF(AND(I${r}="On time",J${r}="Yes"),"Yes","No"))`, v: full === '' ? '' : status === 'On time' && full === 'Yes' ? 'Yes' : 'No' }];
+  }) });
+  const sup = s.suppliers;
+  const first = 15; // first scorecard data row: title, subtitle, 2 setting rows, 3 total rows, headings and header row above
+  const scoreRows = sup.map((x, i) => {
+    const r = first + i, nm = `$A${r}`;
+    return [x.name,
+      { f: `COUNTIF(${R('A')},${nm})`, v: x.lines },
+      { f: `COUNTIFS(${R('A')},${nm},${R('I')},"On time")`, v: x.onTime },
+      { f: `IFERROR(C${r}/B${r},"")`, v: x.otd },
+      { f: `COUNTIFS(${R('A')},${nm},${R('I')},"Early")`, v: x.early },
+      { f: `COUNTIFS(${R('A')},${nm},${R('I')},"Late")`, v: x.late },
+      { f: `IFERROR(COUNTIFS(${R('A')},${nm},${R('K')},"Yes")/(COUNTIFS(${R('A')},${nm},${R('K')},"Yes")+COUNTIFS(${R('A')},${nm},${R('K')},"No")),"")`, v: x.otif ?? '' },
+      { f: `IFERROR(SUMIFS(${R('G')},${R('A')},${nm})/SUMIFS(${R('F')},${R('A')},${nm})*1000000,"")`, v: x.ppm ?? '' }];
+  });
+  const lastRow = first + sup.length - 1;
+  const t = s.total;
+  const rep = reportSheet({ name: 'OTD summary', title: 'Supplier on-time delivery scorecard', width: 8, blocks: [
+    { heading: 'Delivery window (change to recalculate)', kv: [['Early allowed (days)', opts.earlyDays, 'int'], ['Late allowed (days)', opts.lateDays, 'int']] },
+    { heading: 'All suppliers', kv: [
+      ['Delivery lines', { f: `COUNTA(${R('A')})`, v: t.lines }, 'int'],
+      ['OTD %', { f: `IFERROR(COUNTIF(${R('I')},"On time")/B9,"")`, v: t.otd }, 'pct'],
+      ['OTIF %', { f: `IFERROR(COUNTIF(${R('K')},"Yes")/(COUNTIF(${R('K')},"Yes")+COUNTIF(${R('K')},"No")),"")`, v: t.otif ?? '' }, 'pct']] },
+    { heading: 'Scorecard (worst OTD first)', columns: [{ header: 'Supplier', width: 26 }, { header: 'Lines', fmt: 'int' }, { header: 'On time', fmt: 'int' }, { header: 'OTD %', fmt: 'pct' },
+      { header: 'Early', fmt: 'int' }, { header: 'Late', fmt: 'int' }, { header: 'OTIF %', fmt: 'pct' }, { header: 'PPM', fmt: 'int' }], rows: scoreRows,
+      rowStyle: (r, i) => (sup[i].otd < 0.85 ? 'bad' : sup[i].otd >= 0.95 ? 'good' : 'warn'), highlightCols: [3] },
+    { text: `OTD counts delivery lines whose received date is within the window. Status, In full and OTIF on the Data sheet are formulas, so edits there update this summary. Scorecard rows ${first}–${lastRow}.` },
+  ] });
+  download(writeXlsx([rep, data], { title: 'Supplier OTD scorecard' }), `supplier-otd-${today()}.xlsx`, XLSX_MIME);
+}
+
+segmented($('mode'), (m) => { mode = m; $('list-in').hidden = m !== 'list'; $('totals-in').hidden = m !== 'totals'; run(); });
+$('form').addEventListener('input', (e) => { if (e.target.id === 'paste') { $('file').value = ''; setTable(parseCsv(e.target.value).rows, 'Pasted'); } run(); });
+$('form').addEventListener('change', (e) => { if (e.target.dataset.map) run(); });
+async function loadFile(f) {
+  try {
+    const buf = await f.arrayBuffer();
+    const u = new Uint8Array(buf.slice(0, 2));
+    const raw = u[0] === 0x50 && u[1] === 0x4b ? (await readXlsx(buf)).sheets[0].rows : parseCsv(new TextDecoder().decode(buf)).rows;
+    $('paste').value = ''; setTable(raw, f.name); run();
+  } catch (e) { clear(e.message || 'Could not read that file.', 'err'); }
+}
+$('file').addEventListener('change', (e) => e.target.files[0] && loadFile(e.target.files[0]));
+const drop = $('drop');
+drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]); });
+$('example').addEventListener('click', () => {
+  if (mode === 'totals') { $('t-total').value = 4; $('t-ontime').value = 1; $('t-early').value = 3; $('t-full').value = ''; }
+  else { $('file').value = ''; $('paste').value = EXAMPLE; setTable(parseCsv(EXAMPLE).rows, 'Example deliveries (fictional)'); $('early').value = 0; $('late').value = 0; }
+  run();
+});
+$('reset').addEventListener('click', () => {
+  $('paste').value = ''; $('file').value = ''; table = null; $('map').innerHTML = ''; ['t-total', 't-ontime', 't-early', 't-full'].forEach((id) => ($(id).value = ''));
+  $('file-meta').textContent = 'One row per delivery or GRN line, with a header row. Or paste below.'; run();
+});
+$('xlsx').addEventListener('click', excel);
+$('print').addEventListener('click', () => window.print());
+$('copy').addEventListener('click', () => {
+  if (!last) return;
+  const rows = last.kind === 'list'
+    ? [['Supplier', 'Lines', 'OTD %', 'OTIF %', 'Late', 'PPM'], ...last.s.suppliers.map((x) => [x.name, x.lines, fmtPct(x.otd), x.otif === null ? '' : fmtPct(x.otif), x.late, x.ppm === null ? '' : Math.round(x.ppm)]),
+      ['All suppliers', last.s.total.lines, fmtPct(last.s.total.otd), last.s.total.otif === null ? '' : fmtPct(last.s.total.otif), last.s.total.late, '']]
+    : [['Deliveries', last.t.lines], ['On time', last.t.onTime], ['OTD %', fmtPct(last.t.otd)], ['OTIF %', last.t.otif === null ? '' : fmtPct(last.t.otif)]];
+  copyText($('copy'), rows.map((r) => r.join('\t')).join('\n'), () => msg(out, 'Your browser blocked copying. Use Download Excel instead.', 'warn'));
+});
+$('example').click();
+</script>
+</body>
+</html>

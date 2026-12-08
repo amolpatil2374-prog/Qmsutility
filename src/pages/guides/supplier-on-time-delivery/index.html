@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Supplier OTD and OTIF Explained: Definitions and Targets</title>
+<meta name="description" content="What supplier on-time delivery (OTD) and OTIF mean, how to set the delivery window, line vs quantity vs order level, and how to run a supplier scorecard.">
+<link rel="canonical" href="https://qmstools.flow360.tech/guides/supplier-on-time-delivery/">
+<meta property="og:title" content="Supplier OTD and OTIF Explained: Definitions and Targets">
+<meta property="og:description" content="Definitions, delivery windows, measurement levels and supplier scorecards for on-time delivery.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Supplier OTD and OTIF explained","author":{"@type":"Organization","name":"Flow360"},"publisher":{"@type":"Organization","name":"Flow360"},"datePublished":"2026-12-08","mainEntityOfPage":"https://qmstools.flow360.tech/guides/supplier-on-time-delivery/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head short"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / <a href="/guides/">Guides</a> / Supplier quality</div>
+  <h1>Supplier on-time delivery (OTD) and OTIF explained</h1>
+  <p class="lead">What the measures mean, the choices that change the number, and how to use them to manage suppliers.</p>
+</div></div>
+
+<main class="container">
+<section class="block guide article">
+  <article class="prose">
+    <nav class="toc" aria-label="On this page"><strong>On this page</strong>
+      <a href="#what">What OTD measures</a><a href="#window">The delivery window</a><a href="#level">Lines, quantity or orders</a><a href="#otif">OTIF</a><a href="#targets">Targets</a><a href="#scorecard">Running a scorecard</a><a href="#faq">Questions</a><a href="#sources">Sources</a>
+    </nav>
+
+    <h2 id="what">What on-time delivery measures</h2>
+    <p>On-time delivery (OTD) is the share of deliveries that arrived when they were due. ISM describes it simply as the percentage of orders that met expectations. Behind that simple idea sit three choices, and two people using different choices can report very different numbers for the same supplier:</p>
+    <ol>
+      <li><strong>Which date is "due".</strong> The date on the purchase order, the date the supplier confirmed, or the date your plan needed it.</li>
+      <li><strong>How early or late still counts.</strong> The delivery window.</li>
+      <li><strong>What you count.</strong> Delivery lines, quantity, or whole orders.</li>
+    </ol>
+    <p>Write these choices down in your supplier quality manual and use them every month. The rest of this guide explains each one.</p>
+
+    <h2 id="window">The delivery window</h2>
+    <p>Very few deliveries arrive on the exact day. Many customers accept a delivery a little early or a little late. ISM gives the example of customers who accept shipments a day before or a day after the due date, which makes a three-day window.</p>
+    <table class="data">
+      <thead><tr><th>Window</th><th>Due 10 March: on time if received</th><th>Typical use</th></tr></thead>
+      <tbody>
+        <tr><td>0 early, 0 late</td><td>10 March only</td><td>Line-side or just-in-time supply</td></tr>
+        <tr><td>2 early, 0 late</td><td>8 to 10 March</td><td>Most purchased parts</td></tr>
+        <tr><td>1 early, 1 late</td><td>9 to 11 March</td><td>Shipments with variable transit time</td></tr>
+      </tbody>
+    </table>
+    <p>Counting early deliveries as on time is a deliberate choice. Early stock ties up cash and storage, and can push other material out of the store. If early deliveries are a problem, keep a narrow early allowance so they show up as misses.</p>
+
+    <h2 id="level">Lines, quantity or orders</h2>
+    <p>The same deliveries give different results depending on what you count. Oracle's published example: a shipment of 100 pieces due on 15 February arrives as 10 pieces on each of 11, 12 and 13 February and 70 pieces on the 15th.</p>
+    <ul>
+      <li><strong>By count of receipts:</strong> 1 of 4 receipts was on time, so OTD is 25% and 75% were early.</li>
+      <li><strong>By quantity:</strong> 70 of 100 pieces arrived on time, so OTD is 70% and 30% were early.</li>
+    </ul>
+    <p>Counting lines treats every delivery as equally important, which is usually what a production planner feels. Counting quantity favours suppliers who ship most of the volume on time. Counting whole orders is the strictest: one late line makes the whole order late. Most supplier scorecards count lines.</p>
+
+    <h2 id="otif">On time, in full (OTIF)</h2>
+    <p>OTIF adds a second condition: the delivery also brought the full quantity ordered. McKinsey's example shows how much the level matters. An order of 100 cases on three lines (50, 30 and 20) arrives as 50, 30 and 10:</p>
+    <table class="data">
+      <thead><tr><th>Level</th><th>Calculation</th><th class="num">In full</th></tr></thead>
+      <tbody>
+        <tr><td>Cases</td><td>90 of 100 cases</td><td class="num">90%</td></tr>
+        <tr><td>Lines</td><td>2 of 3 lines complete</td><td class="num">67%</td></tr>
+        <tr><td>Order</td><td>the order was not complete</td><td class="num">0%</td></tr>
+      </tbody>
+    </table>
+    <p>Use OTIF when short deliveries hurt you as much as late ones, for example when a short shipment stops an assembly line. Track OTD alongside it so you can tell timing problems from quantity problems.</p>
+
+    <h2 id="targets">Targets</h2>
+    <p>There is no single industry target. Set targets with each customer's requirements in mind and pass them down your supply chain. Two published examples:</p>
+    <ul>
+      <li>ISM reported that Walmart required fast-turning items to arrive 100% in full and on the correct date 75% of the time, rising to 95% (as of 2017).</li>
+      <li>DQS summarises Ford's customer-specific requirement for IATF 16949 clause 8.4.2.4 as requiring 100% on-time delivery from sub-tier suppliers.</li>
+    </ul>
+    <p>If your own customer measures you at 100%, a 95% target for your suppliers leaves you carrying the gap with stock or expediting.</p>
+
+    <h2 id="scorecard">Running a supplier scorecard</h2>
+    <ol>
+      <li><strong>Pull the data monthly</strong> from your receipt or GRN register: supplier, PO, due date, received date and quantities.</li>
+      <li><strong>Calculate OTD and OTIF per supplier</strong> with the same window and level every month. The <a href="/supplier-otd-calculator/">supplier OTD calculator</a> does this from an Excel export and gives you a workbook with the formulas.</li>
+      <li><strong>Add quality.</strong> Rejected quantity over received quantity gives supplier PPM. Use the <a href="/ppm-sigma-calculator/">PPM calculator</a> for the details.</li>
+      <li><strong>Look at trends, not single months.</strong> A supplier with three deliveries a month moves in steps of 33%. Use a rolling three-month figure for decisions.</li>
+      <li><strong>Act on the worst performers.</strong> Share the data with the supplier, agree a corrective action, and if needed run an <a href="/8d-report-builder/">8D</a>.</li>
+    </ol>
+
+    <h2 id="faq">Questions</h2>
+    <h3>Should early deliveries count as on time?</h3>
+    <p>Only inside the early allowance you set. A delivery before that window is a miss, because early stock has a real cost.</p>
+    <h3>What date should I measure against?</h3>
+    <p>Use the due date both sides agreed on the purchase order or schedule. If you change it because the supplier asked for more time, record that the date moved, or the measure stops showing delivery problems.</p>
+    <h3>How is OTD different from OTIF?</h3>
+    <p>OTD only checks timing. OTIF checks timing and completeness, so OTIF is always the same as or lower than OTD.</p>
+
+    <h2 id="sources">Sources</h2>
+    <ul class="sources">
+      <li><a href="https://ismworld.org/supply-management-news-and-reports/news-publications/inside-supply-management-magazine/blog/2017-11/the-monthly-metric-on-time-delivery" rel="nofollow">ISM, "The Monthly Metric: On-Time Delivery" (2017)</a>: definition, delivery windows, Walmart requirement.</li>
+      <li><a href="https://docs.oracle.com/en/applications/peoplesoft/financials-and-supply-chain-management/9.2.056/peoplesoft-esupplier-connection/time-metric.html" rel="nofollow">Oracle PeopleSoft eSupplier, "On-Time Metric"</a>: count and quantity methods and the early-delivery example.</li>
+      <li><a href="https://mckinsey.com/~/media/McKinsey/Business%20Functions/Operations/Our%20Insights/Defining%20ontime%20infull%20in%20the%20consumer%20sector/Defining-on-time-in-full-in-the-consumer-sector.pdf" rel="nofollow">McKinsey, "Defining on-time, in-full in the consumer sector"</a>: OTIF and in-full levels.</li>
+      <li><a href="https://www.dqsglobal.com/en-us/blog/expectations-for-iatf-supply-chain-management-section-8.4" rel="nofollow">DQS, "Expectations for IATF supply chain management, section 8.4"</a>: Ford's sub-tier delivery requirement.</li>
+    </ul>
+  </article>
+  <aside class="side">
+    <div class="card tool-cta">
+      <h3>Calculate it</h3>
+      <p>Load your delivery list and get OTD, OTIF and a supplier scorecard in Excel.</p>
+      <a class="btn primary" href="/supplier-otd-calculator/">Open the OTD calculator</a>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>More guides</h3>
+      <ul><li><a href="/guides/aql-sampling/">AQL sampling explained</a></li><li><a href="/guides/control-charts/">Control charts explained</a></li><li><a href="/guides/">All guides</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+</body>
+</html>

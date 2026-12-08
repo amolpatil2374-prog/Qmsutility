@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AQL Sampling Explained: OC Curves, Risks and Plans</title>
+<meta name="description" content="What AQL really means, how single sampling plans work, the OC curve, producer's and consumer's risk, LTPD, inspection levels and how to choose a plan.">
+<link rel="canonical" href="https://qmstools.flow360.tech/guides/aql-sampling/">
+<meta property="og:title" content="AQL Sampling Explained: OC Curves, Risks and Plans">
+<meta property="og:description" content="AQL, LTPD, the OC curve and the real protection a sampling plan gives you.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"AQL sampling explained","author":{"@type":"Organization","name":"Flow360"},"publisher":{"@type":"Organization","name":"Flow360"},"datePublished":"2026-12-08","mainEntityOfPage":"https://qmstools.flow360.tech/guides/aql-sampling/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head short"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / <a href="/guides/">Guides</a> / Incoming inspection</div>
+  <h1>AQL sampling explained</h1>
+  <p class="lead">What an AQL sampling plan promises, what it does not, and how to read the risks before you rely on it.</p>
+</div></div>
+
+<main class="container">
+<section class="block guide article">
+  <article class="prose">
+    <nav class="toc" aria-label="On this page"><strong>On this page</strong>
+      <a href="#plan">How a sampling plan works</a><a href="#aql">What AQL means</a><a href="#oc">The OC curve</a><a href="#risks">Producer's and consumer's risk</a><a href="#aoq">Outgoing quality</a><a href="#standards">The standards</a><a href="#choose">Choosing a plan</a><a href="#faq">Questions</a><a href="#sources">Sources</a>
+    </nav>
+
+    <h2 id="plan">How a single sampling plan works</h2>
+    <p>A single sampling plan has two numbers: the sample size n and the acceptance number Ac (often written c). Take n units at random from the lot and count the defective units. If there are Ac or fewer, accept the lot. Otherwise reject it (the rejection number Re is Ac + 1).</p>
+    <p>Sampling saves inspection effort, but it is a bet. A good lot can be rejected because the sample happened to catch several defectives, and a bad lot can be accepted because the sample happened to miss them. Every plan has a known chance of each, and you can work it out.</p>
+
+    <h2 id="aql">What AQL means, and what it does not</h2>
+    <p>NIST defines the AQL as a percent defective that is the baseline requirement for the quality of the producer's product. In practice, a plan built for an AQL accepts lots at that defect level most of the time, typically about 95% of the time or more.</p>
+    <p>AQL is not a promise that every lot you accept is at or below the AQL. Lots that are noticeably worse than the AQL are still accepted quite often. To know how often, you need the LTPD and the OC curve.</p>
+
+    <h2 id="oc">The operating characteristic (OC) curve</h2>
+    <p>The OC curve plots the chance of accepting a lot against the lot's true defect rate. For a plan with n and Ac, the binomial distribution gives the chance of acceptance at defect rate p:</p>
+    <pre class="formula">Pa(p) = Σ (d = 0 … Ac)  C(n, d) · p^d · (1 − p)^(n − d)</pre>
+    <p>NIST's example plan, n = 52 and Ac = 3, accepts lots that are 1% defective 99.8% of the time, 3% defective 93.0% of the time, 7% defective 50.2% of the time and 10% defective 22.3% of the time. An ideal plan would accept every good lot and reject every bad one; real OC curves slope, and a bigger sample makes the slope steeper.</p>
+
+    <h2 id="risks">Producer's and consumer's risk</h2>
+    <table class="data">
+      <thead><tr><th>Term</th><th>Meaning</th><th>Usual value</th></tr></thead>
+      <tbody>
+        <tr><td>Producer's risk (α)</td><td>Chance of rejecting a lot that is exactly at the AQL</td><td>About 5%</td></tr>
+        <tr><td>LTPD (limiting quality)</td><td>A defect level the consumer considers unacceptable</td><td>Chosen per product</td></tr>
+        <tr><td>Consumer's risk (β)</td><td>Chance of accepting a lot that is at the LTPD</td><td>About 10%</td></tr>
+      </tbody>
+    </table>
+    <p>A plan is fully described by these two points on its OC curve. If your AQL is 1%, your LTPD 6%, α 5% and β 10%, the smallest single sampling plan that meets both, by the binomial model, is n = 110 with Ac = 3. The <a href="/aql-sampling-plan/">sampling plan calculator</a> finds this for any values.</p>
+
+    <h2 id="aoq">Average outgoing quality</h2>
+    <p>If every rejected lot is 100% inspected and its defectives replaced, the quality leaving inspection is better than the quality coming in. The average outgoing quality is AOQ = Pa · p · (N − n) ÷ N. It is low for very good lots (few defectives) and for very bad lots (almost always rejected and sorted), and highest in between. That peak is the AOQL, the worst average outgoing quality the plan allows. For the (52, 3) plan with lots of 10,000, NIST gives an AOQL of about 3.7% near 6% incoming defectives.</p>
+
+    <h2 id="standards">The standards: MIL-STD-105, ANSI/ASQ Z1.4 and ISO 2859-1</h2>
+    <p>Most AQL plans in industry come from one family of tables. NIST notes that MIL-STD-105 was issued by the US military in 1963 and later adopted as ANSI Z1.4 and ISO 2859. These standards:</p>
+    <ul>
+      <li>Give a sample size code letter from the lot size and an inspection level. General level II is the normal choice; levels I and III give less or more discrimination, and special levels S-1 to S-4 are for small samples where inspection is costly or destructive.</li>
+      <li>Give the sample size and Ac/Re for that code letter and the AQL, for single, double and multiple sampling.</li>
+      <li>Use switching rules: inspection moves to tightened after a run of rejected lots, back to normal after a run of accepted lots, and may move to reduced after a sustained good record.</li>
+    </ul>
+    <p>The current ISO and ANSI tables are copyrighted, so we do not reproduce them. Use your licensed copy to find the plan, then check its real risks in the calculator.</p>
+
+    <h2 id="choose">Choosing a plan</h2>
+    <ol>
+      <li><strong>Start from what the defect would cost.</strong> Critical defects (safety) often get accept-on-zero or 100% inspection; minor cosmetic defects can take a higher AQL.</li>
+      <li><strong>Agree the AQL with the supplier or customer</strong>, and the inspection level.</li>
+      <li><strong>Check the OC curve</strong> at the defect level you cannot accept. If the plan accepts it too often, use a larger sample or a lower AQL.</li>
+      <li><strong>Take a truly random sample</strong> from the whole lot, not from the top of one box.</li>
+      <li><strong>Feed results back.</strong> Track rejected lots per supplier and their PPM; poor results call for corrective action, not just more sampling.</li>
+    </ol>
+
+    <h2 id="faq">Questions</h2>
+    <h3>Does AQL 1.0 mean up to 1% defective lots are accepted?</h3>
+    <p>It means a lot at 1% defective will be accepted most of the time. Lots above 1% are also accepted fairly often; how often depends on the sample size. Read it from the OC curve.</p>
+    <h3>Why does a bigger lot need a bigger sample in the standards?</h3>
+    <p>The chance of acceptance depends mainly on the sample size, not the lot size. The standards raise the sample size with lot size because rejecting or accepting a large lot wrongly costs more, so better discrimination is worth paying for.</p>
+    <h3>Is Ac = 0 better?</h3>
+    <p>Accept-on-zero plans use smaller samples for similar protection against bad lots, but they also reject more lots that are actually acceptable. They still do not guarantee zero defects.</p>
+
+    <h2 id="sources">Sources</h2>
+    <ul class="sources">
+      <li><a href="https://itl.nist.gov/div898/handbook/pmc/section2/pmc22.htm" rel="nofollow">NIST/SEMATECH e-Handbook, 6.2.2</a>: definitions of AQL, LTPD, producer's and consumer's risk, OC curve.</li>
+      <li><a href="https://itl.nist.gov/div898/handbook/pmc/section2/pmc231.htm" rel="nofollow">NIST/SEMATECH e-Handbook, 6.2.3.1</a>: MIL-STD-105D, ANSI Z1.4 and ISO 2859, inspection levels.</li>
+      <li><a href="https://itl.nist.gov/div898/handbook/pmc/section2/pmc232.htm" rel="nofollow">NIST/SEMATECH e-Handbook, 6.2.3.2</a>: binomial OC curve, AOQ and AOQL for the (52, 3) plan.</li>
+      <li><a href="https://apps.dtic.mil/sti/tr/pdf/ADA284013.pdf" rel="nofollow">MIL-STD-105E (1989)</a>, US Department of Defense, approved for public release: inspection levels and special levels.</li>
+    </ul>
+  </article>
+  <aside class="side">
+    <div class="card tool-cta">
+      <h3>Check your plan</h3>
+      <p>Enter n and Ac to see the OC curve, both risks and the AOQL, or design a plan from AQL and LTPD.</p>
+      <a class="btn primary" href="/aql-sampling-plan/">Open the sampling plan calculator</a>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>More guides</h3>
+      <ul><li><a href="/guides/control-charts/">Control charts explained</a></li><li><a href="/guides/supplier-on-time-delivery/">Supplier OTD and OTIF</a></li><li><a href="/guides/">All guides</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+</body>
+</html>
