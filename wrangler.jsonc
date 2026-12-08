@@ -17,14 +17,14 @@
     {
       "binding": "DB",
       "database_name": "qmstools",
-      "database_id": "PASTE_D1_DATABASE_ID",
+      "database_id": "705f6dd2-d461-4302-86a0-c989c0b6918e",
       "migrations_dir": "migrations"
     }
   ],
   // Encrypted Pro file vault. Uncomment once the R2 bucket `qmstools-files` exists.
   // "r2_buckets": [{ "binding": "FILES", "bucket_name": "qmstools-files" }],
   "vars": {
-    "GOOGLE_CLIENT_ID": "",
+    "GOOGLE_CLIENT_ID": "665762762623-pnuhju0um2gadkbh5882hg9tm68fptoe.apps.googleusercontent.com",
     "PAYMENTS_LIVE": "0",
     "FILES_OPEN": "1",
     "FILE_MAX_MB": "25",
