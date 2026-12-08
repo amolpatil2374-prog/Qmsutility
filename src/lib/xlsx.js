@@ -357,6 +357,7 @@ const rich = (t, sz = 1200, b = 1) => `<c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:
 const axTitle = (t) => (t ? `<c:title>${rich(t, 900, 0)}<c:overlay val="0"/></c:title>` : '');
 function chartXml(ch, sheetName) {
   const ref = (r) => `'${(ch.sheetRef || sheetName).replace(/'/g, "''")}'!${r}`;
+  if (ch.type === 'pareto') return paretoXml(ch, ref);
   const ser = ch.series.map((s, i) => {
     const ln = `<a:ln w="${s.width || 19050}" cap="rnd"><a:solidFill><a:srgbClr val="${s.color || BRAND.accent}"/></a:solidFill>${s.dash ? '<a:prstDash val="dash"/>' : ''}<a:round/></a:ln>`;
     const marker = s.marker ? `<c:marker><c:symbol val="circle"/><c:size val="5"/><c:spPr><a:solidFill><a:srgbClr val="${s.color || BRAND.accent}"/></a:solidFill><a:ln><a:noFill/></a:ln></c:spPr></c:marker>` : '<c:marker><c:symbol val="none"/></c:marker>';
@@ -372,6 +373,24 @@ function chartXml(ch, sheetName) {
     + `<c:title>${rich(ch.title)}<c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/>`
     + `<c:scatterChart><c:scatterStyle val="lineMarker"/><c:varyColors val="0"/>${ser}<c:axId val="500001"/><c:axId val="500002"/></c:scatterChart>`
     + axis(500001, 500002, 'b', ch.xTitle, false, ch.xFmt) + axis(500002, 500001, 'l', ch.yTitle, true, ch.yFmt)
+    + '</c:plotArea><c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart>'
+    + '<c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln><a:noFill/></a:ln></c:spPr></c:chartSpace>';
+}
+// Pareto chart: bars for counts on the left axis, cumulative % line on a right axis (0-100%).
+// ch: { type: 'pareto', title, catRange, barRange, cumRange, barName, cumName, yTitle }
+function paretoXml(ch, ref) {
+  const fill = (c) => `<c:spPr><a:solidFill><a:srgbClr val="${c}"/></a:solidFill></c:spPr>`;
+  const txt = '<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="800"/></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr>';
+  const line = '<c:spPr><a:ln w="6350"><a:solidFill><a:srgbClr val="B9B8CC"/></a:solidFill></a:ln></c:spPr>';
+  const cat = `<c:cat><c:strRef><c:f>${xmlEscape(ref(ch.catRange))}</c:f></c:strRef></c:cat>`;
+  const bar = `<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:varyColors val="0"/><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>${xmlEscape(ch.barName || 'Count')}</c:v></c:tx>${fill(BRAND.accent)}<c:invertIfNegative val="0"/>${cat}<c:val><c:numRef><c:f>${xmlEscape(ref(ch.barRange))}</c:f></c:numRef></c:val></c:ser><c:gapWidth val="40"/><c:axId val="600001"/><c:axId val="600002"/></c:barChart>`;
+  const lc = `<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/><c:ser><c:idx val="1"/><c:order val="1"/><c:tx><c:v>${xmlEscape(ch.cumName || 'Cumulative %')}</c:v></c:tx><c:spPr><a:ln w="22225"><a:solidFill><a:srgbClr val="C0362C"/></a:solidFill></a:ln></c:spPr><c:marker><c:symbol val="circle"/><c:size val="5"/><c:spPr><a:solidFill><a:srgbClr val="C0362C"/></a:solidFill><a:ln><a:noFill/></a:ln></c:spPr></c:marker>${cat}<c:val><c:numRef><c:f>${xmlEscape(ref(ch.cumRange))}</c:f></c:numRef></c:val><c:smooth val="0"/></c:ser><c:marker val="1"/><c:axId val="600003"/><c:axId val="600004"/></c:lineChart>`;
+  const catAx = (id, cross, del) => `<c:catAx><c:axId val="${id}"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="${del}"/><c:axPos val="b"/><c:numFmt formatCode="General" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/>${line}${txt}<c:crossAx val="${cross}"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>`;
+  const valAx = (id, cross, pos, fmt, extra, crosses, grid, title) => `<c:valAx><c:axId val="${id}"/><c:scaling><c:orientation val="minMax"/>${extra}</c:scaling><c:delete val="0"/><c:axPos val="${pos}"/>${grid ? '<c:majorGridlines><c:spPr><a:ln w="6350"><a:solidFill><a:srgbClr val="E4E3EE"/></a:solidFill></a:ln></c:spPr></c:majorGridlines>' : ''}${axTitle(title)}<c:numFmt formatCode="${fmt}" sourceLinked="0"/><c:majorTickMark val="out"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/>${line}${txt}<c:crossAx val="${cross}"/><c:crosses val="${crosses}"/><c:crossBetween val="between"/></c:valAx>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<c:chartSpace xmlns:c="${NS_C}" xmlns:a="${NS_A}" xmlns:r="${NS_R}"><c:roundedCorners val="0"/><c:chart>`
+    + `<c:title>${rich(ch.title)}<c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/>${bar}${lc}`
+    + catAx(600001, 600002, 0) + valAx(600002, 600001, 'l', 'General', '<c:min val="0"/>', 'autoZero', true, ch.yTitle)
+    + catAx(600003, 600004, 1) + valAx(600004, 600003, 'r', '0%', '<c:max val="1"/><c:min val="0"/>', 'max', false, '')
     + '</c:plotArea><c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart>'
     + '<c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln><a:noFill/></a:ln></c:spPr></c:chartSpace>';
 }

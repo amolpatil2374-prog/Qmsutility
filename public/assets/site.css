@@ -276,3 +276,14 @@ ul.sources{font-size:.92rem}
 .ws-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
 @media (max-width:640px){.ws-bar{grid-template-columns:1fr}}
 @media print{.ws-bar,.char-form,#save-result,.history .btn{display:none!important}}
+/* Stacked tool layout (inputs above, wide output below) and fishbone builder */
+.tool.vertical{grid-template-columns:minmax(0,1fr)}
+.tool.vertical .inputs{border-right:0;border-bottom:1px solid var(--line)}
+.bones{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:10px 0 6px}
+.bone{margin:0}
+.bone-head{display:flex;gap:6px;margin-bottom:6px}
+.bone-head input{flex:1;font-weight:600}
+.bone textarea{min-height:96px;font:14px/1.45 var(--font)}
+.fishbone-wrap{border:1px solid var(--line);border-radius:10px;background:#fff;margin-top:14px;overflow-x:auto}
+.fishbone-wrap svg{min-width:720px;display:block}
+@media print{.tool.vertical .inputs{display:none}.fishbone-wrap svg{min-width:0}}

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fishbone Diagram Maker (Ishikawa, 6M) Online</title>
+<meta name="description" content="Build an Ishikawa fishbone diagram with 6M, 8P or your own categories. Type causes and sub-causes, then download it as an image, Excel or PDF. Free.">
+<link rel="canonical" href="https://qmstools.flow360.tech/fishbone-diagram/">
+<meta property="og:title" content="Fishbone Diagram Maker (Ishikawa, 6M) Online">
+<meta property="og:description" content="Cause-and-effect diagram with 6M categories, sub-causes and image, Excel and PDF downloads. Free, in your browser.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Fishbone Diagram Maker","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"url":"https://qmstools.flow360.tech/fishbone-diagram/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / Problem solving</div>
+  <h1>Fishbone diagram maker</h1>
+  <p class="lead">Write the problem, list possible causes under each category, and get a clean Ishikawa diagram for your 8D report or team meeting.</p>
+</div></div>
+
+<main class="container">
+<div class="card tool overlap vertical" data-tool="fishbone">
+  <form class="inputs" id="form" novalidate autocomplete="off">
+    <p class="panel-title">1. Problem and causes</p>
+    <div class="field">
+      <label for="effect">Problem (the fish head)</label>
+      <input id="effect" type="text" maxlength="100" placeholder="e.g. Bore diameter oversize on part 4471">
+      <span class="hint">State the effect you can see and measure, not a cause.</span>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="preset">Categories</label>
+        <select id="preset" class="select"><option value="6M">6M (manufacturing)</option><option value="4S">4S (service)</option><option value="8P">8P (marketing and service)</option><option value="custom">Keep my categories</option></select>
+      </div>
+      <div class="field"><label>&nbsp;</label><button type="button" class="btn" id="add">+ Add category</button></div>
+    </div>
+    <p class="hint">One cause per line. Start a line with "-" to make it a sub-cause of the line above (a "why" under the cause).</p>
+    <div id="bones" class="bones"></div>
+    <div class="actions">
+      <button type="button" class="btn" id="example">Load example</button>
+      <button type="button" class="btn" id="reset"><!--ICON:reset-->Clear</button>
+    </div>
+  </form>
+
+  <div class="outputs" aria-live="polite">
+    <p class="panel-title">2. Diagram</p>
+    <div class="kpis">
+      <div class="kpi"><div class="value" id="r-cats">–</div><div class="label">Categories</div></div>
+      <div class="kpi"><div class="value" id="r-causes">–</div><div class="label">Causes</div></div>
+      <div class="kpi"><div class="value" id="r-subs">–</div><div class="label">Sub-causes</div></div>
+    </div>
+    <div class="fishbone-wrap" id="chart"></div>
+    <div class="alert" id="msg" role="status"></div>
+    <div class="actions" style="margin-top:14px">
+      <button type="button" class="btn primary" id="png">Download image (PNG)</button>
+      <button type="button" class="btn" id="xlsx"><!--ICON:table-->Download Excel</button>
+      <button type="button" class="btn" id="save">Save to workspace</button>
+      <button type="button" class="btn" id="print"><!--ICON:print-->Print / save PDF</button>
+    </div>
+    <p class="saved" id="saved"></p>
+  </div>
+</div>
+
+<section class="block guide">
+  <div class="prose">
+    <h2>How to use this tool</h2>
+    <ol class="steps">
+      <li><strong>Write the problem</strong> as a measurable effect, for example "Bore oversize, 23 parts on 12 March", not "operator error".</li>
+      <li><strong>Pick a category set.</strong> 6M suits manufacturing. You can rename, add or delete categories.</li>
+      <li><strong>Brainstorm causes with the team.</strong> Put each one under the category it belongs to. Ask "why does this happen?" and add the answers as sub-causes starting with "-".</li>
+      <li><strong>Mark the likely causes</strong> and verify each one with data, for example a check sheet, a <a href="/pareto-chart/">Pareto chart</a> or a trial. The diagram lists possibilities: it does not prove anything.</li>
+      <li><strong>Download</strong> the PNG for a slide or the <a href="/8d-report-builder/">8D report</a>, or the Excel list to track verification of each cause.</li>
+    </ol>
+
+    <h2 data-section="formula">Method</h2>
+    <p>A fishbone diagram has no formula. It is a structured brainstorm: the effect sits at the head, the main categories form the bones, and causes branch off each bone. Kaoru Ishikawa introduced it for quality control in the 1960s. The common category sets are:</p>
+    <ul>
+      <li><strong>6M</strong>: man (people), machine, method, material, measurement and Mother Nature (environment).</li>
+      <li><strong>4S</strong>: surroundings, suppliers, systems and skills, often used for services.</li>
+      <li><strong>8P</strong>: product, price, place, promotion, people, process, physical evidence and productivity.</li>
+    </ul>
+
+    <h2 data-section="example">Worked example</h2>
+    <p>A machining cell finds bores oversize on one part number. The team's first diagram looks like this (press <em>Load example</em> to open it):</p>
+    <table class="data">
+      <thead><tr><th>Category</th><th>Possible causes</th></tr></thead>
+      <tbody>
+        <tr><td>Machine</td><td>Boring bar wear (sub-cause: tool life counter not set), spindle runout, coolant temperature</td></tr>
+        <tr><td>Method</td><td>Offset changed without approval, no first-off check after tool change</td></tr>
+        <tr><td>Material</td><td>Casting hardness varies between suppliers</td></tr>
+        <tr><td>Measurement</td><td>Bore gauge not set to master each shift, gauge R&amp;R not done</td></tr>
+        <tr><td>Man (people)</td><td>New operator on night shift</td></tr>
+        <tr><td>Mother Nature</td><td>Shop temperature rises in the afternoon</td></tr>
+      </tbody>
+    </table>
+    <p>The team then checks the most likely causes first. Here, a tool-life count and a gauge study are quick to run. Use the <a href="/gauge-rr-calculator/">Gauge R&amp;R calculator</a> for the measurement branch.</p>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><strong>Writing solutions as causes</strong>, such as "need training". Write what is happening instead: "operator not trained on offset procedure".</li>
+      <li><strong>Blaming people.</strong> Ask why the system allowed the mistake.</li>
+      <li><strong>Stopping at the diagram.</strong> Every cause you act on needs evidence first.</li>
+    </ul>
+
+    <h2 data-section="sources">Sources</h2>
+    <ul class="sources">
+      <li>Method and category sets: <a href="https://asq.org/quality-resources/fishbone" rel="nofollow">ASQ, "What is a fishbone diagram?"</a></li>
+      <li>Ishikawa, K. (1976), <em>Guide to Quality Control</em>, Asian Productivity Organization.</li>
+    </ul>
+  </div>
+  <aside class="side">
+    <div class="card guide-card" style="margin-bottom:16px">
+      <h3>Read the guide</h3>
+      <p><a href="/guides/pareto-and-fishbone/">Pareto and fishbone diagrams explained</a>: from the vital few to root causes.</p>
+    </div>
+    <div class="card">
+      <h3>Related tools</h3>
+      <ul><li><a href="/pareto-chart/">Pareto chart maker</a></li><li><a href="/8d-report-builder/">8D report builder</a></li><li><a href="/fmea-rpn-calculator/">FMEA and RPN calculator</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+<script type="module">
+import { PRESETS, parseCauses, countCauses, fishboneSvg } from '/assets/js/lib/fishbone.js';
+import { writeXlsx, reportSheet, XLSX_MIME } from '/assets/js/lib/xlsx.js';
+import { $, esc, download, msg, today } from '/assets/js/lib/ui.js';
+import { createWorkspace } from '/assets/js/lib/workspace.js';
+
+const EXAMPLE = { effect: 'Bore diameter oversize on part 4471', bones: [
+  ['Man (people)', 'New operator on night shift\n- Not trained on offset procedure'],
+  ['Machine', 'Boring bar wear\n- Tool life counter not set\nSpindle runout\nCoolant temperature'],
+  ['Method', 'Offset changed without approval\nNo first-off check after tool change'],
+  ['Material', 'Casting hardness varies between suppliers'],
+  ['Measurement', 'Bore gauge not set to master each shift\nGauge R&R not done'],
+  ['Mother Nature (environment)', 'Shop temperature rises in the afternoon'],
+] };
+const out = $('msg'), box = $('bones');
+let last = null;
+
+function addBone(name = '', causes = '') {
+  if (box.children.length >= 8) return msg(out, 'Up to 8 categories fit on one diagram.', 'warn');
+  const d = document.createElement('div');
+  d.className = 'bone field';
+  d.innerHTML = `<div class="bone-head"><input type="text" maxlength="40" class="bone-name" aria-label="Category name" placeholder="Category"><button type="button" class="btn small bone-del" aria-label="Remove category">×</button></div><textarea class="bone-causes" rows="4" aria-label="Causes" placeholder="One cause per line"></textarea>`;
+  d.querySelector('.bone-name').value = name; d.querySelector('.bone-causes').value = causes;
+  d.querySelector('.bone-del').addEventListener('click', () => { d.remove(); run(); });
+  box.appendChild(d);
+}
+function setPreset(p) {
+  if (p === 'custom') return;
+  const old = [...box.querySelectorAll('.bone-causes')].map((t) => t.value);
+  box.innerHTML = '';
+  PRESETS[p].forEach((n, i) => addBone(n, old[i] || ''));
+  run();
+}
+function read() {
+  return [...box.querySelectorAll('.bone')].map((d) => ({ name: d.querySelector('.bone-name').value.trim() || 'Category', causes: parseCauses(d.querySelector('.bone-causes').value) }));
+}
+function run() {
+  const effect = $('effect').value.trim(), bones = read();
+  const causes = bones.reduce((n, b) => n + b.causes.length, 0), total = countCauses(bones);
+  $('r-cats').textContent = bones.length; $('r-causes').textContent = causes; $('r-subs').textContent = total - causes;
+  $('chart').innerHTML = bones.length ? fishboneSvg(effect, bones) : '';
+  const notes = [];
+  if (!effect) notes.push('Write the problem first: it goes in the fish head.');
+  if (!bones.length) notes.push('Add at least one category.');
+  else if (!causes) notes.push('Add causes under the categories, one per line.');
+  else { const empty = bones.filter((b) => !b.causes.length).map((b) => b.name); if (empty.length) notes.push(`No causes yet under: ${empty.join(', ')}. Leave a category empty only if the team agreed it does not apply.`); }
+  msg(out, notes.join(' '), notes.length ? 'warn' : '');
+  last = { effect, bones, causes, total };
+}
+function svgString() { return fishboneSvg(last.effect, last.bones); }
+function png() {
+  if (!last || !last.bones.length) return;
+  const svg = svgString(), vb = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/), w = +vb[1], h = +vb[2], scale = 2;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = w * scale; c.height = h * scale;
+    const g = c.getContext('2d'); g.scale(scale, scale); g.drawImage(img, 0, 0, w, h);
+    c.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `fishbone-${today()}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png');
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('width="100%"', `width="${w}" height="${h}"`));
+}
+function excel() {
+  if (!last) return;
+  const rows = [];
+  last.bones.forEach((b) => {
+    if (!b.causes.length) rows.push([b.name, '(none listed)', '', '', '']);
+    b.causes.forEach((c) => { rows.push([b.name, c.text, '', '', '']); c.subs.forEach((sc) => rows.push([b.name, c.text, sc, '', ''])); });
+  });
+  const sheet = reportSheet({ name: 'Fishbone', title: 'Cause-and-effect analysis', width: 5, blocks: [
+    { heading: 'Problem', kv: [['Effect', last.effect || '(not stated)', 'wrap'], ['Categories', last.bones.length, 'int'], ['Causes and sub-causes', last.total, 'int']] },
+    { heading: 'Possible causes', columns: [{ header: 'Category', width: 26 }, { header: 'Cause', width: 40 }, { header: 'Sub-cause (why?)', width: 36 }, { header: 'Verified? (Y/N)', width: 15 }, { header: 'Evidence', width: 30 }], rows },
+    { text: 'Fill in the last two columns as the team checks each cause with data. Method: ASQ, "What is a fishbone diagram?".' },
+  ] });
+  download(writeXlsx([sheet], { title: 'Fishbone diagram' }), `fishbone-${today()}.xlsx`, XLSX_MIME);
+}
+
+$('form').addEventListener('input', (e) => { if (e.target.id !== 'preset') run(); });
+$('preset').addEventListener('change', (e) => setPreset(e.target.value));
+$('add').addEventListener('click', () => { addBone(); $('preset').value = 'custom'; run(); box.lastElementChild?.querySelector('input').focus(); });
+$('example').addEventListener('click', () => { $('effect').value = EXAMPLE.effect; box.innerHTML = ''; EXAMPLE.bones.forEach(([n, c]) => addBone(n, c)); $('preset').value = '6M'; run(); });
+$('reset').addEventListener('click', () => { $('effect').value = ''; box.querySelectorAll('.bone-causes').forEach((t) => (t.value = '')); run(); $('effect').focus(); });
+$('png').addEventListener('click', png);
+$('xlsx').addEventListener('click', excel);
+$('print').addEventListener('click', () => window.print());
+$('save').addEventListener('click', () => {
+  if (!last) return;
+  const res = createWorkspace().addEntry({ tool: 'fishbone', charId: null, title: last.effect || 'Fishbone diagram', summary: { categories: last.bones.length, causes: last.causes, total: last.total },
+    inputs: { effect: last.effect, bones: [...box.querySelectorAll('.bone')].map((d) => ({ name: d.querySelector('.bone-name').value, causes: d.querySelector('.bone-causes').value.slice(0, 5000) })) } });
+  $('saved').textContent = res.ok ? `Saved to your workspace at ${new Date().toLocaleTimeString()}.` : 'Your browser blocked saving (private mode or storage full).';
+});
+$('example').click();
+</script>
+</body>
+</html>

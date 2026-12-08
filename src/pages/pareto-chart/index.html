@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pareto Chart Maker: Find the Vital Few Defects</title>
+<meta name="description" content="Paste defect counts or a defect log from Excel and get a Pareto chart with percentages, cumulative line and the vital few. Download it as an Excel report.">
+<link rel="canonical" href="https://qmstools.flow360.tech/pareto-chart/">
+<meta property="og:title" content="Pareto Chart Maker: Find the Vital Few Defects">
+<meta property="og:description" content="Pareto chart with cumulative percentage and the vital few, from defect counts or a defect log. Free, in your browser.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Pareto Chart Maker","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"url":"https://qmstools.flow360.tech/pareto-chart/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / Problem solving</div>
+  <h1>Pareto chart maker</h1>
+  <p class="lead">Paste defect counts, or a raw defect log, and see which few causes make up most of the problem. The chart, table and vital few update as you type.</p>
+</div></div>
+
+<main class="container">
+<div class="card tool overlap" data-tool="pareto">
+  <form class="inputs" id="form" novalidate autocomplete="off">
+    <p class="panel-title">1. Your data</p>
+    <div class="field">
+      <label for="title">Chart title</label>
+      <input id="title" type="text" maxlength="120" placeholder="e.g. Rejections, line 2, March">
+    </div>
+    <div class="field">
+      <label for="data">Categories and counts</label>
+      <textarea id="data" spellcheck="false" placeholder="Paste two columns from Excel, e.g.&#10;Burr&#9;42&#10;Scratch&#9;17&#10;&#10;or one defect per line from a log"></textarea>
+      <span class="hint">Two columns (category and count), or one category per line to count each line once. A header row is ignored. <span id="parsed"></span></span>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="unit">What is counted</label><input id="unit" type="text" maxlength="40" placeholder="e.g. defects, ₹ cost, minutes"><span class="hint">Shown on the axis and in the report.</span></div>
+      <div class="field"><label for="cutoff">Vital few cut-off</label><div class="input-wrap"><input id="cutoff" type="number" min="1" max="100" step="1" value="80" inputmode="numeric"><span class="unit">%</span></div><span class="hint">80% is the usual rule of thumb.</span></div>
+    </div>
+    <div class="field"><label for="other">Group categories below</label><div class="input-wrap"><input id="other" type="number" min="0" max="20" step="0.5" value="0" inputmode="decimal"><span class="unit">% into Other</span></div><span class="hint">0 keeps every category. "Other" always goes last.</span></div>
+    <div class="actions">
+      <button type="button" class="btn" id="example">Load example</button>
+      <button type="button" class="btn" id="reset"><!--ICON:reset-->Clear</button>
+    </div>
+  </form>
+
+  <div class="outputs" aria-live="polite">
+    <p class="panel-title">2. Results</p>
+    <div class="result-hero"><div><div class="label" id="h-label">Vital few</div><div class="value" id="r-hero">–</div></div><div style="text-align:right"><div class="label">Share of total</div><div class="value" style="font-size:1.6rem" id="r-share">–</div></div></div>
+    <div class="kpis">
+      <div class="kpi"><div class="value" id="r-total">–</div><div class="label">Total</div></div>
+      <div class="kpi"><div class="value" id="r-cats">–</div><div class="label">Categories</div></div>
+      <div class="kpi"><div class="value" id="r-top">–</div><div class="label">Largest category</div></div>
+    </div>
+    <div class="chart" id="chart"></div>
+    <table class="data compact" style="margin-top:12px"><thead><tr><th>#</th><th>Category</th><th class="num">Count</th><th class="num">%</th><th class="num">Cum. %</th></tr></thead><tbody id="tbl"></tbody></table>
+    <div class="alert" id="msg" role="status"></div>
+    <div class="actions" style="margin-top:14px">
+      <button type="button" class="btn primary" id="xlsx"><!--ICON:table-->Download Excel</button>
+      <button type="button" class="btn" id="save">Save to workspace</button>
+      <button type="button" class="btn" id="copy"><!--ICON:copy-->Copy table</button>
+      <button type="button" class="btn" id="print"><!--ICON:print-->Print / save PDF</button>
+    </div>
+    <p class="saved" id="saved"></p>
+  </div>
+</div>
+
+<section class="block guide">
+  <div class="prose">
+    <h2>How to use this tool</h2>
+    <ol class="steps">
+      <li><strong>Collect the data</strong> for one period and one process, for example last month's rejections on line 2, grouped by defect type.</li>
+      <li><strong>Paste it.</strong> Copy two columns from Excel (category and count) and paste them into the box. If you have a defect log with one row per defect, paste just the defect column: each line counts once.</li>
+      <li><strong>Read the vital few.</strong> The highlighted bars are the categories needed to reach 80% of the total. Start your improvement work there.</li>
+      <li><strong>Try a second measure.</strong> Count is not always what matters most. Paste cost or downtime minutes per category too, and see whether the order changes.</li>
+      <li><strong>Save or download.</strong> <em>Save to workspace</em> keeps the result in this browser, so you can compare months. <em>Download Excel</em> gives a formatted report with a Pareto chart.</li>
+    </ol>
+
+    <h2 data-section="formula">Formula</h2>
+    <pre class="formula">Share of category i      = count(i) ÷ total
+Cumulative share up to i = (count(1) + … + count(i)) ÷ total     (categories sorted largest first)
+Vital few                = categories up to and including the first one where cumulative share ≥ cut-off</pre>
+    <p>Small categories can be grouped as "Other". That bar is always drawn last, whatever its size, as ASQ recommends.</p>
+
+    <h2 data-section="example">Worked example</h2>
+    <p>Oregon State University Extension's Pareto example counts 473 nonconformities on wood parts:</p>
+    <table class="data">
+      <thead><tr><th>Nonconformity</th><th class="num">Count</th><th class="num">%</th><th class="num">Cum. %</th></tr></thead>
+      <tbody>
+        <tr><td>Size out of specification</td><td class="num">194</td><td class="num">41</td><td class="num">41</td></tr>
+        <tr><td>Fuzzy grain</td><td class="num">105</td><td class="num">22</td><td class="num">63</td></tr>
+        <tr><td>Machine tear-out</td><td class="num">61</td><td class="num">13</td><td class="num">76</td></tr>
+        <tr><td>Burn marks</td><td class="num">44</td><td class="num">9</td><td class="num">85</td></tr>
+        <tr><td>Stain/rot</td><td class="num">31</td><td class="num">7</td><td class="num">92</td></tr>
+        <tr><td>6 smaller types</td><td class="num">38</td><td class="num">8</td><td class="num">100</td></tr>
+      </tbody>
+    </table>
+    <p>Four of ten types (size, fuzzy grain, tear-out and burn marks) make up 85% of the nonconformities, so they are the vital few at an 80% cut-off. The same publication weights the types by cost. Machine tear-out then moves ahead of fuzzy grain, which is a reminder to check the cost Pareto before choosing a project. Press <em>Load example</em> to load these counts.</p>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><strong>Mixing periods or processes</strong> in one chart. The order can change between lines, shifts and months.</li>
+      <li><strong>Too many small categories.</strong> Group them as "Other" so the chart stays readable, but keep "Other" small. If it is one of the biggest bars, split it.</li>
+      <li><strong>Counting only frequency.</strong> A rare defect can cost the most. Make a cost or time Pareto as well.</li>
+      <li><strong>Treating 80/20 as a law.</strong> The split is a rule of thumb. Some problems are spread evenly, and then the chart is telling you to look at the system, not one cause.</li>
+    </ul>
+
+    <h2 data-section="sources">Sources</h2>
+    <ul class="sources">
+      <li>Steps for building a Pareto chart, including "Other" last and the cumulative line: <a href="https://asq.org/quality-resources/pareto" rel="nofollow">ASQ, "What is a Pareto chart?"</a></li>
+      <li>Worked example (473 nonconformities) and the cost-weighted version: <a href="https://extension.oregonstate.edu/catalog/pub/em8771" rel="nofollow">Leavengood and Reeb, "Statistical Process Control: Part 3, Pareto Analysis and Check Sheets", Oregon State University Extension EM 8771</a>.</li>
+    </ul>
+  </div>
+  <aside class="side">
+    <div class="card guide-card" style="margin-bottom:16px">
+      <h3>Read the guide</h3>
+      <p><a href="/guides/pareto-and-fishbone/">Pareto and fishbone diagrams explained</a>: from the vital few to root causes.</p>
+    </div>
+    <div class="card">
+      <h3>What you need</h3>
+      <ul class="checklist"><li>Defect counts by category, or a defect log</li><li>One period and one process</li><li>Optional: cost or minutes per category</li></ul>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Related tools</h3>
+      <ul><li><a href="/fishbone-diagram/">Fishbone diagram maker</a></li><li><a href="/8d-report-builder/">8D report builder</a></li><li><a href="/ppm-sigma-calculator/">PPM and sigma calculator</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+<script type="module">
+import { parseInput, pareto } from '/assets/js/lib/pareto.js';
+import { writeXlsx, reportSheet, XLSX_MIME } from '/assets/js/lib/xlsx.js';
+import { $, esc, fmtNum, download, msg, copyText, today } from '/assets/js/lib/ui.js';
+import { createWorkspace } from '/assets/js/lib/workspace.js';
+
+const EXAMPLE = 'Nonconformity\tCount\nSize out of specification\t194\nFuzzy grain\t105\nMachine tear-out\t61\nBurn marks\t44\nStain/rot\t31\nLoose knots\t18\nSplits\t11\nRaised grain\t4\nDents\t3\nOil/grease marks\t2';
+const out = $('msg');
+let last = null;
+const pct = (x, d = 1) => (x * 100).toFixed(d) + '%';
+const n = (x) => fmtNum(x, Number.isInteger(x) ? 0 : 2);
+
+function svg(r, unit) {
+  const W = 640, H = 300, L = 48, R = 44, T = 16, B = 92, w = W - L - R, h = H - T - B;
+  const max = r.rows[0].value, bw = w / r.rows.length;
+  const y = (v) => T + h - (v / max) * h, yc = (p) => T + h - p * h;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Pareto chart">`;
+  for (let i = 0; i <= 4; i++) { const v = (max * i) / 4, tv = max >= 20 ? Math.round(v) : +v.toPrecision(2); s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#ecebf4"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${fmtNum(tv, Number.isInteger(tv) ? 0 : 2)}</text><text x="${W - R + 6}" y="${yc(i / 4) + 4}">${i * 25}%</text>`; }
+  s += `<line x1="${L}" x2="${W - R}" y1="${yc(r.cutoff)}" y2="${yc(r.cutoff)}" stroke="#e0a100" stroke-dasharray="4 3"/><text x="${W - R - 4}" y="${yc(r.cutoff) - 4}" text-anchor="end" style="fill:#a06b00">${Math.round(r.cutoff * 100)}% cut-off</text>`;
+  r.rows.forEach((x, i) => {
+    const x0 = L + i * bw + bw * 0.12, bh = T + h - y(x.value);
+    s += `<rect x="${x0}" y="${y(x.value)}" width="${bw * 0.76}" height="${bh}" rx="2" fill="${x.vital ? '#4f46e5' : x.other ? '#b9b8cc' : '#a5a3f0'}"><title>${esc(x.name)}: ${n(x.value)} (${pct(x.share)})</title></rect>`;
+    const label = x.name.length > 16 ? x.name.slice(0, 15) + '…' : x.name;
+    s += `<text transform="translate(${L + i * bw + bw / 2},${T + h + 10}) rotate(-40)" text-anchor="end">${esc(label)}</text>`;
+  });
+  const pts = r.rows.map((x, i) => `${L + i * bw + bw / 2},${yc(x.cumShare)}`).join(' ');
+  s += `<polyline points="${pts}" fill="none" stroke="#c0362c" stroke-width="2"/>` + r.rows.map((x, i) => `<circle cx="${L + i * bw + bw / 2}" cy="${yc(x.cumShare)}" r="3" fill="#c0362c"/>`).join('');
+  s += `<line x1="${L}" x2="${W - R}" y1="${T + h}" y2="${T + h}" stroke="#c9c8d8"/><text x="12" y="${T + h / 2}" transform="rotate(-90 12 ${T + h / 2})" text-anchor="middle">${esc(unit || 'Count')}</text></svg>`;
+  return s;
+}
+
+function clear(text, cls) {
+  ['r-hero', 'r-share', 'r-total', 'r-cats', 'r-top'].forEach((id) => ($(id).textContent = '–'));
+  $('chart').innerHTML = ''; $('tbl').innerHTML = ''; last = null; msg(out, text, cls);
+}
+function run() {
+  const p = parseInput($('data').value);
+  $('parsed').textContent = p.items.length ? `${p.items.length} categor${p.items.length === 1 ? 'y' : 'ies'} found${p.mode === 'list' ? ', counting one per line' : ''}.` : '';
+  if (!p.items.length) return clear('Paste categories and counts, or press Load example.', 'warn');
+  const cutoff = (+$('cutoff').value || 80) / 100, other = (+$('other').value || 0) / 100;
+  const r = pareto(p.items, { cutoff, otherBelow: other });
+  if (!r.ok) return clear(r.errors.join('. ') + '.', 'err');
+  const unit = $('unit').value.trim();
+  $('r-hero').textContent = `${r.vitalCount} of ${r.categories}`; $('r-share').textContent = pct(r.vitalShare);
+  $('r-total').textContent = n(r.total); $('r-cats').textContent = r.categories; $('r-top').textContent = pct(r.rows[0].share, 0);
+  $('chart').innerHTML = svg(r, unit);
+  $('tbl').innerHTML = r.rows.map((x) => `<tr${x.vital ? ' class="sel"' : ''}><td>${x.rank}</td><td>${esc(x.name)}${x.other ? ` <span class="muted">(${x.members} types)</span>` : ''}</td><td class="num">${n(x.value)}</td><td class="num">${pct(x.share)}</td><td class="num">${pct(x.cumShare)}</td></tr>`).join('');
+  const notes = [`The first ${r.vitalCount} categor${r.vitalCount === 1 ? 'y makes' : 'ies make'} up ${pct(r.vitalShare)} of the total.`];
+  if (p.skipped.length) notes.push(`Skipped ${p.skipped.length} line(s) without a count: ${p.skipped.slice(0, 3).join(', ')}.`);
+  const otherRow = r.rows.find((x) => x.other);
+  if (otherRow && otherRow.rank <= 3) notes.push('"Other" is one of the biggest bars. Split it into more categories.');
+  if (r.vitalCount / r.categories > 0.6 && r.categories >= 5) notes.push('No small group dominates: the problem is spread across many causes.');
+  msg(out, notes.join(' '), p.skipped.length ? 'warn' : '');
+  last = { r, unit, title: $('title').value.trim() || 'Pareto analysis' };
+}
+function excel() {
+  if (!last) return;
+  const { r, unit, title } = last;
+  const spec = { name: 'Pareto', title, width: 6, blocks: [
+    { heading: 'Summary', kv: [['Total ' + (unit || 'count'), r.total, Number.isInteger(r.total) ? 'int' : 'dec2'], ['Categories', r.categories, 'int'], [`Vital few (to ${Math.round(r.cutoff * 100)}%)`, `${r.vitalCount} categories, ${pct(r.vitalShare)} of total`, 'text']] },
+    { heading: 'Pareto table', key: 'tbl', columns: [{ header: 'Rank', fmt: 'int', width: 8 }, { header: 'Category', width: 34 }, { header: unit || 'Count', fmt: Number.isInteger(r.total) ? 'int' : 'dec2', width: 14 }, { header: 'Share', fmt: 'pct', width: 11 }, { header: 'Cumulative', fmt: 'pct', width: 13 }, { header: 'Vital few', width: 11 }],
+      rows: r.rows.map((x) => [x.rank, x.name + (x.other ? ` (${x.members} types)` : ''), x.value, x.share, x.cumShare, x.vital ? 'Yes' : '']), rowStyle: (row) => (row[5] === 'Yes' ? 'warn' : null) },
+  ] };
+  let sheet = reportSheet(spec);
+  const r0 = sheet.refs.tbl, r1 = r0 + r.rows.length - 1;
+  spec.blocks.push({ chart: { type: 'pareto', title, catRange: `$B$${r0}:$B$${r1}`, barRange: `$C$${r0}:$C$${r1}`, cumRange: `$E$${r0}:$E$${r1}`, barName: unit || 'Count', cumName: 'Cumulative %', yTitle: unit || 'Count' }, height: 20 },
+    { text: 'Categories sorted largest first. Vital few = categories up to and including the first that reaches the cut-off. Method: ASQ, "What is a Pareto chart?".' });
+  sheet = reportSheet(spec);
+  download(writeXlsx([sheet], { title }), `pareto-${today()}.xlsx`, XLSX_MIME);
+}
+$('form').addEventListener('input', run);
+$('example').addEventListener('click', () => { $('data').value = EXAMPLE; $('title').value = 'Nonconformities on wood parts (OSU EM 8771)'; $('unit').value = 'Nonconformities'; $('cutoff').value = 80; $('other').value = 0; run(); });
+$('reset').addEventListener('click', () => { ['data', 'title', 'unit'].forEach((id) => ($(id).value = '')); run(); $('data').focus(); });
+$('xlsx').addEventListener('click', excel);
+$('print').addEventListener('click', () => window.print());
+$('copy').addEventListener('click', () => { if (!last) return; copyText($('copy'), [['Category', 'Count', 'Share', 'Cumulative'], ...last.r.rows.map((x) => [x.name, x.value, pct(x.share), pct(x.cumShare)])].map((x) => x.join('\t')).join('\n'), () => msg(out, 'Your browser blocked copying.', 'warn')); });
+$('save').addEventListener('click', () => {
+  if (!last) return;
+  const { r, unit, title } = last;
+  const res = createWorkspace().addEntry({ tool: 'pareto', charId: null, title, summary: { total: r.total, categories: r.categories, vitalCount: r.vitalCount, vitalShare: r.vitalShare, top: r.rows[0].name },
+    inputs: { data: $('data').value.slice(0, 100000), unit, cutoff: +$('cutoff').value, other: +$('other').value } });
+  $('saved').textContent = res.ok ? `Saved to your workspace at ${new Date().toLocaleTimeString()}.` : 'Your browser blocked saving (private mode or storage full).';
+});
+$('example').click();
+</script>
+</body>
+</html>
