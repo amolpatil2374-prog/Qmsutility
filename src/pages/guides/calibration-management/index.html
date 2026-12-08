@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calibration Management: Intervals, Records, Audits</title>
+<meta name="description" content="Run calibration for gauges and instruments: what to record, how to set intervals, what to do when a gauge fails, and what auditors check.">
+<link rel="canonical" href="https://qmstools.flow360.tech/guides/calibration-management/">
+<meta property="og:title" content="Calibration Management: Intervals, Records, Audits">
+<meta property="og:description" content="Calibration intervals, records, out-of-tolerance handling and what ISO 9001 and IATF auditors look for.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Calibration management explained", "author": {"@type": "Organization", "name": "Flow360"}, "publisher": {"@type": "Organization", "name": "Flow360"}, "datePublished": "2026-12-08", "mainEntityOfPage": "https://qmstools.flow360.tech/guides/calibration-management/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head short"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / <a href="/guides/">Guides</a> / Measurement systems</div>
+  <h1>Calibration management explained</h1>
+  <p class="lead">Calibration compares an instrument with a more accurate reference, so you know how far off it is. Managing it well means every gauge is identified, calibrated on time and traceable, and you know what to do when one fails. Keep your register in the <a href="/calibration-due-date-tracker/">calibration due-date tracker</a>.</p>
+</div></div>
+
+<main class="container">
+<section class="block guide article">
+  <article class="prose">
+    <nav class="toc" aria-label="On this page"><strong>On this page</strong>
+      <a href="#what">What calibration is</a><a href="#register">The calibration register</a><a href="#due">Due dates</a><a href="#intervals">Setting intervals</a><a href="#oot">Found out of tolerance</a><a href="#audit">What auditors check</a><a href="#faq">Questions</a>
+    </nav>
+
+    <h2 id="what">What calibration is</h2>
+    <p>Calibration compares the instrument's readings with a reference standard of known value and records the difference (the error) and its uncertainty. The reference must itself be calibrated against a higher standard, in an unbroken chain back to national standards. This is called metrological traceability. In India the national standards are kept by CSIR-NPL, and accredited labs are approved by NABL.</p>
+    <p>Calibration on its own doesn't adjust anything. If the error is too big, the instrument is adjusted or repaired, and then calibrated again.</p>
+
+    <h2 id="register">The calibration register</h2>
+    <p>Keep one list of every instrument that affects product quality, with at least:</p>
+    <ul>
+      <li>A unique ID, marked on the instrument, with its description, range and resolution.</li>
+      <li>Location and owner.</li>
+      <li>Last calibration date, interval and next due date.</li>
+      <li>Certificate number and who calibrated it (an accredited lab, or in-house against traceable masters).</li>
+      <li>The acceptance limit (maximum permitted error) and the result: pass, adjusted or failed.</li>
+      <li>Status: in use, out of use, scrapped. Out-of-use items should be segregated or labelled.</li>
+    </ul>
+    <p>Each instrument should also carry a label showing its status and due date, so the user can check it before use.</p>
+
+    <h2 id="due">Due dates</h2>
+    <pre class="formula">Due date = last calibration date + interval
+Days remaining = due date − today        (negative means overdue)</pre>
+    <p>For month intervals, the due date is the same day of the month. When that day doesn't exist, use the last day of the month: a gauge calibrated on 31 January with a 1-month interval is due on 28 February (29 February in a leap year). The <a href="/calibration-due-date-tracker/">tracker</a> works this out and lists overdue items first.</p>
+
+    <h2 id="intervals">Setting intervals</h2>
+    <p>No standard fixes calibration intervals for you. ISO 9001 and ISO/IEC 17025 require you to define them and keep them suitable. Start from:</p>
+    <ul>
+      <li>the maker's recommendation;</li>
+      <li>how much and how hard the instrument is used, and where (shop floor or lab);</li>
+      <li>how close the measurements are to the tolerance;</li>
+      <li>the instrument's history.</li>
+    </ul>
+    <p>Then review the interval using the results. ILAC-G24 / OIML D 10 describes several methods. The simplest is the "staircase": if an instrument is found within tolerance, the next interval may be lengthened; if it is found out of tolerance, the interval is shortened. Common starting points are 12 months for calipers and micrometers in normal use and shorter for heavily used or critical gauges, but your own history should decide.</p>
+
+    <h2 id="oot">Found out of tolerance</h2>
+    <p>When a calibration shows an instrument outside its limits, the parts measured with it since the last good calibration may be wrong. ISO 9001 (clause 7.1.5.2) and IATF 16949 (clause 7.1.5.2.1) require you to assess this. A typical response is to:</p>
+    <ol>
+      <li>Take the instrument out of use and label it.</li>
+      <li>Find which characteristics and lots were measured with it since the last good calibration.</li>
+      <li>Judge the risk: how big was the error compared with the tolerance and with the measured values?</li>
+      <li>Re-check or contain product if needed, and tell the customer if suspect product may have shipped.</li>
+      <li>Record what you did, and shorten the interval or replace the instrument.</li>
+    </ol>
+
+    <h2 id="audit">What auditors check</h2>
+    <ul>
+      <li>Pick an instrument on the shop floor: is it in the register, labelled and in date?</li>
+      <li>Certificates: from an accredited lab (ISO/IEC 17025 scope covering that calibration), or in-house with traceable masters and a documented method.</li>
+      <li>Results checked against acceptance limits, not just filed.</li>
+      <li>Records of out-of-tolerance investigations.</li>
+      <li>Employee-owned gauges and customer-owned gauges included (an IATF requirement).</li>
+    </ul>
+
+    <h2 id="faq">Questions</h2>
+    <h3>Is calibration the same as verification?</h3>
+    <p>No. Calibration finds the error and uncertainty against a reference. Verification checks that the instrument meets a stated requirement, often using the calibration result. A daily check against a master ring is a verification.</p>
+    <h3>Can we calibrate in-house?</h3>
+    <p>Yes, if you have traceable masters, a written method, trained people and suitable conditions. IATF 16949 calls this an internal laboratory and expects a defined scope.</p>
+    <h3>What about gauges used only occasionally?</h3>
+    <p>Many companies mark them "calibrate before use" and keep them out of the routine schedule. Make sure the label says so and that the user can see whether it was calibrated.</p>
+
+    <h2 id="sources">Sources</h2>
+    <ul class="sources">
+      <li>Interval methods: <a href="https://ilac.org/publications-and-resources/ilac-guidance-series/" rel="nofollow">ILAC-G24:2022 / OIML D 10, "Guidelines for the determination of recalibration intervals of measuring equipment"</a>.</li>
+      <li>Requirements: ISO 9001:2015 clause 7.1.5 (monitoring and measuring resources); IATF 16949:2016 clause 7.1.5.</li>
+      <li>Traceability in India: <a href="https://nabl-india.org/" rel="nofollow">NABL</a> and CSIR-National Physical Laboratory.</li>
+    </ul>
+  </article>
+  <aside class="side">
+    <div class="card tool-cta">
+      <h3>Track your due dates</h3>
+      <p>Import your gauge list from Excel and see overdue and due-soon items at once. Everything stays in your browser.</p>
+      <a class="btn primary" href="/calibration-due-date-tracker/">Open the calibration tracker</a>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>More guides</h3>
+      <ul><li><a href="/guides/pareto-and-fishbone/">Pareto and fishbone diagrams</a></li><li><a href="/guides/fmea/">FMEA explained</a></li><li><a href="/guides/gauge-rr-msa/">Gauge R&amp;R and MSA</a></li><li><a href="/guides/8d-problem-solving/">8D problem solving explained</a></li><li><a href="/guides/control-charts/">Control charts explained</a></li><li><a href="/guides/">All guides</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+</body>
+</html>

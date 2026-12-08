@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gauge R&amp;R Calculator (ANOVA and Average-Range)</title>
+<meta name="description" content="Paste a crossed gauge study and get repeatability, reproducibility, %GRR, %tolerance and ndc by ANOVA or average and range, plus an Excel report.">
+<link rel="canonical" href="https://qmstools.flow360.tech/gauge-rr-calculator/">
+<meta property="og:title" content="Gauge R&amp;R Calculator (ANOVA and Average-Range)">
+<meta property="og:description" content="Repeatability, reproducibility, %GRR, %tolerance and ndc from your gauge study. Free, in your browser.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Gauge R&R Calculator","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"url":"https://qmstools.flow360.tech/gauge-rr-calculator/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / Measurement systems</div>
+  <h1>Gauge R&amp;R calculator</h1>
+  <p class="lead">Paste the results of a crossed gauge study: each operator measures each part two or three times. See whether the gauge can tell good parts from bad.</p>
+</div></div>
+
+<main class="container">
+<div class="card tool overlap" data-tool="grr">
+  <form class="inputs" id="form" novalidate autocomplete="off">
+    <p class="panel-title">1. Study data</p>
+    <div class="field"><label for="title">Gauge and characteristic</label><input id="title" type="text" maxlength="120" placeholder="e.g. Bore gauge BG-12, bore Ø20 H7"></div>
+    <div class="row2">
+      <div class="field"><label for="ops">Operators</label><select id="ops" class="select"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+      <div class="field"><label for="trials">Trials per part</label><select id="trials" class="select"><option selected>2</option><option>3</option><option>4</option><option>5</option></select></div>
+    </div>
+    <div class="field">
+      <label for="data">Measurements</label>
+      <textarea id="data" spellcheck="false" wrap="off" placeholder="One row per part: part, then operator A trials, B trials, C trials&#10;1&#9;0.65&#9;0.60&#9;0.55&#9;0.55&#9;0.50&#9;0.55"></textarea>
+      <span class="hint">One row per part: the part number, then each operator's trials in turn. Or paste three columns (operator, part, value), one row per reading. <span id="parsed"></span></span>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="tol">Tolerance (USL − LSL)</label><input id="tol" type="number" min="0" step="any" inputmode="decimal" placeholder="optional"><span class="hint">Gives %tolerance as well.</span></div>
+      <div class="field"><label for="method">Method</label><select id="method" class="select"><option value="anova">ANOVA (recommended)</option><option value="range">Average and Range</option></select></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="k">Study variation</label><select id="k" class="select"><option value="6">6 σ (current practice)</option><option value="5.15">5.15 σ (older manuals)</option></select></div>
+      <div class="field"><label class="check"><input type="checkbox" id="pool"> Pool interaction if p &gt; 0.25</label><span class="hint">ANOVA only. Some software does this by default.</span></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" id="example">Load example</button>
+      <button type="button" class="btn" id="reset"><!--ICON:reset-->Clear</button>
+    </div>
+  </form>
+
+  <div class="outputs" aria-live="polite">
+    <p class="panel-title">2. Results</p>
+    <div class="result-hero"><div><div class="label">%GRR (of study variation)</div><div class="value" id="r-grr">–</div></div><div style="text-align:right"><div class="label">Verdict</div><div class="value" style="font-size:1.25rem" id="r-verdict">–</div></div></div>
+    <div class="kpis">
+      <div class="kpi"><div class="value" id="r-tol">–</div><div class="label">%GRR of tolerance</div></div>
+      <div class="kpi"><div class="value" id="r-ndc">–</div><div class="label">Distinct categories (ndc)</div></div>
+      <div class="kpi"><div class="value" id="r-main">–</div><div class="label">Larger share of GRR</div></div>
+    </div>
+    <div class="chart" id="chart"></div>
+    <div class="table-scroll"><table class="data compact" style="margin-top:12px"><thead><tr><th>Source</th><th class="num">Std dev</th><th class="num" id="h-sv">Study var</th><th class="num">%Study</th><th class="num">%Contrib.</th><th class="num">%Tol.</th></tr></thead><tbody id="tbl"></tbody></table></div>
+    <div id="anova-wrap"><p class="panel-title" style="margin-top:16px">ANOVA</p><div class="table-scroll"><table class="data compact"><thead><tr><th>Source</th><th class="num">DF</th><th class="num">SS</th><th class="num">MS</th><th class="num">F</th><th class="num">p</th></tr></thead><tbody id="anova"></tbody></table></div></div>
+    <div class="alert" id="msg" role="status"></div>
+    <div class="actions" style="margin-top:14px">
+      <button type="button" class="btn primary" id="xlsx"><!--ICON:table-->Download Excel</button>
+      <button type="button" class="btn" id="save">Save to workspace</button>
+      <button type="button" class="btn" id="print"><!--ICON:print-->Print / save PDF</button>
+    </div>
+    <p class="saved" id="saved"></p>
+  </div>
+</div>
+
+<section class="block guide">
+  <div class="prose">
+    <h2>How to use this tool</h2>
+    <ol class="steps">
+      <li><strong>Pick about 10 parts</strong> that cover the normal process spread, not just good parts. Number them so operators can't see the numbers.</li>
+      <li><strong>Have 2 or 3 operators measure every part</strong> 2 or 3 times, in random order, without seeing earlier readings.</li>
+      <li><strong>Paste the readings</strong>, set the number of operators and trials, and add the tolerance if the gauge is used to accept parts.</li>
+      <li><strong>Read the verdict.</strong> Under 10% is generally acceptable. From 10% to 30% may be acceptable, depending on how important the measurement is and the cost of a better gauge. Over 30% needs improvement. You also want at least 5 distinct categories.</li>
+      <li><strong>If it fails,</strong> look at which source is bigger. Large repeatability points to the gauge or fixture. Large reproducibility points to the method or training.</li>
+    </ol>
+
+    <h2 data-section="formula">Formula</h2>
+    <pre class="formula">Average and Range method (n parts, k operators, r trials)
+  EV  = R̄ × K1                                 R̄ = average range of the r trials
+  AV  = √( (X̄diff × K2)² − EV² ÷ (n·r) )        X̄diff = largest − smallest operator average
+  GRR = √( EV² + AV² )      PV = Rp × K3        Rp = range of part averages
+  TV  = √( GRR² + PV² )     K = 1/d2*:  K1 = 0.8862 (r=2), 0.5908 (r=3); K2 = 0.7071 (k=2), 0.5231 (k=3); K3 = 0.3146 (n=10)
+
+ANOVA method (two-way crossed, random effects)
+  σ²repeat = MS_E      σ²part×op = (MS_PO − MS_E) ÷ r      σ²op = (MS_O − MS_PO) ÷ (n·r)      σ²part = (MS_P − MS_PO) ÷ (k·r)
+  negative estimates are set to 0;  GRR = √(σ²repeat + σ²op + σ²part×op)
+
+%GRR = GRR ÷ TV      %Tolerance = 6 × GRR ÷ (USL − LSL)      ndc = ⌊1.41 × PV ÷ GRR⌋</pre>
+
+    <h2 data-section="example">Worked example</h2>
+    <p>The SAS/QC User's Guide gasket example, based on an ASQC/AIAG example, has 3 operators measure 10 gaskets twice each. Press <em>Load example</em> to load the 60 readings. SAS reports its results as 5.15σ spreads. Choose 5.15 σ to compare.</p>
+    <div class="table-scroll"><table class="data">
+      <thead><tr><th>Method</th><th class="num">EV</th><th class="num">AV</th><th class="num">Part × op.</th><th class="num">PV</th></tr></thead>
+      <tbody>
+        <tr><td>Average and Range (SAS)</td><td class="num">0.17471</td><td class="num">0.15699</td><td class="num">–</td><td class="num">0.90422</td></tr>
+        <tr><td>Variance components (SAS)</td><td class="num">0.18509</td><td class="num">0.15553</td><td class="num">0.24340</td><td class="num">0.99282</td></tr>
+      </tbody>
+    </table></div>
+    <p>This tool gives the same figures. With ANOVA, GRR = √(0.18509² + 0.15553² + 0.24340²) = 0.3431 and TV = 1.0504, so %GRR = 32.7%. That is above 30%, so this gauge needs work. The part × operator term is the largest single source (p &lt; 0.001): operators measure some gaskets differently from others, which often means the measuring method is unclear. The Average and Range method cannot see this interaction and gives 25.1%, which is one reason ANOVA is preferred.</p>
+
+    <h2 data-section="sources">Sources</h2>
+    <ul class="sources">
+      <li>Worked example: <a href="https://support.sas.com/documentation/cdl/en/qcug/68161/HTML/default/qcug_grr_sect011.htm" rel="nofollow">SAS/QC 14.1 User's Guide, "Gauge R&amp;R for Gasket Thickness"</a>.</li>
+      <li>Methods, acceptance guidance and ndc: <a href="https://www.itl.nist.gov/div898/handbook/mpc/section4/mpc4.htm" rel="nofollow">NIST/SEMATECH e-Handbook of Statistical Methods, section 2.4, "Gauge R &amp; R studies"</a>, and AIAG, <em>Measurement Systems Analysis</em>, 4th edition (2010).</li>
+      <li>K constants (1/d2*): Duncan, A. J., <em>Quality Control and Industrial Statistics</em>, 5th edition, Table D3.</li>
+    </ul>
+  </div>
+  <aside class="side">
+    <div class="card guide-card" style="margin-bottom:16px">
+      <h3>Read the guide</h3>
+      <p><a href="/guides/gauge-rr-msa/">Gauge R&amp;R and MSA explained</a>: how to plan the study and read the results.</p>
+    </div>
+    <div class="card">
+      <h3>Related tools</h3>
+      <ul><li><a href="/cpk-calculator/">Cp / Cpk calculator</a></li><li><a href="/calibration-due-date-tracker/">Calibration due-date tracker</a></li><li><a href="/control-chart/">Control chart maker</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+<script type="module">
+import { parseStudy, averageRange, anova, summarise } from '/assets/js/lib/grr.js';
+import { writeXlsx, reportSheet, XLSX_MIME } from '/assets/js/lib/xlsx.js';
+import { $, esc, download, msg, today } from '/assets/js/lib/ui.js';
+import { createWorkspace } from '/assets/js/lib/workspace.js';
+
+const EX = {
+  George: [[0.65, 0.60], [1.00, 1.00], [0.85, 0.80], [0.85, 0.95], [0.55, 0.45], [1.00, 1.00], [0.95, 0.95], [0.85, 0.80], [1.00, 1.00], [0.60, 0.70]],
+  Jane: [[0.55, 0.55], [1.05, 0.95], [0.80, 0.75], [0.80, 0.75], [0.40, 0.40], [1.00, 1.05], [0.95, 0.90], [0.75, 0.70], [1.00, 0.95], [0.55, 0.50]],
+  Robert: [[0.50, 0.55], [1.05, 1.00], [0.80, 0.80], [0.80, 0.80], [0.45, 0.50], [1.00, 1.05], [0.95, 0.95], [0.80, 0.80], [1.05, 1.05], [0.85, 0.80]],
+};
+const EXAMPLE = 'Part\tGeorge 1\tGeorge 2\tJane 1\tJane 2\tRobert 1\tRobert 2\n' + Array.from({ length: 10 }, (_, p) => [p + 1, ...EX.George[p], ...EX.Jane[p], ...EX.Robert[p]].map((v, i) => (i ? v.toFixed(2) : v)).join('\t')).join('\n');
+const out = $('msg');
+let last = null;
+const pct = (x, d = 1) => (x === null || !Number.isFinite(x) ? '–' : (x * 100).toFixed(d) + '%');
+const f4 = (x) => (x === null || !Number.isFinite(x) ? '–' : x.toPrecision(4));
+const VERDICT = { acceptable: ['Acceptable', 'good'], marginal: ['May be acceptable', ''], unacceptable: ['Needs improvement', 'bad'] };
+
+function chart(s) {
+  const items = s.rows.filter((r) => !r.name.startsWith('  ') && r.name !== 'Total variation (TV)');
+  const W = 560, rowH = 34, L = 170, H = items.length * rowH + 30, w = W - L - 60;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Variation by source">`;
+  [0, 0.1, 0.3, 0.5, 1].forEach((t) => { const x = L + t * w; svg += `<line x1="${x}" x2="${x}" y1="6" y2="${H - 22}" stroke="${t === 0.1 || t === 0.3 ? '#e0a100' : '#ecebf4'}" ${t === 0.1 || t === 0.3 ? 'stroke-dasharray="4 3"' : ''}/><text x="${x}" y="${H - 6}" text-anchor="middle">${t * 100}%</text>`; });
+  items.forEach((r, i) => {
+    const y = 10 + i * rowH, bw = Math.min(1, r.pctStudy || 0) * w, grr = r.name.startsWith('Gauge');
+    svg += `<text x="${L - 8}" y="${y + 15}" text-anchor="end">${esc(r.name)}</text><rect x="${L}" y="${y + 3}" width="${bw}" height="16" rx="3" fill="${grr ? (s.verdict === 'unacceptable' ? '#d92d20' : s.verdict === 'marginal' ? '#e0a100' : '#1c9a55') : '#a5a3f0'}"/><text x="${L + bw + 6}" y="${y + 15}">${pct(r.pctStudy)}</text>`;
+  });
+  return svg + '</svg>';
+}
+function clear(text, cls) { ['r-grr', 'r-verdict', 'r-tol', 'r-ndc', 'r-main'].forEach((id) => ($(id).textContent = '–')); $('r-verdict').className = 'value'; $('chart').innerHTML = ''; $('tbl').innerHTML = ''; $('anova').innerHTML = ''; last = null; msg(out, text, cls); }
+
+function run() {
+  const study = parseStudy($('data').value, { operators: +$('ops').value, trials: +$('trials').value });
+  $('parsed').textContent = study.ok ? `${study.parts.length} parts × ${study.operators.length} operators × ${study.trials} trials read.` : '';
+  if (!study.ok) return clear(study.errors.join('. ') + '.', $('data').value.trim() ? 'err' : 'warn');
+  const method = $('method').value, k = +$('k').value, tolV = $('tol').value.trim(), tol = tolV && +tolV > 0 ? +tolV : null;
+  const res = method === 'anova' ? anova(study, { poolAlpha: $('pool').checked ? 0.25 : null }) : averageRange(study);
+  if (!res.ok) return clear(res.error, 'err');
+  const s = summarise(res, { tolerance: tol, k });
+  const [vText, vCls] = VERDICT[s.verdict];
+  $('r-grr').textContent = pct(s.pctGrr); $('r-verdict').textContent = vText; $('r-verdict').className = 'value ' + vCls;
+  $('r-tol').textContent = tol ? pct(s.pctTol) : '–'; $('r-ndc').textContent = Number.isFinite(s.ndc) ? s.ndc : '∞';
+  const repro = method === 'anova' ? Math.hypot(res.av, res.iv) : res.av;
+  $('r-main').textContent = res.ev >= repro ? 'Gauge (EV)' : 'People (AV)';
+  $('h-sv').textContent = `Study var (${k}σ)`;
+  $('chart').innerHTML = chart(s);
+  $('tbl').innerHTML = s.rows.map((r) => `<tr${r.name.startsWith('Gauge') ? ' class="sel"' : ''}><td>${r.name.startsWith('  ') ? '&nbsp;&nbsp;&nbsp;' + esc(r.name.trim()) : esc(r.name)}</td><td class="num">${f4(r.sd)}</td><td class="num">${f4(r.studyVar)}</td><td class="num">${pct(r.pctStudy)}</td><td class="num">${pct(r.pctContribution)}</td><td class="num">${tol ? pct(r.pctTolerance) : '–'}</td></tr>`).join('');
+  $('anova-wrap').hidden = method !== 'anova';
+  if (method === 'anova') $('anova').innerHTML = res.table.map((r) => `<tr><td>${r.source}</td><td class="num">${r.df}</td><td class="num">${f4(r.ss)}</td><td class="num">${f4(r.ms)}</td><td class="num">${r.f === null ? '' : r.f.toFixed(2)}</td><td class="num">${r.p === null ? '' : r.p < 0.001 ? '&lt;0.001' : r.p.toFixed(3)}</td></tr>`).join('');
+  const notes = [];
+  if (s.ndc < 5) notes.push(`ndc is ${s.ndc}: the gauge separates fewer than 5 groups of parts, so it cannot reliably control this process.`);
+  if (method === 'anova' && !res.pooled && res.interactionP < 0.05) notes.push(`The part × operator interaction is significant (p ${res.interactionP < 0.001 ? '< 0.001' : '= ' + res.interactionP.toFixed(3)}): operators measure some parts differently. Check the method and fixture.`);
+  if (method === 'anova' && res.pooled) notes.push(`Interaction p = ${res.interactionP.toFixed(2)} > 0.25, so it was pooled into repeatability.`);
+  if (method === 'range' && res.outOfControl.length) notes.push(`${res.outOfControl.length} range(s) are above the range-chart limit (${f4(res.uclR)}): check those readings for mistakes, then repeat them.`);
+  if (study.parts.length < 5) notes.push('Fewer than 5 parts gives a poor estimate of part variation; 10 is usual.');
+  msg(out, notes.join(' ') || 'Study read with no warnings.', notes.length ? 'warn' : '');
+  last = { study, res, s, method, k, tol, title: $('title').value.trim() || 'Gauge R&R study' };
+}
+
+function excel() {
+  if (!last) return;
+  const { study, res, s, method, k, tol, title } = last;
+  const blocks = [
+    { heading: 'Result', kv: [['Method', method === 'anova' ? `ANOVA${res.pooled ? ' (interaction pooled)' : ''}` : 'Average and Range', 'text'], ['%GRR of study variation', s.pctGrr, 'pct'], ...(tol ? [['Tolerance (USL − LSL)', tol, 'dec4'], ['%GRR of tolerance', s.pctTol, 'pct']] : []), ['Distinct categories (ndc)', Number.isFinite(s.ndc) ? s.ndc : 'n/a', 'int'], ['Verdict', VERDICT[s.verdict][0], 'text', s.verdict === 'unacceptable' ? undefined : undefined], ['Study', `${study.parts.length} parts × ${study.operators.length} operators × ${study.trials} trials`, 'text']] },
+    { heading: 'Variation by source', columns: [{ header: 'Source', width: 26 }, { header: 'Std dev', fmt: 'dec4', width: 12 }, { header: `Study var (${k}σ)`, fmt: 'dec4', width: 16 }, { header: '%Study var', fmt: 'pct', width: 12 }, { header: '%Contribution', fmt: 'pct', width: 14 }, { header: '%Tolerance', fmt: 'pct', width: 12 }],
+      rows: s.rows.map((r) => [r.name.trim(), r.sd, r.studyVar, r.pctStudy, r.pctContribution, tol ? r.pctTolerance : '']), rowStyle: (row) => (row[0].startsWith('Gauge') ? ({ acceptable: 'good', marginal: 'warn', unacceptable: 'bad' })[s.verdict] : null) },
+  ];
+  if (method === 'anova') blocks.push({ heading: 'ANOVA', columns: [{ header: 'Source', width: 26 }, { header: 'DF', fmt: 'int' }, { header: 'SS', fmt: 'dec4' }, { header: 'MS', fmt: 'dec4' }, { header: 'F', fmt: 'dec2' }, { header: 'p', fmt: 'dec4' }], rows: res.table.map((r) => [r.source, r.df, r.ss, r.ms ?? '', r.f ?? '', r.p ?? '']) });
+  blocks.push({ heading: 'Measurements', columns: [{ header: 'Part', width: 10 }, ...study.operators.flatMap((o) => Array.from({ length: study.trials }, (_, t) => ({ header: `${o} ${t + 1}`, fmt: 'dec4', width: 11 })))], rows: study.parts.map((p, pi) => [p, ...study.data.flatMap((op) => op[pi])]) });
+  blocks.push({ text: 'Guidance: %GRR under 10% generally acceptable; 10-30% may be acceptable depending on the application; over 30% needs improvement. ndc should be 5 or more. Methods: AIAG MSA 4th ed.; NIST/SEMATECH e-Handbook 2.4.' });
+  const sheet = reportSheet({ name: 'Gauge R&R', title, width: Math.max(6, 1 + study.operators.length * study.trials), blocks });
+  download(writeXlsx([sheet], { title }), `gauge-rr-${today()}.xlsx`, XLSX_MIME);
+}
+
+$('form').addEventListener('input', run);
+$('form').addEventListener('change', run);
+$('example').addEventListener('click', () => { $('data').value = EXAMPLE; $('ops').value = '3'; $('trials').value = '2'; $('title').value = 'Gasket thickness gauge (SAS/QC example)'; $('tol').value = ''; $('method').value = 'anova'; $('k').value = '6'; $('pool').checked = false; run(); });
+$('reset').addEventListener('click', () => { $('data').value = ''; $('title').value = ''; $('tol').value = ''; run(); $('data').focus(); });
+$('xlsx').addEventListener('click', excel);
+$('print').addEventListener('click', () => window.print());
+$('save').addEventListener('click', () => {
+  if (!last) return;
+  const { s, study, title, method, k, tol } = last;
+  const res = createWorkspace().addEntry({ tool: 'grr', charId: null, title, summary: { pctGrr: s.pctGrr, pctTol: s.pctTol, ndc: Number.isFinite(s.ndc) ? s.ndc : null, verdict: s.verdict },
+    inputs: { data: $('data').value.slice(0, 50000), operators: study.operators.length, trials: study.trials, method, k, tol, pool: $('pool').checked } });
+  $('saved').textContent = res.ok ? `Saved to your workspace at ${new Date().toLocaleTimeString()}.` : 'Your browser blocked saving (private mode or storage full).';
+});
+const study = new URLSearchParams(location.search).get('study');
+const saved = study && createWorkspace().history({ tool: 'grr' }).find((e) => e.id === study);
+if (saved) { const i = saved.inputs || {}; $('title').value = saved.title; $('data').value = i.data || ''; $('ops').value = String(i.operators || 3); $('trials').value = String(i.trials || 2); $('method').value = i.method || 'anova'; $('k').value = String(i.k || 6); $('tol').value = i.tol ?? ''; $('pool').checked = !!i.pool; run(); }
+else $('example').click();
+</script>
+</body>
+</html>

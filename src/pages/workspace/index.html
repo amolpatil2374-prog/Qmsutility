@@ -69,13 +69,19 @@ import { createWorkspace, label } from '/assets/js/lib/workspace.js';
 import { download, today, esc } from '/assets/js/lib/ui.js';
 const $ = (id) => document.getElementById(id);
 const f = (x, d = 2) => (Number.isFinite(x) ? x.toFixed(d) : '–');
-const TOOLS = { cpk: ['Cp / Cpk', '/cpk-calculator/'] };
+const TOOLS = { cpk: ['Cp / Cpk', '/cpk-calculator/'], pareto: ['Pareto chart', '/pareto-chart/'], fishbone: ['Fishbone diagram', '/fishbone-diagram/'], fmea: ['FMEA', '/fmea-rpn-calculator/'], grr: ['Gauge R&R', '/gauge-rr-calculator/'], calibration: ['Calibration', '/calibration-due-date-tracker/'] };
 const ws = createWorkspace();
 const note = (text, cls = '') => { $('msg').className = 'alert ' + cls; $('msg').textContent = text; };
 
 function keyResult(e) {
   const s = e.summary || {};
   if (e.tool === 'cpk') return `Cpk ${f(s.cpk)}, Ppk ${f(s.ppk)}${s.pass === true ? ' · meets ' + f(s.minimum) : s.pass === false ? ' · below ' + f(s.minimum) : ''}`;
+  const p = (x) => (Number.isFinite(x) ? (x * 100).toFixed(1) + '%' : '–');
+  if (e.tool === 'pareto') return `Vital few: ${s.vitalCount} of ${s.categories} (${p(s.vitalShare)}); top: ${s.top}`;
+  if (e.tool === 'fishbone') return `${s.causes} causes in ${s.categories} categories`;
+  if (e.tool === 'fmea') return `${s.lines} lines: ${s.high} High, ${s.medium} Medium, ${s.low} Low; max RPN ${s.maxRpn ?? '–'}`;
+  if (e.tool === 'grr') return `%GRR ${p(s.pctGrr)}${Number.isFinite(s.pctTol) ? ', %tol ' + p(s.pctTol) : ''}, ndc ${s.ndc ?? '–'}`;
+  if (e.tool === 'calibration') return `${s.overdue} overdue, ${s.dueSoon} due soon of ${s.instruments}`;
   return Object.entries(s).slice(0, 3).map(([k, v]) => `${k} ${typeof v === 'number' ? f(v) : v}`).join(', ');
 }
 
@@ -93,7 +99,7 @@ function render() {
   }).join('');
   $('history').innerHTML = hist.slice(0, 100).map((e) => {
     const [name, url] = TOOLS[e.tool] || [e.tool, null];
-    const open = url && e.tool === 'cpk' ? `<a class="btn small" href="${url}?study=${encodeURIComponent(e.id)}">Open</a>` : '';
+    const open = url && ['cpk', 'fmea', 'grr', 'pareto', 'fishbone'].includes(e.tool) ? `<a class="btn small" href="${url}?study=${encodeURIComponent(e.id)}">Open</a>` : '';
     return `<tr><td>${esc(e.at.slice(0, 10))}</td><td>${esc(name)}</td><td>${esc(e.title)}</td><td>${esc(keyResult(e))}</td>
       <td class="num">${open} <button type="button" class="btn small link" data-del="${esc(e.id)}" aria-label="Delete this result">✕</button></td></tr>`;
   }).join('');
