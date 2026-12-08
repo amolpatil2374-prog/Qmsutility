@@ -314,3 +314,5 @@ ul.sources{font-size:.92rem}
 .fmea-grid input{padding:7px 9px;font-size:.9rem}
 .fmea-grid label.f-owner,.fmea-grid label.f-due{grid-column:span 1}
 @media(max-width:900px){.fmea-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fmea-grid label,.fmea-grid label.f-action{grid-column:span 2}.fmea-grid label.f-num,.fmea-grid label.f-owner,.fmea-grid label.f-due{grid-column:span 1}.quick-ap{grid-template-columns:repeat(3,minmax(0,1fr))}.quick-out{grid-column:1/-1}}
+label.check{display:flex;align-items:center;gap:8px;font-weight:500;margin-top:28px;cursor:pointer}
+label.check input{width:18px;height:18px;accent-color:var(--accent)}
