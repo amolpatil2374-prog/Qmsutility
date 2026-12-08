@@ -49,3 +49,22 @@ test('sheet names are unique and at most 31 characters', () => {
   assert.equal(safeSheetName('a', used), 'a (2)');
   assert.equal(safeSheetName('x'.repeat(40), used).length, 31);
 });
+
+import { unzip, reportSheet, dataSheet, S } from '../src/lib/xlsx.js';
+test('calculated cells are written as values only, with report layout and charts', async () => {
+  const rep = reportSheet({ name: 'Report', title: 'Test report', blocks: [
+    { heading: 'Inputs', kv: [['Units', 100, 'int'], ['Rejected', 7, 'int'], ['PPM', { f: 'C5/C4*1000000', v: 70000 }, 'int']] },
+    { heading: 'Data', columns: [{ header: 'x', fmt: 'int' }, { header: 'y', fmt: 'dec2' }], rows: [[1, 2.5], [2, 3.5]] },
+    { chart: { title: 'y by x', xRange: '$A$12:$A$13', series: [{ name: 'y', range: '$B$12:$B$13' }] } },
+  ] });
+  const data = dataSheet({ name: 'Data', columns: [{ header: 'Date', fmt: 'date' }, { header: 'Share', fmt: 'pct' }], rows: [['2026-03-15', 0.25]] });
+  const bytes = writeXlsx([rep, data]);
+  const { sheets } = await readXlsx(bytes);
+  assert.equal(sheets[0].rows[0][0], 'Test report');
+  assert.ok(sheets[0].rows.some((r) => r[1] === '70000'));
+  assert.equal(sheets[1].rows[1][0], '2026-03-15');
+  assert.ok(rep.styles[0].every((s) => s === S.title));
+  // No formula text may reach the file: visitors get results, not the calculation.
+  const zip = await unzip(bytes);
+  for (const name of zip.names.filter((n) => n.startsWith('xl/worksheets/'))) assert.ok(!/<f>/.test(await zip.text(name)), name);
+});

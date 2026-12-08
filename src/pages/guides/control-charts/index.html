@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control Charts Explained: Choosing, Limits and Run Rules</title>
+<meta name="description" content="How control charts work: common and special causes, choosing X-bar R, I-MR or p charts, control vs spec limits, run rules and reacting to signals.">
+<link rel="canonical" href="https://qmstools.flow360.tech/guides/control-charts/">
+<meta property="og:title" content="Control Charts Explained: Choosing, Limits and Run Rules">
+<meta property="og:description" content="Choosing the right control chart, how limits are set, run rules and what to do when a point goes out.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Control charts explained","author":{"@type":"Organization","name":"Flow360"},"publisher":{"@type":"Organization","name":"Flow360"},"datePublished":"2026-12-08","mainEntityOfPage":"https://qmstools.flow360.tech/guides/control-charts/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head short"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / <a href="/guides/">Guides</a> / Statistical process control</div>
+  <h1>Control charts explained</h1>
+  <p class="lead">How a control chart separates normal process noise from real changes, which chart to use, and what to do when it signals.</p>
+</div></div>
+
+<main class="container">
+<section class="block guide article">
+  <article class="prose">
+    <nav class="toc" aria-label="On this page"><strong>On this page</strong>
+      <a href="#idea">The idea</a><a href="#choose">Choosing a chart</a><a href="#limits">How limits are set</a><a href="#spec">Control limits are not spec limits</a><a href="#rules">Run rules</a><a href="#phases">Setting up and using a chart</a><a href="#react">Reacting to a signal</a><a href="#faq">Questions</a><a href="#sources">Sources</a>
+    </nav>
+
+    <h2 id="idea">The idea: common and special causes</h2>
+    <p>Every process varies. Some variation comes from many small causes that are always there, such as tiny differences in material, temperature and tool wear. This is common-cause variation. Other variation comes from a specific event, such as a broken tool, a new material lot or a wrong setting. This is special-cause variation.</p>
+    <p>A control chart plots a statistic, such as a subgroup mean, over time with a centre line and upper and lower control limits. The limits are set so that, when only common causes are present, points almost never fall outside them. The limits are usually placed three standard deviations of the plotted statistic either side of the centre line. A point outside the limits, or an unusual pattern inside them, is a signal that a special cause is probably present and worth finding.</p>
+
+    <h2 id="choose">Choosing a chart</h2>
+    <table class="data">
+      <thead><tr><th>Your data</th><th>Chart</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>Measurements taken in small groups (2 to 10 parts at a time)</td><td>X-bar and R</td><td>5 shafts measured every hour</td></tr>
+        <tr><td>Measurements one at a time</td><td>Individuals and moving range (I-MR)</td><td>One batch analysis per shift, daily oven temperature</td></tr>
+        <tr><td>Count of defective units in each sample</td><td>p chart</td><td>Rejected parts out of each lot inspected</td></tr>
+      </tbody>
+    </table>
+    <p>For subgroups larger than about 10, an X-bar and s chart (standard deviation instead of range) is more efficient. For counts of defects rather than defective units, c and u charts are used. The <a href="/control-chart/">control chart maker</a> covers the three most common charts above.</p>
+
+    <h2 id="limits">How limits are set</h2>
+    <p>Limits come from the process data, not from targets. For an X-bar and R chart with subgroups of size n:</p>
+    <pre class="formula">UCL(X̄) = X̿ + A₂·R̄      LCL(X̄) = X̿ − A₂·R̄
+UCL(R) = D₄·R̄           LCL(R) = D₃·R̄</pre>
+    <p>A₂, D₃ and D₄ depend on n. For n = 5 they are 0.577, 0 and 2.115 (NIST e-Handbook table). In Purdue's cylinder liner example, a grand mean of 200.25 and an average range of 7.60 give X-bar limits of 195.86 and 204.64, and a range chart upper limit of 16.07.</p>
+    <p>For a p chart, the centre line is the overall fraction defective p̄ and the limits are p̄ ± 3·√(p̄(1 − p̄) ÷ n). When sample sizes differ, each point gets its own limits.</p>
+
+    <h3>Rational subgroups</h3>
+    <p>For an X-bar and R chart, put parts in a subgroup only if they were made under the same conditions, such as consecutive parts from one cavity. Then the range shows short-term noise, and the limits on the means are tight enough to show shifts between subgroups. Mixing cavities, spindles or operators in one subgroup inflates the range and hides real changes.</p>
+
+    <h2 id="spec">Control limits are not specification limits</h2>
+    <p>Specification limits come from the drawing and say what the customer will accept. Control limits come from the process and say what the process normally does. A process can be in control and still make parts out of specification, if its normal spread is too wide or off centre. That question is answered by capability indices such as Cpk; see the <a href="/cpk-calculator/">Cp / Cpk calculator</a>. Never draw specification limits on an X-bar chart: the chart shows averages, and averages always vary less than single parts.</p>
+
+    <h2 id="rules">Run rules</h2>
+    <p>Points inside the limits can still signal a change if they form an unlikely pattern. The Western Electric rules described by NIST include:</p>
+    <ul>
+      <li>One point beyond a 3-sigma control limit.</li>
+      <li>8 points in a row on the same side of the centre line.</li>
+      <li>6 points in a row steadily rising or falling.</li>
+      <li>14 points in a row alternating up and down.</li>
+      <li>Zone rules, such as 2 of 3 points beyond 2 sigma on the same side.</li>
+    </ul>
+    <p>Each extra rule makes the chart more sensitive but also raises the chance of a false alarm. The control chart maker applies the first three, which catch most practical shifts and drifts.</p>
+
+    <h2 id="phases">Setting up and using a chart</h2>
+    <ol>
+      <li><strong>Collect 20 to 25 subgroups</strong> while the process runs normally.</li>
+      <li><strong>Calculate trial limits</strong> and look for signals. Investigate each one; if you find and remove a special cause, drop those points and recalculate.</li>
+      <li><strong>Fix the limits</strong> once the process is stable, and write them on the chart.</li>
+      <li><strong>Plot new data against the fixed limits</strong> as production runs. Recalculate only after a deliberate change, such as a new tool design or process step.</li>
+    </ol>
+
+    <h2 id="react">Reacting to a signal</h2>
+    <p>A signal means "look now", not "adjust now". Write down what was happening at the time: tool changes, material lots, operators, maintenance. Many plants keep an out-of-control action plan next to each chart, listing the likely causes and the checks to make. Adjusting the process after every point that merely looks high, without a signal, adds variation instead of removing it.</p>
+
+    <h2 id="faq">Questions</h2>
+    <h3>How many points do I need?</h3>
+    <p>20 to 25 subgroups is the usual minimum for trial limits. With fewer, the limits move noticeably as data is added.</p>
+    <h3>Why is the lower limit of my range chart zero?</h3>
+    <p>For subgroups of 6 or fewer, D₃ is 0, so the lower range limit is 0. Ranges cannot be negative.</p>
+    <h3>Can I use a control chart for a process that is out of specification?</h3>
+    <p>Yes. The chart tells you whether the process is stable, which you need to know before you can improve it predictably. Stability and capability are separate questions.</p>
+
+    <h2 id="sources">Sources</h2>
+    <ul class="sources">
+      <li><a href="https://itl.nist.gov/div898/handbook/pmc/section3/pmc32.htm" rel="nofollow">NIST/SEMATECH e-Handbook, 6.3.2: What are variables control charts?</a> (control limits and Western Electric rules).</li>
+      <li><a href="https://itl.nist.gov/div898/handbook/pmc/section3/pmc321.htm" rel="nofollow">NIST/SEMATECH e-Handbook, 6.3.2.1: Shewhart X-bar and R and S control charts</a> (formulas and constants).</li>
+      <li><a href="https://itl.nist.gov/div898/handbook/pmc/section3/pmc332.htm" rel="nofollow">NIST/SEMATECH e-Handbook, 6.3.3.2: Proportions control charts</a>.</li>
+      <li><a href="https://engineering.purdue.edu/LSM/courses/MEEM4650_5650A/QualityEngr_Lecture18.pdf" rel="nofollow">Purdue University, Quality Engineering lecture 18</a> (cylinder liner example).</li>
+    </ul>
+  </article>
+  <aside class="side">
+    <div class="card tool-cta">
+      <h3>Make a chart</h3>
+      <p>Paste data from Excel for an X-bar R, I-MR or p chart, and download it as a formatted Excel workbook.</p>
+      <a class="btn primary" href="/control-chart/">Open the control chart maker</a>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>More guides</h3>
+      <ul><li><a href="/guides/aql-sampling/">AQL sampling explained</a></li><li><a href="/guides/supplier-on-time-delivery/">Supplier OTD and OTIF</a></li><li><a href="/guides/">All guides</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AQL Sampling Plan Calculator: OC Curve and Risks</title>
+<meta name="description" content="Check a sampling plan (n, Ac) or design one from your AQL and LTPD. See the OC curve, producer's and consumer's risk and AOQL. Free, in your browser.">
+<link rel="canonical" href="https://qmstools.flow360.tech/aql-sampling-plan/">
+<meta property="og:title" content="AQL Sampling Plan Calculator: OC Curve and Risks">
+<meta property="og:description" content="OC curve, producer's and consumer's risk and AOQL for any single sampling plan, or the smallest plan that meets your AQL and LTPD.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"AQL Sampling Plan Calculator","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"url":"https://qmstools.flow360.tech/aql-sampling-plan/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / Incoming inspection</div>
+  <h1>AQL sampling plan calculator</h1>
+  <p class="lead">See what a sampling plan really protects you from. Check the plan your customer or standard gives you (sample size and acceptance number), or find the smallest plan that meets your AQL and LTPD.</p>
+</div></div>
+
+<main class="container">
+<div class="card tool overlap" data-tool="aql">
+  <form class="inputs" id="form" novalidate autocomplete="off">
+    <div class="mode" id="mode" role="group" aria-label="What do you want to do?">
+      <button type="button" data-mode="check" aria-pressed="true">Check a plan</button>
+      <button type="button" data-mode="design" aria-pressed="false">Design a plan</button>
+    </div>
+    <div id="check-in">
+      <p class="panel-title">1. Your sampling plan</p>
+      <div class="row2">
+        <div class="field"><label for="n">Sample size (n)</label><div class="input-wrap"><input id="n" type="number" min="1" step="1" inputmode="numeric"><span class="unit">pcs</span></div></div>
+        <div class="field"><label for="c">Accept number (Ac)</label><div class="input-wrap"><input id="c" type="number" min="0" step="1" inputmode="numeric"><span class="unit">max</span></div><span class="hint">Accept the lot with this many defectives or fewer.</span></div>
+      </div>
+      <div class="field"><label for="lot">Lot size <span style="font-weight:400;color:var(--muted)">(optional)</span></label><div class="input-wrap"><input id="lot" type="number" min="1" step="1" inputmode="numeric"><span class="unit">pcs</span></div><span class="hint">Used for the average outgoing quality (AOQ).</span></div>
+    </div>
+    <p class="panel-title" id="q-title">2. Quality levels</p>
+    <div class="row2">
+      <div class="field"><label for="aql">AQL</label><div class="input-wrap"><input id="aql" type="number" min="0" step="any" inputmode="decimal"><span class="unit">% def.</span></div><span class="hint">The defect rate you are willing to accept routinely.</span></div>
+      <div class="field"><label for="ltpd">LTPD <span id="ltpd-opt" style="font-weight:400;color:var(--muted)">(optional)</span></label><div class="input-wrap"><input id="ltpd" type="number" min="0" step="any" inputmode="decimal"><span class="unit">% def.</span></div><span class="hint">A defect rate you must reject almost every time.</span></div>
+    </div>
+    <div class="row2" id="risk-in" hidden>
+      <div class="field"><label for="alpha">Producer's risk (α)</label><div class="input-wrap"><input id="alpha" type="number" min="0" step="any" value="5" inputmode="decimal"><span class="unit">%</span></div><span class="hint">Chance of rejecting a lot at the AQL. 5% is usual.</span></div>
+      <div class="field"><label for="beta">Consumer's risk (β)</label><div class="input-wrap"><input id="beta" type="number" min="0" step="any" value="10" inputmode="decimal"><span class="unit">%</span></div><span class="hint">Chance of accepting a lot at the LTPD. 10% is usual.</span></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" id="example">Load example</button>
+      <button type="button" class="btn" id="reset"><!--ICON:reset-->Clear</button>
+    </div>
+  </form>
+
+  <div class="outputs" aria-live="polite">
+    <p class="panel-title">3. Results</p>
+    <div class="result-hero"><div><div class="label" id="h-label">Chance of accepting a lot at the AQL</div><div class="value" id="r-hero">–</div></div><div style="text-align:right"><div class="label" id="h2-label">At the LTPD</div><div class="value" style="font-size:1.6rem" id="r-hero2">–</div></div></div>
+    <div class="kpis">
+      <div class="kpi"><div class="value" id="r-alpha">–</div><div class="label">Producer's risk</div></div>
+      <div class="kpi"><div class="value" id="r-beta">–</div><div class="label">Consumer's risk</div></div>
+      <div class="kpi"><div class="value" id="r-aoql">–</div><div class="label">AOQL (worst outgoing)</div></div>
+    </div>
+    <div class="chart" id="oc"></div>
+    <table class="data" style="margin-top:12px"><thead><tr><th>Lot defect rate</th><th class="num">Chance of acceptance</th><th class="num">Chance of rejection</th></tr></thead><tbody id="tbl"></tbody></table>
+    <div class="alert" id="msg" role="status"></div>
+    <div class="actions" style="margin-top:14px">
+      <button type="button" class="btn primary" id="xlsx"><!--ICON:table-->Download Excel</button>
+      <button type="button" class="btn" id="copy"><!--ICON:copy-->Copy results</button>
+      <button type="button" class="btn" id="print"><!--ICON:print-->Print / save PDF</button>
+    </div>
+  </div>
+</div>
+
+<section class="block guide">
+  <div class="prose">
+    <h2>How to use this calculator</h2>
+    <ol class="steps">
+      <li><strong>Check the plan you already use.</strong> Enter the sample size and accept number from your inspection plan, the customer's requirement or your copy of ISO 2859-1 or ANSI/ASQ Z1.4. Enter the AQL it is meant to deliver.</li>
+      <li><strong>Add an LTPD</strong>, the defect rate you could not live with, to see how often a lot that bad would still be accepted.</li>
+      <li><strong>Read the OC curve.</strong> It shows the chance of accepting a lot at every defect rate. The steeper it falls between the AQL and the LTPD, the better the plan tells good lots from bad.</li>
+      <li><strong>Or design a plan.</strong> Switch to <em>Design a plan</em>, enter AQL, LTPD and the two risks, and get the smallest sample size and accept number that meet both.</li>
+      <li><strong>Download Excel.</strong> The workbook has the plan, both risks, AOQL, the OC table and an OC chart, formatted for printing or attaching to a supplier agreement.</li>
+    </ol>
+
+    <h2>About AQL tables</h2>
+    <p>ISO 2859-1 and ANSI/ASQ Z1.4 tables are copyrighted, so this site does not reproduce them. Take the sample size code letter, sample size and Ac/Re from your licensed copy, then check that plan here. The calculator works out the real risks of any plan from the binomial distribution, which the standards' tables are built on.</p>
+
+    <h2 data-section="formula">Formula</h2>
+    <pre class="formula">Chance of acceptance  Pa(p) = Σ (d = 0 … Ac)  C(n, d) · p^d · (1 − p)^(n − d)
+Producer's risk       α = 1 − Pa(AQL)
+Consumer's risk       β = Pa(LTPD)
+Average outgoing      AOQ(p) = Pa(p) · p · (N − n) ÷ N
+AOQL                  = highest AOQ over all p</pre>
+    <p>This is the binomial model: each sampled part is defective with chance p. It is accurate when the sample is a small part of the lot (under about 10%). AOQ assumes rejected lots are 100% inspected and defectives replaced.</p>
+
+    <h2 data-section="example">Worked example</h2>
+    <p>NIST's example plan takes n = 52 and accepts with 3 or fewer defectives (Ac = 3), from lots of 10,000:</p>
+    <table class="data">
+      <thead><tr><th>Lot defect rate</th><th class="num">Chance of acceptance (NIST)</th></tr></thead>
+      <tbody>
+        <tr><td>1%</td><td class="num">0.998</td></tr><tr><td>3%</td><td class="num">0.930</td></tr><tr><td>5%</td><td class="num">0.739</td></tr>
+        <tr><td>7%</td><td class="num">0.502</td></tr><tr><td>10%</td><td class="num">0.223</td></tr><tr><td>12%</td><td class="num">0.115</td></tr>
+      </tbody>
+    </table>
+    <p>At 3% defective, AOQ = 0.930 × 0.03 × (10,000 − 52) ÷ 10,000 = 2.78%. The worst AOQ, the AOQL, is about 3.7%, near 6% incoming defectives. So with an AQL of 2%, this plan rejects 2% of good lots, but a lot that is 10% defective still gets through about 1 time in 4. All of these values are in this calculator's tests.</p>
+    <p class="callout">Press <em>Load example</em> above to load the NIST plan with AQL 2% and LTPD 10%.</p>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><strong>Reading AQL as the worst quality you will receive.</strong> A lot well above the AQL can still pass. The LTPD and the OC curve show how much protection you really have.</li>
+      <li><strong>Using Ac = 0 plans and expecting zero defects.</strong> Accept-on-zero plans reject more good lots but do not guarantee defect-free lots.</li>
+      <li><strong>Sampling only from the top of the pallet.</strong> The maths assumes a random sample from the whole lot.</li>
+      <li><strong>Re-sampling a rejected lot until it passes.</strong> Each extra try raises the chance of accepting a bad lot.</li>
+      <li><strong>Mixing defects and defectives.</strong> These plans count defective units. A part with three defects counts once.</li>
+    </ul>
+
+    <h2 data-section="sources">Sources</h2>
+    <ul class="sources">
+      <li>Binomial OC curve, AOQ and AOQL with the (52, 3) worked example: <a href="https://itl.nist.gov/div898/handbook/pmc/section2/pmc232.htm" rel="nofollow">NIST/SEMATECH e-Handbook, 6.2.3.2</a>.</li>
+      <li>Definitions of AQL, LTPD, producer's and consumer's risk: <a href="https://itl.nist.gov/div898/handbook/pmc/section2/pmc22.htm" rel="nofollow">NIST/SEMATECH e-Handbook, 6.2.2</a>.</li>
+      <li>History of the MIL-STD-105 / ANSI Z1.4 / ISO 2859 tables: <a href="https://itl.nist.gov/div898/handbook/pmc/section2/pmc231.htm" rel="nofollow">NIST/SEMATECH e-Handbook, 6.2.3.1</a>.</li>
+    </ul>
+  </div>
+  <aside class="side">
+    <div class="card guide-card">
+      <h3>Read the guide</h3>
+      <p><a href="/guides/aql-sampling/">AQL sampling explained</a>: what AQL really means, inspection levels, switching rules and how to choose a plan.</p>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>What you need</h3>
+      <ul class="checklist"><li>Your plan's sample size and accept number</li><li>The AQL agreed with the supplier or customer</li><li>Optional: a limiting quality (LTPD)</li></ul>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Related tools</h3>
+      <ul><li><a href="/supplier-otd-calculator/">Supplier OTD calculator</a></li><li><a href="/ppm-sigma-calculator/">PPM and sigma calculator</a></li><li><a href="/control-chart/">Control chart maker</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+<script type="module">
+import { checkPlan, designPlan, probAccept, ocCurve, aoq } from '/assets/js/lib/sampling.js';
+import { lineChart } from '/assets/js/lib/chart.js';
+import { writeXlsx, reportSheetWithRefs, XLSX_MIME } from '/assets/js/lib/xlsx.js';
+import { $, fmtPct, download, msg, copyText, segmented, today } from '/assets/js/lib/ui.js';
+
+let mode = 'check', last = null;
+const out = $('msg');
+const val = (id) => { const t = $(id).value.trim(); return t === '' ? null : +t; };
+const pct = (x, d = 1) => fmtPct(x, d);
+
+function clear(text, cls) {
+  ['r-hero', 'r-hero2', 'r-alpha', 'r-beta', 'r-aoql'].forEach((id) => ($(id).textContent = '–'));
+  $('oc').innerHTML = ''; $('tbl').innerHTML = ''; last = null; msg(out, text, cls);
+}
+function show(n, c, aql, ltpd, lot, warnings = []) {
+  const r = checkPlan({ n, c, aql, ltpd, lotSize: lot });
+  if (!r.ok) return clear(r.errors.join('. ') + '.', 'err');
+  $('r-hero').textContent = pct(r.paAql);
+  $('r-hero2').textContent = r.paLtpd === null ? '–' : pct(r.paLtpd);
+  $('r-alpha').textContent = pct(r.producerRisk); $('r-beta').textContent = r.consumerRisk === null ? '–' : pct(r.consumerRisk);
+  $('r-aoql').textContent = pct(r.aoql.aoq, 2);
+  const maxP = Math.min(1, Math.max((ltpd || aql) * 2, aql * 4, 0.02));
+  const pts = ocCurve(n, c, maxP, 80).map(([p, y]) => [p * 100, y * 100]);
+  const marks = [[aql, 'AQL'], ...(ltpd ? [[ltpd, 'LTPD']] : [])];
+  $('oc').innerHTML = lineChart({ title: 'Operating characteristic curve', series: [{ points: pts, color: '#4f46e5' },
+    ...marks.map(([p]) => ({ points: [[p * 100, probAccept(n, c, p) * 100]], color: '#c0362c', dots: true }))],
+    hlines: [{ y: 95, label: '95%', color: '#0f8a5f', dash: true }, { y: 10, label: '10%', color: '#c0362c', dash: true }],
+    yMin: 0, yMax: 100, yFmt: (v) => v.toFixed(0) + '%', xFmt: (v) => v.toFixed(v < 1 ? 2 : 1) + '%', xLabel: 'Lot defect rate', title: `OC curve for n = ${n}, Ac = ${c}` });
+  const steps = [...new Set([aql, ltpd, ...[0.25, 0.5, 1, 1.5, 2, 3].map((k) => k * (ltpd || aql * 3) / 2)].filter((x) => x && x < 1).map((x) => +x.toFixed(6)))].sort((a, b) => a - b);
+  $('tbl').innerHTML = steps.map((p) => { const pa = probAccept(n, c, p); const tag = p === aql ? ' (AQL)' : p === ltpd ? ' (LTPD)' : '';
+    return `<tr${tag ? ' style="font-weight:600"' : ''}><td>${(p * 100).toFixed(p < 0.01 ? 3 : 2)}%${tag}</td><td class="num">${pct(pa)}</td><td class="num">${pct(1 - pa)}</td></tr>`; }).join('');
+  const notes = [...warnings, ...r.warnings];
+  if (r.producerRisk > 0.1) notes.push(`This plan rejects ${pct(r.producerRisk)} of lots that are exactly at the AQL. That is high; a larger sample or accept number lowers it.`);
+  if (r.consumerRisk !== null && r.consumerRisk > 0.2) notes.push(`A lot at the LTPD is still accepted ${pct(r.consumerRisk)} of the time. A larger sample improves protection.`);
+  msg(out, notes.join(' '), notes.length ? 'warn' : '');
+  last = { n, c, aql, ltpd, lot, r, steps };
+}
+function run() {
+  const aqlP = val('aql'), ltpdP = val('ltpd');
+  if (mode === 'check') {
+    const n = val('n'), c = val('c');
+    if (n === null || c === null || aqlP === null) return clear('Enter the sample size, accept number and AQL, or press Load example.', 'warn');
+    return show(n, c, aqlP / 100, ltpdP === null ? null : ltpdP / 100, val('lot'));
+  }
+  if (aqlP === null || ltpdP === null) return clear('Enter the AQL and LTPD, or press Load example.', 'warn');
+  const d = designPlan({ aql: aqlP / 100, ltpd: ltpdP / 100, alpha: (val('alpha') ?? 5) / 100, beta: (val('beta') ?? 10) / 100 });
+  if (!d.ok) return clear(d.errors.join('. ') + '.', 'err');
+  $('n').value = d.n; $('c').value = d.c;
+  show(d.n, d.c, aqlP / 100, ltpdP / 100, val('lot'), [`Smallest plan meeting both risks: inspect n = ${d.n} and accept with ${d.c} or fewer defectives.`]);
+  $('out-plan')?.remove();
+}
+function excel() {
+  if (!last) return;
+  const { n, c, aql, ltpd, lot, steps } = last;
+  const grid = [...new Set([...steps, ...Array.from({ length: 21 }, (_, i) => (i / 20) * Math.min(1, (ltpd || aql * 3) * 2))].map((x) => +x.toFixed(6)))].sort((a, b) => a - b);
+  const sheet = reportSheetWithRefs((refs) => ({ name: 'Sampling plan', title: `Single sampling plan: n = ${n}, Ac = ${c}`, width: 5, blocks: [
+    { heading: 'Plan', kv: [['Sample size n', n, 'int', null, 'n'], ['Accept number Ac', c, 'int', null, 'c'], ['Lot size N', lot ?? '', 'int', null, 'N'], ['AQL', aql, 'pct2', null, 'aql'], ['LTPD', ltpd ?? '', 'pct2', null, 'ltpd']] },
+    { heading: 'Risks', kv: [
+      ['Chance of acceptance at AQL', { f: `BINOMDIST(${refs.c},${refs.n},${refs.aql},TRUE)`, v: last.r.paAql }, 'pct'],
+      ["Producer's risk α = 1 − Pa(AQL)", { f: `1-BINOMDIST(${refs.c},${refs.n},${refs.aql},TRUE)`, v: last.r.producerRisk }, 'pct'],
+      ["Consumer's risk β = Pa(LTPD)", { f: `IF(${refs.ltpd}="","",BINOMDIST(${refs.c},${refs.n},${refs.ltpd},TRUE))`, v: last.r.consumerRisk ?? '' }, 'pct'],
+      ['AOQL', { f: `MAX(D${(refs.oc || 0)}:D${(refs.oc || 0) + grid.length - 1})`, v: last.r.aoql.aoq }, 'pct2']] },
+    { heading: 'Operating characteristic', key: 'oc', columns: [{ header: 'Lot defect rate p', fmt: 'pct2', width: 18 }, { header: 'Pa (accept)', fmt: 'pct', width: 14 }, { header: 'Reject', fmt: 'pct', width: 12 }, { header: 'AOQ', fmt: 'pct2', width: 12 }],
+      rows: grid.map((p, i) => { const r = (refs.oc || 0) + i; return [p, { f: `BINOMDIST(${refs.c},${refs.n},A${r},TRUE)`, v: probAccept(n, c, p) }, { f: `1-B${r}`, v: 1 - probAccept(n, c, p) },
+        { f: `IF(${refs.N}="",B${r}*A${r},B${r}*A${r}*(${refs.N}-${refs.n})/${refs.N})`, v: aoq(n, c, p, lot) }]; }) },
+    { chart: { title: 'OC curve', xRange: `$A$${refs.oc || 1}:$A$${(refs.oc || 1) + grid.length - 1}`, xTitle: 'Lot defect rate', yTitle: 'Chance of acceptance', xFmt: '0%', yFmt: '0%',
+      series: [{ name: 'Pa', range: `$B$${refs.oc || 1}:$B$${(refs.oc || 1) + grid.length - 1}` }] } },
+    { text: 'Binomial model (NIST/SEMATECH e-Handbook 6.2.3.2). AOQ assumes rejected lots are 100% inspected and defectives replaced.' },
+  ] }));
+  download(writeXlsx([sheet], { title: 'Sampling plan' }), `sampling-plan-n${n}-ac${c}-${today()}.xlsx`, XLSX_MIME);
+}
+segmented($('mode'), (m) => {
+  mode = m; $('check-in').hidden = m !== 'check'; $('risk-in').hidden = m !== 'design'; $('ltpd-opt').hidden = m === 'design';
+  $('q-title').textContent = m === 'check' ? '2. Quality levels' : '1. Quality levels and risks'; run();
+});
+$('form').addEventListener('input', run);
+$('example').addEventListener('click', () => { $('n').value = 52; $('c').value = 3; $('lot').value = 10000; $('aql').value = 2; $('ltpd').value = 10; $('alpha').value = 5; $('beta').value = 10; run(); });
+$('reset').addEventListener('click', () => { ['n', 'c', 'lot', 'aql', 'ltpd'].forEach((id) => ($(id).value = '')); run(); });
+$('xlsx').addEventListener('click', excel);
+$('print').addEventListener('click', () => window.print());
+$('copy').addEventListener('click', () => {
+  if (!last) return;
+  const { n, c, aql, ltpd, r } = last;
+  const rows = [['Sample size n', n], ['Accept number Ac', c], ['AQL', pct(aql, 2)], ['LTPD', ltpd ? pct(ltpd, 2) : ''], ['Pa at AQL', pct(r.paAql)], ["Producer's risk", pct(r.producerRisk)], ["Consumer's risk", r.consumerRisk === null ? '' : pct(r.consumerRisk)], ['AOQL', pct(r.aoql.aoq, 2)]];
+  copyText($('copy'), rows.map((x) => x.join('\t')).join('\n'), () => msg(out, 'Your browser blocked copying.', 'warn'));
+});
+$('example').click();
+</script>
+</body>
+</html>
