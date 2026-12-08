@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AQL Sampling Plan Calculator: OC Curve and Risks</title>
-<meta name="description" content="Check a sampling plan (n, Ac) or design one from your AQL and LTPD. See the OC curve, producer's and consumer's risk and AOQL. Free, in your browser.">
+<title>AQL Sampling Plan Calculator: Sample Size, Ac/Re</title>
+<meta name="description" content="AQL sample size, code letter and accept/reject numbers for normal, tightened and reduced inspection (MIL-STD-105E), with OC curve and risks. Free.">
 <link rel="canonical" href="https://qmstools.flow360.tech/aql-sampling-plan/">
-<meta property="og:title" content="AQL Sampling Plan Calculator: OC Curve and Risks">
-<meta property="og:description" content="OC curve, producer's and consumer's risk and AOQL for any single sampling plan, or the smallest plan that meets your AQL and LTPD.">
+<meta property="og:title" content="AQL Sampling Plan Calculator: Sample Size, Ac/Re">
+<meta property="og:description" content="Standard AQL sample size and accept/reject numbers from lot size, inspection level and AQL, with the OC curve and risks of the plan.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#12103a">
 <link rel="stylesheet" href="/assets/site.css">
@@ -18,17 +18,29 @@
 <div class="page-head"><div class="container">
   <div class="crumbs"><a href="/">All tools</a> / Incoming inspection</div>
   <h1>AQL sampling plan calculator</h1>
-  <p class="lead">See what a sampling plan really protects you from. Check the plan your customer or standard gives you (sample size and acceptance number), or find the smallest plan that meets your AQL and LTPD.</p>
+  <p class="lead">Get the standard sampling plan for your lot size, inspection level and AQL, with code letter, sample size and accept/reject numbers for normal, tightened and reduced inspection. Then see what the plan really protects you from.</p>
 </div></div>
 
 <main class="container">
 <div class="card tool overlap" data-tool="aql">
   <form class="inputs" id="form" novalidate autocomplete="off">
-    <div class="mode" id="mode" role="group" aria-label="What do you want to do?">
-      <button type="button" data-mode="check" aria-pressed="true">Check a plan</button>
+    <div class="mode three" id="mode" role="group" aria-label="What do you want to do?">
+      <button type="button" data-mode="std" aria-pressed="true">Standard plan</button>
+      <button type="button" data-mode="check" aria-pressed="false">Check a plan</button>
       <button type="button" data-mode="design" aria-pressed="false">Design a plan</button>
     </div>
-    <div id="check-in">
+    <div id="std-in">
+      <p class="panel-title">1. Lot and inspection</p>
+      <div class="row2">
+        <div class="field"><label for="s-lot">Lot size</label><div class="input-wrap"><input id="s-lot" type="number" min="2" step="1" inputmode="numeric"><span class="unit">pcs</span></div></div>
+        <div class="field"><label for="s-level">Inspection level</label><select id="s-level" class="select"><option>S-1</option><option>S-2</option><option>S-3</option><option>S-4</option><option>I</option><option selected>II</option><option>III</option></select><span class="hint">II is the usual default. S-1 to S-4 are for costly or destructive tests.</span></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="s-aql">AQL</label><select id="s-aql" class="select"></select><span class="hint">Values up to 10 are % defective. Above 10 they are defects per 100 units.</span></div>
+        <div class="field"><label for="s-insp">Inspection</label><select id="s-insp" class="select"><option value="normal" selected>Normal</option><option value="tightened">Tightened</option><option value="reduced">Reduced</option></select><span class="hint">Start with normal. The switching rules below say when to change.</span></div>
+      </div>
+    </div>
+    <div id="check-in" hidden>
       <p class="panel-title">1. Your sampling plan</p>
       <div class="row2">
         <div class="field"><label for="n">Sample size (n)</label><div class="input-wrap"><input id="n" type="number" min="1" step="1" inputmode="numeric"><span class="unit">pcs</span></div></div>
@@ -36,8 +48,8 @@
       </div>
       <div class="field"><label for="lot">Lot size <span style="font-weight:400;color:var(--muted)">(optional)</span></label><div class="input-wrap"><input id="lot" type="number" min="1" step="1" inputmode="numeric"><span class="unit">pcs</span></div><span class="hint">Used for the average outgoing quality (AOQ).</span></div>
     </div>
-    <p class="panel-title" id="q-title">2. Quality levels</p>
-    <div class="row2">
+    <p class="panel-title" id="q-title" hidden>2. Quality levels</p>
+    <div class="row2" id="q-in" hidden>
       <div class="field"><label for="aql">AQL</label><div class="input-wrap"><input id="aql" type="number" min="0" step="any" inputmode="decimal"><span class="unit">% def.</span></div><span class="hint">The defect rate you are willing to accept routinely.</span></div>
       <div class="field"><label for="ltpd">LTPD <span id="ltpd-opt" style="font-weight:400;color:var(--muted)">(optional)</span></label><div class="input-wrap"><input id="ltpd" type="number" min="0" step="any" inputmode="decimal"><span class="unit">% def.</span></div><span class="hint">A defect rate you must reject almost every time.</span></div>
     </div>
@@ -53,6 +65,16 @@
 
   <div class="outputs" aria-live="polite">
     <p class="panel-title">3. Results</p>
+    <div id="std-out" class="std-plan" hidden>
+      <div class="kpis four">
+        <div class="kpi"><div class="value" id="s-letter">–</div><div class="label">Code letter</div></div>
+        <div class="kpi"><div class="value" id="s-n">–</div><div class="label">Sample size n</div></div>
+        <div class="kpi"><div class="value good" id="s-ac">–</div><div class="label">Accept (Ac)</div></div>
+        <div class="kpi"><div class="value bad" id="s-re">–</div><div class="label">Reject (Re)</div></div>
+      </div>
+      <p class="std-note" id="s-note"></p>
+      <table class="data compact"><thead><tr><th>Inspection</th><th>Letter used</th><th class="num">n</th><th class="num">Ac</th><th class="num">Re</th></tr></thead><tbody id="s-all"></tbody></table>
+    </div>
     <div class="result-hero"><div><div class="label" id="h-label">Chance of accepting a lot at the AQL</div><div class="value" id="r-hero">–</div></div><div style="text-align:right"><div class="label" id="h2-label">At the LTPD</div><div class="value" style="font-size:1.6rem" id="r-hero2">–</div></div></div>
     <div class="kpis">
       <div class="kpi"><div class="value" id="r-alpha">–</div><div class="label">Producer's risk</div></div>
@@ -74,6 +96,7 @@
   <div class="prose">
     <h2>How to use this calculator</h2>
     <ol class="steps">
+      <li><strong>Get the standard plan.</strong> In <em>Standard plan</em>, enter the lot size, the inspection level (II unless your customer says otherwise), the AQL and normal inspection. You get the code letter, the sample size and the accept and reject numbers from MIL-STD-105E, plus the risks of that plan.</li>
       <li><strong>Check the plan you already use.</strong> Enter the sample size and accept number from your inspection plan, the customer's requirement or your copy of ISO 2859-1 or ANSI/ASQ Z1.4. Enter the AQL it is meant to deliver.</li>
       <li><strong>Add an LTPD</strong>, the defect rate you could not live with, to see how often a lot that bad would still be accepted.</li>
       <li><strong>Read the OC curve.</strong> It shows the chance of accepting a lot at every defect rate. The steeper it falls between the AQL and the LTPD, the better the plan tells good lots from bad.</li>
@@ -81,8 +104,18 @@
       <li><strong>Download Excel.</strong> The workbook has the plan, both risks, AOQL, the OC table and an OC chart, formatted for printing or attaching to a supplier agreement.</li>
     </ol>
 
-    <h2>About AQL tables</h2>
-    <p>ISO 2859-1 and ANSI/ASQ Z1.4 tables are copyrighted, so this site does not reproduce them. Take the sample size code letter, sample size and Ac/Re from your licensed copy, then check that plan here. The calculator works out the real risks of any plan from the binomial distribution, which the standards' tables are built on.</p>
+    <h2>About the standard tables</h2>
+    <p>The <em>Standard plan</em> mode uses the single sampling tables of <strong>MIL-STD-105E</strong> (US Department of Defense, 1989): Table I for the code letter and Tables II-A, II-B and II-C for normal, tightened and reduced inspection. MIL-STD-105E is a US Government publication in the public domain. It was cancelled in 1995 and replaced for civilian use by ANSI/ASQ Z1.4, which kept its tables.</p>
+    <p>ISO 2859-1 uses the same code letters and the same normal and tightened plans. Its 1999 edition changed the reduced inspection table, so reduced plans from ISO 2859-1:1999 can differ from the ones here. Always confirm the plan against the edition named in your customer's contract or drawing.</p>
+    <p>Two rules from the standard are built in. When a table cell is an arrow, the plan comes from the first row above or below it in the same AQL column, and its sample size goes with it, so the letter used can differ from the code letter. When the sample size is as large as the lot, inspect every item.</p>
+    <h3>Switching between normal, tightened and reduced</h3>
+    <ul>
+      <li><strong>Normal to tightened:</strong> when 2 of 5 or fewer consecutive lots are rejected on original inspection.</li>
+      <li><strong>Tightened to normal:</strong> when 5 consecutive lots are accepted on original inspection.</li>
+      <li><strong>Normal to reduced:</strong> only when 10 consecutive lots have been accepted, production is steady, and the responsible authority approves. The standard also sets a limit on the total defectives found in those lots (its section 8.3.3 and Table VIII).</li>
+      <li><strong>Reduced to normal:</strong> when a lot is rejected, production becomes irregular, or other conditions warrant it. On reduced inspection, a lot whose defectives fall between Ac and Re is accepted, but normal inspection starts again with the next lot.</li>
+      <li><strong>Stop inspection:</strong> if 5 consecutive lots stay on tightened inspection, stop accepting product until the supplier has improved quality.</li>
+    </ul>
 
     <h2 data-section="formula">Formula</h2>
     <pre class="formula">Chance of acceptance  Pa(p) = Σ (d = 0 … Ac)  C(n, d) · p^d · (1 − p)^(n − d)
@@ -93,6 +126,8 @@ AOQL                  = highest AOQ over all p</pre>
     <p>This is the binomial model: each sampled part is defective with chance p. It is accurate when the sample is a small part of the lot (under about 10%). AOQ assumes rejected lots are 100% inspected and defectives replaced.</p>
 
     <h2 data-section="example">Worked example</h2>
+    <p><strong>Standard plan.</strong> A lot of 1,000 parts at general inspection level II gives code letter J (Table I). For AQL 2.5% on normal inspection, Table II-A gives a sample of 80 with Ac = 5 and Re = 6: accept the lot with 5 or fewer defectives and reject it with 6 or more. On tightened inspection the plan becomes 80 with Ac = 3 and Re = 4. On reduced inspection it is 32 with Ac = 2 and Re = 5.</p>
+    <p><strong>Risks of a plan.</strong></p>
     <p>NIST's example plan takes n = 52 and accepts with 3 or fewer defectives (Ac = 3), from lots of 10,000:</p>
     <table class="data">
       <thead><tr><th>Lot defect rate</th><th class="num">Chance of acceptance (NIST)</th></tr></thead>
@@ -117,6 +152,7 @@ AOQL                  = highest AOQ over all p</pre>
     <ul class="sources">
       <li>Binomial OC curve, AOQ and AOQL with the (52, 3) worked example: <a href="https://itl.nist.gov/div898/handbook/pmc/section2/pmc232.htm" rel="nofollow">NIST/SEMATECH e-Handbook, 6.2.3.2</a>.</li>
       <li>Definitions of AQL, LTPD, producer's and consumer's risk: <a href="https://itl.nist.gov/div898/handbook/pmc/section2/pmc22.htm" rel="nofollow">NIST/SEMATECH e-Handbook, 6.2.2</a>.</li>
+      <li>Code letters, single sampling plans and switching rules: MIL-STD-105E, <em>Sampling procedures and tables for inspection by attributes</em>, US Department of Defense, 10 May 1989, <a href="https://apps.dtic.mil/sti/tr/pdf/ADA284013.pdf" rel="nofollow">DTIC copy ADA284013</a> (Table I, Tables II-A, II-B, II-C, section 8).</li>
       <li>History of the MIL-STD-105 / ANSI Z1.4 / ISO 2859 tables: <a href="https://itl.nist.gov/div898/handbook/pmc/section2/pmc231.htm" rel="nofollow">NIST/SEMATECH e-Handbook, 6.2.3.1</a>.</li>
     </ul>
   </div>
@@ -140,16 +176,47 @@ AOQL                  = highest AOQ over all p</pre>
 <!--FOOTER-->
 <script type="module">
 import { checkPlan, designPlan, probAccept, ocCurve, aoq } from '/assets/js/lib/sampling.js';
+import { AQLS, lookupPlan } from '/assets/js/lib/aqltables.js';
 import { lineChart } from '/assets/js/lib/chart.js';
 import { writeXlsx, reportSheetWithRefs, XLSX_MIME } from '/assets/js/lib/xlsx.js';
 import { $, fmtPct, download, msg, copyText, segmented, today } from '/assets/js/lib/ui.js';
 
-let mode = 'check', last = null;
+let mode = 'std', last = null;
+const fmtAql = (a) => (a < 0.1 ? a.toFixed(3) : a < 1 ? a.toFixed(2) : a < 10 ? a.toFixed(1) : String(a));
+$('s-aql').innerHTML = AQLS.map((a) => `<option value="${a}"${a === 1 ? ' selected' : ''}>${fmtAql(a)}${a <= 10 ? '%' : ' per 100 units'}</option>`).join('');
+const INSP = { normal: 'Normal (Table II-A)', tightened: 'Tightened (Table II-B)', reduced: 'Reduced (Table II-C)' };
 const out = $('msg');
 const val = (id) => { const t = $(id).value.trim(); return t === '' ? null : +t; };
 const pct = (x, d = 1) => fmtPct(x, d);
 
+function stdRun() {
+  const lot = val('s-lot'), level = $('s-level').value, aql = +$('s-aql').value, insp = $('s-insp').value;
+  $('std-out').hidden = true;
+  if (lot === null) return clear('Enter the lot size, or press Load example.', 'warn');
+  if (!Number.isInteger(lot) || lot < 2) return clear('Lot size must be a whole number of 2 or more.', 'err');
+  const all = Object.keys(INSP).map((k) => lookupPlan({ lotSize: lot, level, aql, inspection: k }));
+  const p = all.find((x) => x.inspection === insp);
+  $('std-out').hidden = false;
+  $('s-letter').textContent = p.letter; $('s-n').textContent = p.hundredPercent ? 'All' : p.n.toLocaleString('en-IN'); $('s-ac').textContent = p.ac; $('s-re').textContent = p.re;
+  $('s-all').innerHTML = all.map((x) => `<tr${x.inspection === insp ? ' class="sel"' : ''}><td>${INSP[x.inspection]}</td><td>${x.planLetter}${x.arrow ? ` <span class="muted">(${x.arrow === 'up' ? '↑' : '↓'} from ${x.letter})</span>` : ''}</td><td class="num">${x.n.toLocaleString('en-IN')}</td><td class="num">${x.ac}</td><td class="num">${x.re}</td></tr>`).join('');
+  const notes = [];
+  notes.push(`Lot of ${lot.toLocaleString('en-IN')} at level ${level} gives code letter ${p.letter}.`);
+  if (p.arrow) notes.push(`The table cell for ${p.letter} at AQL ${fmtAql(aql)} is an arrow pointing ${p.arrow}, so the plan of letter ${p.planLetter} is used, with its sample size.`);
+  const unit = aql > 10 ? 'defects' : 'defectives';
+  const accept = p.ac === 0 ? `Accept the lot only if none is found ${aql > 10 ? 'with a defect' : 'defective'}` : `Accept the lot with ${p.ac} or fewer ${unit}`;
+  notes.push(`${p.hundredPercent ? 'Inspect every item' : `Inspect ${p.n.toLocaleString('en-IN')} items`}. ${accept}; reject it with ${p.re} or more.`);
+  if (insp === 'reduced' && p.re > p.ac + 1) notes.push(`On reduced inspection, ${p.ac + 1}${p.re - p.ac > 2 ? ` to ${p.re - 1}` : ''} ${aql > 10 ? 'defects' : 'defectives'} means accept this lot but return to normal inspection.`);
+  if (p.hundredPercent) notes.push(`The plan's sample of ${p.n} is as large as the lot, so the standard says to inspect every item.`);
+  $('s-note').textContent = notes.join(' ');
+  const warn = [];
+  if (aql > 10) { ['r-hero', 'r-hero2', 'r-alpha', 'r-beta', 'r-aoql'].forEach((id) => ($(id).textContent = '–')); $('oc').innerHTML = ''; $('tbl').innerHTML = '';
+    msg(out, 'AQLs above 10 count defects per 100 units, so the defective-unit risk curve is not shown.', ''); last = { std: p, aql, lot }; return; }
+  if (p.hundredPercent) warn.push('With 100% inspection the risks below assume a sample of the full lot.');
+  show(Math.min(p.n, lot), p.ac, aql / 100, null, lot, warn);
+  if (last) last.std = p;
+}
 function clear(text, cls) {
+  $('std-out').hidden = mode !== 'std' || $('std-out').hidden;
   ['r-hero', 'r-hero2', 'r-alpha', 'r-beta', 'r-aoql'].forEach((id) => ($(id).textContent = '–'));
   $('oc').innerHTML = ''; $('tbl').innerHTML = ''; last = null; msg(out, text, cls);
 }
@@ -177,6 +244,8 @@ function show(n, c, aql, ltpd, lot, warnings = []) {
   last = { n, c, aql, ltpd, lot, r, steps };
 }
 function run() {
+  if (mode === 'std') return stdRun();
+  $('std-out').hidden = true;
   const aqlP = val('aql'), ltpdP = val('ltpd');
   if (mode === 'check') {
     const n = val('n'), c = val('c');
@@ -192,9 +261,12 @@ function run() {
 }
 function excel() {
   if (!last) return;
+  if (!last.r) { const p = last.std; const sheet = reportSheetWithRefs(() => ({ name: 'Sampling plan', title: `MIL-STD-105E plan: code letter ${p.letter}`, width: 5, blocks: [stdBlock(p)] }));
+    return download(writeXlsx([sheet], { title: 'Sampling plan' }), `sampling-plan-${p.letter}-${today()}.xlsx`, XLSX_MIME); }
   const { n, c, aql, ltpd, lot, steps } = last;
   const grid = [...new Set([...steps, ...Array.from({ length: 21 }, (_, i) => (i / 20) * Math.min(1, (ltpd || aql * 3) * 2))].map((x) => +x.toFixed(6)))].sort((a, b) => a - b);
   const sheet = reportSheetWithRefs((refs) => ({ name: 'Sampling plan', title: `Single sampling plan: n = ${n}, Ac = ${c}`, width: 5, blocks: [
+    ...(last.std ? [stdBlock(last.std)] : []),
     { heading: 'Plan', kv: [['Sample size n', n, 'int', null, 'n'], ['Accept number Ac', c, 'int', null, 'c'], ['Lot size N', lot ?? '', 'int', null, 'N'], ['AQL', aql, 'pct2', null, 'aql'], ['LTPD', ltpd ?? '', 'pct2', null, 'ltpd']] },
     { heading: 'Risks', kv: [
       ['Chance of acceptance at AQL', { f: `BINOMDIST(${refs.c},${refs.n},${refs.aql},TRUE)`, v: last.r.paAql }, 'pct'],
@@ -210,22 +282,31 @@ function excel() {
   ] }));
   download(writeXlsx([sheet], { title: 'Sampling plan' }), `sampling-plan-n${n}-ac${c}-${today()}.xlsx`, XLSX_MIME);
 }
+function stdBlock(p) {
+  return { heading: 'Standard plan (MIL-STD-105E)', kv: [['Lot size', p.lotSize, 'int'], ['Inspection level', p.level, 'text'], ['AQL', p.aql > 10 ? `${p.aql} defects per 100 units` : `${fmtAql(p.aql)}%`, 'text'],
+    ['Inspection', INSP[p.inspection], 'text'], ['Code letter (Table I)', p.letter, 'text'], ['Letter of the plan used', p.arrow ? `${p.planLetter} (arrow ${p.arrow} from ${p.letter})` : p.planLetter, 'text'],
+    ['Sample size n', p.hundredPercent ? `${p.n} (≥ lot size: inspect all)` : p.n, p.hundredPercent ? 'text' : 'int'], ['Accept number Ac', p.ac, 'int'], ['Reject number Re', p.re, 'int']] };
+}
 segmented($('mode'), (m) => {
-  mode = m; $('check-in').hidden = m !== 'check'; $('risk-in').hidden = m !== 'design'; $('ltpd-opt').hidden = m === 'design';
+  mode = m; $('std-in').hidden = m !== 'std'; $('r-hero2').parentElement.hidden = m === 'std'; $('r-beta').parentElement.hidden = m === 'std';
+  $('r-alpha').parentElement.parentElement.className = m === 'std' ? 'kpis two' : 'kpis'; $('q-title').hidden = m === 'std'; $('q-in').hidden = m === 'std';
+  $('check-in').hidden = m !== 'check'; $('risk-in').hidden = m !== 'design'; $('ltpd-opt').hidden = m === 'design';
   $('q-title').textContent = m === 'check' ? '2. Quality levels' : '1. Quality levels and risks'; run();
 });
 $('form').addEventListener('input', run);
-$('example').addEventListener('click', () => { $('n').value = 52; $('c').value = 3; $('lot').value = 10000; $('aql').value = 2; $('ltpd').value = 10; $('alpha').value = 5; $('beta').value = 10; run(); });
-$('reset').addEventListener('click', () => { ['n', 'c', 'lot', 'aql', 'ltpd'].forEach((id) => ($(id).value = '')); run(); });
+$('form').addEventListener('change', run);
+$('example').addEventListener('click', () => { $('s-lot').value = 1000; $('s-level').value = 'II'; $('s-aql').value = '2.5'; $('s-insp').value = 'normal'; $('n').value = 52; $('c').value = 3; $('lot').value = 10000; $('aql').value = 2; $('ltpd').value = 10; $('alpha').value = 5; $('beta').value = 10; run(); });
+$('reset').addEventListener('click', () => { ['s-lot', 'n', 'c', 'lot', 'aql', 'ltpd'].forEach((id) => ($(id).value = '')); run(); });
 $('xlsx').addEventListener('click', excel);
 $('print').addEventListener('click', () => window.print());
 $('copy').addEventListener('click', () => {
-  if (!last) return;
-  const { n, c, aql, ltpd, r } = last;
-  const rows = [['Sample size n', n], ['Accept number Ac', c], ['AQL', pct(aql, 2)], ['LTPD', ltpd ? pct(ltpd, 2) : ''], ['Pa at AQL', pct(r.paAql)], ["Producer's risk", pct(r.producerRisk)], ["Consumer's risk", r.consumerRisk === null ? '' : pct(r.consumerRisk)], ['AOQL', pct(r.aoql.aoq, 2)]];
+  if (!last || !last.r) return;
+  const { n, c, aql, ltpd, r, std } = last;
+  const rows = [...(std ? [['Code letter', std.letter], ['Inspection', INSP[std.inspection]], ['Reject number Re', std.re]] : []), ['Sample size n', n], ['Accept number Ac', c], ['AQL', pct(aql, 2)], ['LTPD', ltpd ? pct(ltpd, 2) : ''], ['Pa at AQL', pct(r.paAql)], ["Producer's risk", pct(r.producerRisk)], ["Consumer's risk", r.consumerRisk === null ? '' : pct(r.consumerRisk)], ['AOQL', pct(r.aoql.aoq, 2)]];
   copyText($('copy'), rows.map((x) => x.join('\t')).join('\n'), () => msg(out, 'Your browser blocked copying.', 'warn'));
 });
 $('example').click();
+$('mode').querySelector('[data-mode="std"]').click();
 </script>
 </body>
 </html>
