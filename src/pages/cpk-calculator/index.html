@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cp Cpk Calculator from Raw Data (with Pp, Ppk)</title>
-<meta name="description" content="Paste measurements from Excel and get Cp, Cpk, Pp, Ppk, mean, sigma and a histogram against your spec limits. Free, and your data stays in your browser.">
+<title>Cp Cpk Calculator for PPAP (Subgroups, Ppk, PPM)</title>
+<meta name="description" content="Paste readings or subgroups from Excel: Cp, Cpk, Pp, Ppk, expected PPM, normality check and pass/fail against your customer minimum. Saved in your browser.">
 <link rel="canonical" href="https://qmstools.flow360.tech/cpk-calculator/">
-<meta property="og:title" content="Cp Cpk Calculator from Raw Data (with Pp, Ppk)">
-<meta property="og:description" content="Paste measurements from Excel and get Cp, Cpk, Pp, Ppk and a histogram. Free, and your data stays in your browser.">
+<meta property="og:title" content="Cp Cpk Calculator for PPAP (Subgroups, Ppk, PPM)">
+<meta property="og:description" content="Cp, Cpk, Pp, Ppk, expected PPM, normality check and a pass/fail verdict. Free, and your data stays in your browser.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#12103a">
 <link rel="stylesheet" href="/assets/site.css">
@@ -17,18 +17,42 @@
 <!--HEADER-->
 <div class="page-head"><div class="container">
   <div class="crumbs"><a href="/">All tools</a> / Process capability</div>
-  <h1>Cp / Cpk calculator from raw data</h1>
-  <p class="lead">Paste your measurements straight from Excel and get short-term (Cp, Cpk) and overall (Pp, Ppk) capability, with a histogram against your specification limits.</p>
+  <h1>Cp / Cpk calculator for PPAP and audits</h1>
+  <p class="lead">Paste individual readings or subgroups straight from Excel. Get Cp, Cpk, Pp, Ppk, expected PPM, a normality check and a clear pass or fail against your customer's minimum. Save each characteristic once and keep every study in your browser.</p>
 </div></div>
 
 <main class="container">
 <div class="card tool overlap" data-tool="cpk">
   <form class="inputs" id="cpk-form" novalidate autocomplete="off">
+    <div class="ws-bar">
+      <div class="field" style="margin:0">
+        <label for="char">Characteristic <span class="muted">(saved in this browser)</span></label>
+        <select id="char" class="select"><option value="">Not saved: enter limits below</option></select>
+      </div>
+      <button type="button" class="btn small" id="char-edit" aria-expanded="false">Save as characteristic</button>
+    </div>
+    <fieldset class="char-form" id="char-form" hidden>
+      <div class="row2">
+        <div class="field"><label for="c-part">Part number</label><input id="c-part" type="text" maxlength="60" placeholder="e.g. 1001-BRK-22"></div>
+        <div class="field"><label for="c-name">Characteristic</label><input id="c-name" type="text" maxlength="120" placeholder="e.g. Bore diameter"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="c-unit">Unit</label><input id="c-unit" type="text" maxlength="20" placeholder="mm"></div>
+        <div class="field"><label for="c-customer">Customer <span class="muted">(optional)</span></label><input id="c-customer" type="text" maxlength="120"></div>
+      </div>
+      <div class="actions"><button type="button" class="btn primary small" id="char-save">Save characteristic</button><button type="button" class="btn small link" id="char-cancel">Cancel</button></div>
+      <p class="hint muted">Saves the part, characteristic, limits and required minimum in this browser only. Nothing is uploaded.</p>
+    </fieldset>
+
     <p class="panel-title">1. Enter your data</p>
+    <div class="mode" id="mode" role="group" aria-label="Data layout">
+      <button type="button" data-mode="sub" aria-pressed="true">Subgroups (rows)</button>
+      <button type="button" data-mode="ind" aria-pressed="false">Individual readings</button>
+    </div>
     <div class="field">
-      <label for="data">Measurements</label>
-      <textarea id="data" spellcheck="false" placeholder="Paste a column from Excel, e.g.&#10;10.02&#10;9.98&#10;10.05"></textarea>
-      <span class="hint">One value per line, or separated by spaces, commas or tabs. Keep them in the order they were measured. <span id="count"></span></span>
+      <label for="data" id="data-label">Subgroups</label>
+      <textarea id="data" spellcheck="false" wrap="off" style="min-height:200px"></textarea>
+      <span class="hint"><span id="data-hint"></span> <span id="count"></span></span>
     </div>
     <div class="row2">
       <div class="field">
@@ -42,6 +66,20 @@
         <span class="hint">Leave empty if there is no upper limit.</span>
       </div>
     </div>
+    <div class="row2">
+      <div class="field">
+        <label for="req">Required minimum</label>
+        <select id="req" class="select">
+          <option value="1.67">1.67 (common for initial studies)</option>
+          <option value="1.33" selected>1.33 (common for ongoing production)</option>
+          <option value="custom">Other value</option>
+        </select>
+      </div>
+      <div class="field" id="req-custom-wrap" hidden>
+        <label for="req-custom">Your customer's minimum</label>
+        <input id="req-custom" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 2.00">
+      </div>
+    </div>
     <div class="actions">
       <button type="button" class="btn" id="example">Load example</button>
       <button type="button" class="btn" id="reset"><!--ICON:reset-->Clear</button>
@@ -50,47 +88,58 @@
 
   <div class="outputs" aria-live="polite">
     <p class="panel-title">2. Your results</p>
+    <div class="verdict" id="verdict" hidden></div>
     <div class="result-hero"><div><div class="label">Cpk (short-term)</div><div class="value" id="r-cpk">–</div></div><div style="text-align:right"><div class="label">Ppk (overall)</div><div class="value" style="font-size:1.6rem" id="r-ppk">–</div></div></div>
     <div class="kpis">
       <div class="kpi"><div class="value" id="r-cp">–</div><div class="label">Cp</div></div>
       <div class="kpi"><div class="value" id="r-pp">–</div><div class="label">Pp</div></div>
-      <div class="kpi"><div class="value" id="r-n">–</div><div class="label">Values (n)</div></div>
+      <div class="kpi"><div class="value" id="r-ppm">–</div><div class="label">Expected PPM (overall)</div></div>
     </div>
     <table class="data"><tbody id="stats"></tbody></table>
     <div class="chart" id="hist" aria-label="Histogram"></div>
     <div class="alert" id="msg" role="status"></div>
     <div class="actions" style="margin-top:14px">
-      <button type="button" class="btn primary" id="xlsx"><!--ICON:table-->Download Excel</button>
+      <button type="button" class="btn primary" id="save-result">Save to history</button>
+      <button type="button" class="btn" id="xlsx"><!--ICON:table-->Download Excel</button>
       <button type="button" class="btn" id="copy"><!--ICON:copy-->Copy results</button>
       <button type="button" class="btn" id="print"><!--ICON:print-->Print / save PDF</button>
     </div>
+    <p class="saved" id="saved"></p>
   </div>
 </div>
+
+<section class="block card card-pad history" id="history" hidden>
+  <h2 class="section-title" id="history-title">Saved studies</h2>
+  <div class="chart" id="trend" aria-label="Cpk and Ppk over time"></div>
+  <div class="scroll"><table class="data"><thead><tr><th>Date</th><th>Study</th><th class="num">n</th><th class="num">Cpk</th><th class="num">Ppk</th><th class="num">PPM (overall)</th><th>Result</th><th></th></tr></thead><tbody id="history-rows"></tbody></table></div>
+  <p class="muted">Kept in this browser only. Use <a href="/workspace/">My workspace</a> to download a backup file or move it to another computer.</p>
+</section>
 
 <section class="block guide">
   <div class="prose">
     <h2>How to use this calculator</h2>
     <ol class="steps">
-      <li><strong>Collect the measurements.</strong> Use one characteristic from one process, measured in production order. About 30 or more values give a far more reliable estimate than a handful.</li>
-      <li><strong>Copy the column from Excel.</strong> Select the cells with the values only (no header), press Ctrl+C, then click in the Measurements box and press Ctrl+V. Text such as a header row is ignored and reported below the results.</li>
-      <li><strong>Enter the specification limits</strong> from the drawing or control plan. For a one-sided tolerance, such as a maximum only, leave the other limit empty.</li>
-      <li><strong>Read Cpk first.</strong> It shows how well the process fits inside the nearer limit. Compare it with the minimum your customer requires.</li>
-      <li><strong>Compare Cpk with Ppk.</strong> If Ppk is much lower than Cpk, the process shifted or drifted during the period, so look for special causes.</li>
-      <li><strong>Check the histogram.</strong> Values should form one hump, well inside the red limit lines. Two humps or a cut-off edge mean the indices may mislead.</li>
-      <li><strong>Save it.</strong> Use <em>Copy results</em> to paste into Excel, or <em>Print / save PDF</em> for a PPAP or audit file.</li>
+      <li><strong>Pick or save the characteristic.</strong> Choose a saved one to fill its limits and minimum. To save a new one, enter the limits, press <em>Save as characteristic</em> and give it a part number and name. Next time it is one click.</li>
+      <li><strong>Choose the data layout.</strong> Use <em>Subgroups</em> for a PPAP-style study, such as 25 subgroups of 5 consecutive parts: one subgroup per row, values side by side. Use <em>Individual readings</em> for one reading per part or per time.</li>
+      <li><strong>Paste from Excel.</strong> Select the cells (no header), press Ctrl+C, click in the box and press Ctrl+V. Keep production order.</li>
+      <li><strong>Check the required minimum.</strong> Use the figure in your customer's quality manual or PPAP requirements. The tool passes the study only when both Cpk and Ppk reach it.</li>
+      <li><strong>Read the verdict, then the details.</strong> If Ppk is well below Cpk, the process shifted or drifted during the study. If the normality check fails, the indices and PPM may mislead.</li>
+      <li><strong>Save and export.</strong> <em>Save to history</em> keeps the study with the characteristic so you can see the trend next month. <em>Download Excel</em> or <em>Print / save PDF</em> gives a report for the PPAP file or audit.</li>
     </ol>
 
     <h2>What the results mean</h2>
     <table class="data">
-      <thead><tr><th>Index</th><th>What it tells you</th></tr></thead>
+      <thead><tr><th>Result</th><th>What it tells you</th></tr></thead>
       <tbody>
         <tr><td>Cp, Pp</td><td>Whether the spread of the process would fit in the tolerance if it were perfectly centred. They ignore where the mean is.</td></tr>
         <tr><td>Cpk, Ppk</td><td>How the process fits against the nearer limit, so they account for centring. Cpk can never be higher than Cp.</td></tr>
-        <tr><td>Within σ</td><td>Short-term variation, from differences between consecutive measurements. Used for Cp and Cpk.</td></tr>
-        <tr><td>Overall σ</td><td>Total variation of all values, including drift and shifts. Used for Pp and Ppk.</td></tr>
+        <tr><td>Within σ</td><td>Short-term variation: average subgroup range ÷ d2 for subgroups, or average moving range ÷ 1.128 for individual readings. Used for Cp and Cpk.</td></tr>
+        <tr><td>Overall σ</td><td>Total variation of all values, including drift and shifts between subgroups. Used for Pp and Ppk.</td></tr>
+        <tr><td>Expected PPM</td><td>Parts per million expected outside the limits if the process is normal, from the mean and σ. Observed PPM counts the values in your data that are actually out.</td></tr>
+        <tr><td>Normality check</td><td>Anderson-Darling test. Above the 5% critical value (0.752), the data do not look normal, so a normal-based Cpk and PPM can be wrong.</td></tr>
       </tbody>
     </table>
-    <p class="callout">The indices assume roughly normal data from a stable process. Minimum acceptable values differ between customers, so use the figure in your customer's quality manual or PPAP requirements.</p>
+    <p class="callout">The two preset minimums, 1.67 and 1.33, are figures many automotive customers use for initial studies and ongoing production. They are not a rule from this site: always use the minimum in your own customer's requirements.</p>
 
     <h2 data-section="formula">Formula</h2>
     <pre class="formula">Cp  = (USL − LSL) ÷ (6σ)
@@ -98,44 +147,54 @@ Cpu = (USL − mean) ÷ (3σ)
 Cpl = (mean − LSL) ÷ (3σ)
 Cpk = min(Cpu, Cpl)
 
-Within σ  (Cp, Cpk) = average moving range ÷ 1.128
-Overall σ (Pp, Ppk) = sample standard deviation (n − 1)</pre>
+Within σ, subgroups        = R̄ ÷ d2   (d2 = 2.326 for subgroups of 5)
+Within σ, individual values = MR̄ ÷ 1.128
+Overall σ (Pp, Ppk)        = sample standard deviation (n − 1)
+
+Expected PPM = [P(Z > (USL − mean) ÷ σ) + P(Z > (mean − LSL) ÷ σ)] × 1,000,000
+Anderson-Darling A*² = A² × (1 + 0.75/n + 2.25/n²), not normal if A*² > 0.752</pre>
 
     <h2 data-section="example">Worked example</h2>
     <p>A characteristic has USL = 20 and LSL = 8. The process mean is 16 and σ is 2.</p>
     <table class="data">
-      <thead><tr><th>Index</th><th>Calculation</th><th class="num">Result</th></tr></thead>
+      <thead><tr><th>Result</th><th>Calculation</th><th class="num">Value</th></tr></thead>
       <tbody>
         <tr><td>Cp</td><td>(20 − 8) ÷ (6 × 2)</td><td class="num">1.00</td></tr>
         <tr><td>Cpu</td><td>(20 − 16) ÷ (3 × 2)</td><td class="num">0.67</td></tr>
         <tr><td>Cpl</td><td>(16 − 8) ÷ (3 × 2)</td><td class="num">1.33</td></tr>
         <tr><td><strong>Cpk</strong></td><td>min(0.67, 1.33)</td><td class="num"><strong>0.67</strong></td></tr>
+        <tr><td>Expected PPM above USL</td><td>P(Z &gt; (20 − 16) ÷ 2) = P(Z &gt; 2) = 0.02275</td><td class="num">22,750</td></tr>
+        <tr><td>Expected PPM below LSL</td><td>P(Z &gt; (16 − 8) ÷ 2) = P(Z &gt; 4) = 0.0000317</td><td class="num">32</td></tr>
       </tbody>
     </table>
-    <p>The spread would just fit the tolerance (Cp = 1.00), but the process sits close to the upper limit, so Cpk is only 0.67. Centring the process would raise Cpk towards Cp.</p>
+    <p>The spread would just fit the tolerance (Cp = 1.00), but the process sits close to the upper limit, so Cpk is only 0.67 and about 22,800 parts per million would be above the USL. Against a minimum of 1.33 the study fails. Centring the process would raise Cpk towards Cp.</p>
+    <p>The <em>Load example</em> data are 25 subgroups of 5 readings with limits 9.94 to 10.06. They give Cpk 1.63 and Ppk 1.64: a pass against 1.33, but a fail against 1.67.</p>
 
     <h2>Common mistakes</h2>
     <ul>
-      <li><strong>Sorting the data first.</strong> Within σ uses consecutive differences, so sorted values give a falsely high Cpk. Keep production order.</li>
+      <li><strong>Sorting the data first.</strong> Within σ uses ranges of neighbouring values, so sorted data give a falsely high Cpk. Keep production order.</li>
       <li><strong>Mixing cavities, machines or shifts.</strong> Each stream can behave differently. Study them separately first.</li>
-      <li><strong>Too few values.</strong> With fewer than about 30, the same process can show very different Cpk from one sample to the next.</li>
-      <li><strong>Using an unstable process.</strong> Capability only predicts future output when the process is in statistical control.</li>
+      <li><strong>Too few values.</strong> With fewer than about 30 readings, or fewer than 20 subgroups, the same process can show very different Cpk from one sample to the next.</li>
+      <li><strong>Using an unstable process.</strong> Capability only predicts future output when the process is in statistical control. Check it on the <a href="/control-chart/">control chart maker</a> first.</li>
+      <li><strong>Ignoring a failed normality check.</strong> Skewed characteristics, such as flatness or runout with a zero lower bound, need a non-normal method. Do not report a normal Cpk for them without saying so.</li>
     </ul>
 
     <h2 data-section="sources">Sources</h2>
     <ul class="sources">
       <li>Cp, Cpk, Cpu, Cpl formulas and the worked example: <a href="https://itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm">NIST/SEMATECH e-Handbook of Statistical Methods, 6.1.6 Process capability</a>.</li>
-      <li>Moving range ÷ 1.128 (d2 for n = 2): <a href="https://itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm">NIST/SEMATECH e-Handbook, 6.3.2.2 Individuals control charts</a>.</li>
+      <li>Within σ from the average range and d2: <a href="https://itl.nist.gov/div898/handbook/pmc/section3/pmc321.htm">NIST/SEMATECH e-Handbook, 6.3.2.1 Shewhart X-bar and R charts</a>. From the moving range ÷ 1.128: <a href="https://itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm">6.3.2.2 Individuals control charts</a>.</li>
+      <li>Normal tail areas for expected PPM: <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda3671.htm">NIST/SEMATECH e-Handbook, 1.3.6.7.1 Cumulative distribution function of the standard normal</a>.</li>
+      <li>Anderson-Darling test: <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda35e.htm">NIST/SEMATECH e-Handbook, 1.3.5.14</a>. Adjustment for estimated mean and σ and the 0.752 critical value: R. B. D'Agostino and M. A. Stephens, <em>Goodness-of-Fit Techniques</em> (1986). The example data were also checked against SciPy's <code>stats.anderson</code>.</li>
     </ul>
   </div>
   <aside class="side">
     <div class="card">
       <h3>What you need</h3>
-      <ul class="checklist"><li>30+ measurements in production order</li><li>Drawing or control plan limits</li><li>Excel or a CSV with the values</li></ul>
+      <ul class="checklist"><li>20–25 subgroups, or 30+ readings, in production order</li><li>Drawing or control plan limits</li><li>Your customer's minimum Cpk</li></ul>
     </div>
     <div class="card" style="margin-top:16px">
-      <h3>Related tools</h3>
-      <ul><li><a href="/oee-calculator/">OEE calculator</a></li></ul>
+      <h3>Related</h3>
+      <ul><li><a href="/workspace/">My workspace and backups</a></li><li><a href="/control-chart/">Control chart maker</a></li><li><a href="/ppm-sigma-calculator/">PPM and sigma calculator</a></li></ul>
     </div>
   </aside>
 </section>
@@ -144,14 +203,71 @@ Overall σ (Pp, Ppk) = sample standard deviation (n − 1)</pre>
 <!--FOOTER-->
 <script type="module">
 import { parseValues, capability } from '/assets/js/lib/capability.js';
+import { parseRows } from '/assets/js/lib/spc.js';
 import { cpkWorkbook } from '/assets/js/lib/exports.js';
-import { download, today } from '/assets/js/lib/ui.js';
+import { download, today, esc, fmtNum } from '/assets/js/lib/ui.js';
 import { XLSX_MIME } from '/assets/js/lib/xlsx.js';
+import { lineChart } from '/assets/js/lib/chart.js';
+import { createWorkspace, label } from '/assets/js/lib/workspace.js';
+
 const $ = (id) => document.getElementById(id);
-const f = (x, d = 2) => (x === null || x === undefined ? '–' : x.toFixed(d));
+const f = (x, d = 2) => (x === null || x === undefined || !Number.isFinite(x) ? '–' : x.toFixed(d));
+const ppmText = (x) => (x === null || x === undefined ? '–' : x < 0.1 ? '< 0.1' : x < 10 ? x.toFixed(1) : fmtNum(x, 0));
 const num = (id) => { const v = $(id).value.trim(); return v === '' ? null : Number(v); };
-const EXAMPLE = { data: '10.02 9.98 10.05 10.01 9.97 10.03 10.00 9.99 10.04 10.02 9.96 10.01 10.03 9.98 10.00 10.02 9.99 10.01 10.04 9.97 10.00 10.02 10.01 9.98 10.03 10.00 9.99 10.02 10.01 10.00'.split(' ').join('\n'), lsl: '9.90', usl: '10.10' };
+const ws = createWorkspace();
+
+const SUB_EXAMPLE = `10.008	10.009	9.994	9.990	10.011
+10.027	9.995	9.996	10.005	9.999
+9.988	10.009	9.984	9.998	10.013
+9.980	9.995	9.992	10.001	9.996
+10.001	9.981	9.994	9.996	9.985
+10.020	10.004	10.013	10.003	10.006
+10.017	10.005	9.989	9.994	9.970
+10.019	9.996	10.011	9.982	10.005
+10.010	10.005	9.992	9.979	10.004
+9.991	10.020	10.006	10.017	9.999
+10.001	9.995	10.011	10.001	10.022
+9.995	9.991	9.990	9.998	10.008
+10.025	10.007	10.000	10.006	9.998
+10.027	10.002	10.004	9.990	9.998
+9.984	10.003	10.010	10.014	10.015
+10.008	9.984	9.997	10.005	9.993
+9.996	10.012	9.995	10.000	10.010
+10.006	10.005	9.998	10.017	9.999
+9.991	10.005	9.972	9.979	9.992
+10.009	10.001	9.994	9.999	10.000
+9.995	9.983	9.991	9.992	10.017
+10.003	10.002	10.015	9.995	9.980
+9.999	9.980	9.999	9.996	10.013
+10.016	10.002	10.028	10.007	10.021
+9.988	10.009	10.014	9.992	10.028`;
+const IND_EXAMPLE = '9.985 10.016 10.010 10.017 10.006 10.022 10.007 10.000 10.009 10.006 10.020 10.030 10.027 10.028 10.023 10.017 10.024 10.018 10.017 9.998 10.023 10.028 10.024 10.023 10.036 10.020 10.002 9.995 10.034 10.004'.split(' ').join('\n');
+const HINTS = {
+  sub: ['Subgroups', 'One subgroup per row, values side by side (paste rows from Excel). 2 to 10 values per subgroup.'],
+  ind: ['Individual readings', 'One value per line, or separated by spaces, commas or tabs, in the order measured.'],
+};
+let mode = 'sub';
 let last = null;
+
+function setMode(m, { keepData = false } = {}) {
+  mode = m;
+  $('mode').querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+  $('data-label').textContent = HINTS[m][0]; $('data-hint').textContent = HINTS[m][1];
+  if (!keepData) $('data').value = '';
+}
+
+function minimum() {
+  const v = $('req').value;
+  if (v === 'custom') { const c = num('req-custom'); return Number.isFinite(c) && c > 0 ? c : null; }
+  return Number(v);
+}
+function setMinimum(x) {
+  if (x === null || x === undefined) return;
+  const preset = [...$('req').options].find((o) => Number(o.value) === x);
+  if (preset) { $('req').value = preset.value; $('req-custom-wrap').hidden = true; }
+  else { $('req').value = 'custom'; $('req-custom').value = x; $('req-custom-wrap').hidden = false; }
+}
+
 function histogram(values, lsl, usl) {
   const vmin = Math.min(...values), vmax = Math.max(...values);
   const lo = Math.min(vmin, lsl ?? Infinity), hi = Math.max(vmax, usl ?? -Infinity);
@@ -171,41 +287,193 @@ function histogram(values, lsl, usl) {
   s += `<line x1="12" x2="${W - 12}" y1="${H}" y2="${H}" stroke="#c9c8d8"/><text x="12" y="${H + 16}">${f(a, 3)}</text><text x="${W - 12}" y="${H + 16}" text-anchor="end">${f(b, 3)}</text></svg>`;
   return s;
 }
+
 function clearOut(text, cls) {
-  ['r-cp', 'r-cpk', 'r-pp', 'r-ppk', 'r-n'].forEach((id) => ($(id).textContent = '–'));
-  $('stats').innerHTML = ''; $('hist').innerHTML = ''; $('hist').style.display = 'none';
+  ['r-cp', 'r-cpk', 'r-pp', 'r-ppk', 'r-ppm'].forEach((id) => ($(id).textContent = '–'));
+  $('stats').innerHTML = ''; $('hist').innerHTML = ''; $('hist').style.display = 'none'; $('verdict').hidden = true;
   $('msg').className = 'alert ' + (cls || ''); $('msg').textContent = text || ''; last = null;
 }
-function run() {
+
+function readData() {
+  if (mode === 'sub') {
+    const { rows, rejected } = parseRows($('data').value);
+    return { subgroups: rows, values: rows.flat(), rejectedNote: rejected.length ? `Ignored ${rejected.length} row(s) with text in them (rows ${rejected.slice(0, 5).join(', ')}).` : '' };
+  }
   const { values, rejected } = parseValues($('data').value);
-  $('count').textContent = values.length ? `${values.length} value${values.length === 1 ? '' : 's'} found.` : '';
-  const lsl = num('lsl'), usl = num('usl');
+  return { subgroups: null, values, rejectedNote: rejected.length ? `Ignored ${rejected.length} non-numeric entr${rejected.length === 1 ? 'y' : 'ies'}: ${rejected.slice(0, 5).join(', ')}.` : '' };
+}
+
+function run() {
+  const { subgroups, values, rejectedNote } = readData();
+  $('count').textContent = values.length ? (subgroups ? `${subgroups.length} subgroups, ${values.length} values found.` : `${values.length} values found.`) : '';
+  const lsl = num('lsl'), usl = num('usl'), min = minimum();
   if (!values.length && lsl === null && usl === null) return clearOut('Paste your measurements and enter the limits, or press Load example.', 'warn');
-  const r = capability(values, { usl, lsl });
+  const r = capability(values, { usl, lsl, subgroups });
   if (!r.ok) return clearOut(r.errors.join('. ') + '.', 'err');
   const s = r.stats;
-  $('r-cpk').textContent = f(r.cpk); $('r-ppk').textContent = f(r.ppk); $('r-cp').textContent = f(r.cp); $('r-pp').textContent = f(r.pp); $('r-n').textContent = s.n;
-  const rows = [['Mean', f(s.mean, 4)], ['Within σ (MR̄ ÷ 1.128)', f(s.withinSigma, 4)], ['Overall σ', f(s.overallSigma, 4)], ['Min / max', `${s.min} / ${s.max}`], ['Cpu / Cpl', `${f(r.cpu)} / ${f(r.cpl)}`], ['Ppu / Ppl', `${f(r.ppu)} / ${f(r.ppl)}`]];
-  $('stats').innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td class="num">${v}</td></tr>`).join('');
+  $('r-cpk').textContent = f(r.cpk); $('r-ppk').textContent = f(r.ppk); $('r-cp').textContent = f(r.cp); $('r-pp').textContent = f(r.pp);
+  $('r-ppm').textContent = ppmText(r.ppmOverall?.total);
+  const pass = min === null ? null : r.cpk >= min && r.ppk >= min;
+  const v = $('verdict');
+  if (pass === null) v.hidden = true;
+  else {
+    v.hidden = false; v.className = 'verdict ' + (pass ? 'pass' : 'fail');
+    const low = [r.cpk < min ? `Cpk ${f(r.cpk)}` : '', r.ppk < min ? `Ppk ${f(r.ppk)}` : ''].filter(Boolean).join(' and ');
+    v.innerHTML = pass ? `<strong>Meets ${f(min)}</strong><span>Cpk ${f(r.cpk)} and Ppk ${f(r.ppk)} are both at or above the minimum.</span>`
+      : `<strong>Below ${f(min)}</strong><span>${esc(low)} ${low.includes('and') ? 'are' : 'is'} under the minimum.</span>`;
+  }
+  const rows = [
+    ['Values (n)', s.subgroups ? `${s.n} (${s.subgroups} subgroups of ${s.subgroupSize})` : String(s.n)],
+    ['Mean', f(s.mean, 4)],
+    [s.rBar !== undefined ? `Within σ (R̄ ${f(s.rBar, 4)} ÷ d2)` : 'Within σ (MR̄ ÷ 1.128)', f(s.withinSigma, 4)],
+    ['Overall σ', f(s.overallSigma, 4)],
+    ['Min / max', `${s.min} / ${s.max}`],
+    ['Cpu / Cpl', `${f(r.cpu)} / ${f(r.cpl)}`],
+    ['Ppu / Ppl', `${f(r.ppu)} / ${f(r.ppl)}`],
+    ['PPM observed in data', ppmText(r.observedPpm)],
+    ['PPM expected, within / overall', `${ppmText(r.ppmWithin?.total)} / ${ppmText(r.ppmOverall?.total)}`],
+    ['Normality (Anderson-Darling A*²)', r.normality ? `${f(r.normality.a2star, 3)}: ${r.normality.normal ? 'looks normal' : 'not normal'}` : 'needs 8+ values'],
+  ];
+  $('stats').innerHTML = rows.map(([k, val]) => `<tr><td>${esc(k)}</td><td class="num">${esc(val)}</td></tr>`).join('');
   $('hist').style.display = ''; $('hist').innerHTML = histogram(values, lsl, usl);
   const notes = [...r.warnings];
-  if (rejected.length) notes.push(`Ignored ${rejected.length} non-numeric entr${rejected.length === 1 ? 'y' : 'ies'}: ${rejected.slice(0, 5).join(', ')}.`);
+  if (r.normality && !r.normality.normal) notes.push(`The data do not look normal (A*² ${f(r.normality.a2star, 3)} is above 0.752), so Cpk and expected PPM may mislead. Check the histogram and use a non-normal method if the characteristic is naturally skewed.`);
+  if (r.ppk < r.cpk - 0.2) notes.push('Ppk is well below Cpk: the process moved during the study. Look for shifts on a control chart before reporting.');
+  if (rejectedNote) notes.push(rejectedNote);
   $('msg').className = 'alert ' + (notes.length ? 'warn' : ''); $('msg').textContent = notes.join(' ');
-  last = { r, rows, lsl, usl };
+  last = { r, rows, lsl, usl, min, pass, values, subgroups };
 }
-$('cpk-form').addEventListener('input', run);
-$('example').addEventListener('click', () => { $('data').value = EXAMPLE.data; $('lsl').value = EXAMPLE.lsl; $('usl').value = EXAMPLE.usl; run(); });
-$('reset').addEventListener('click', () => { $('data').value = ''; $('lsl').value = ''; $('usl').value = ''; run(); $('data').focus(); });
-$('xlsx').addEventListener('click', () => { if (last) download(cpkWorkbook(parseValues($('data').value).values, last.lsl, last.usl, last.r), `capability-${today()}.xlsx`, XLSX_MIME); });
+
+// ---------- Workspace: characteristics ----------
+function fillCharSelect(selected = '') {
+  const list = ws.characteristics();
+  $('char').innerHTML = '<option value="">Not saved: enter limits below</option>' + list.map((c) => `<option value="${esc(c.id)}">${esc(label(c))}</option>`).join('');
+  $('char').value = selected && list.some((c) => c.id === selected) ? selected : '';
+  $('char-edit').textContent = $('char').value ? 'Edit characteristic' : 'Save as characteristic';
+}
+function currentChar() { return $('char').value ? ws.getCharacteristic($('char').value) : null; }
+function applyChar(c) {
+  if (!c) return;
+  $('lsl').value = c.lsl ?? ''; $('usl').value = c.usl ?? '';
+  setMinimum(c.minIndex);
+}
+$('char').addEventListener('change', () => {
+  const c = currentChar();
+  $('char-edit').textContent = c ? 'Edit characteristic' : 'Save as characteristic';
+  $('char-form').hidden = true; $('char-edit').setAttribute('aria-expanded', 'false');
+  if (c) applyChar(c);
+  run(); renderHistory();
+});
+$('char-edit').addEventListener('click', () => {
+  const open = $('char-form').hidden;
+  $('char-form').hidden = !open; $('char-edit').setAttribute('aria-expanded', String(open));
+  const c = currentChar();
+  $('c-part').value = c?.part || ''; $('c-name').value = c?.name || ''; $('c-unit').value = c?.unit || ''; $('c-customer').value = c?.customer || '';
+  if (open) $('c-part').focus();
+});
+$('char-cancel').addEventListener('click', () => { $('char-form').hidden = true; $('char-edit').setAttribute('aria-expanded', 'false'); });
+$('char-save').addEventListener('click', () => {
+  const c = currentChar();
+  const res = ws.saveCharacteristic({ id: c?.id, part: $('c-part').value, name: $('c-name').value, unit: $('c-unit').value, customer: $('c-customer').value, lsl: num('lsl'), usl: num('usl'), minIndex: minimum() });
+  if (!res.characteristic) { $('saved').textContent = res.error; return; }
+  if (!res.ok) { $('saved').textContent = 'Your browser blocked saving (private mode or storage full).'; return; }
+  fillCharSelect(res.characteristic.id);
+  $('char-form').hidden = true; $('char-edit').setAttribute('aria-expanded', 'false');
+  $('saved').textContent = `Saved “${label(res.characteristic)}” in this browser.`;
+  renderHistory();
+});
+
+// ---------- Workspace: history ----------
+$('save-result').addEventListener('click', () => {
+  if (!last) return;
+  const c = currentChar();
+  if (c && (c.lsl !== last.lsl || c.usl !== last.usl || c.minIndex !== last.min)) ws.saveCharacteristic({ id: c.id, lsl: last.lsl, usl: last.usl, minIndex: last.min });
+  const { r } = last;
+  const res = ws.addEntry({
+    tool: 'cpk', charId: c?.id || null,
+    title: c ? label(c) : `Limits ${last.lsl ?? '–'} to ${last.usl ?? '–'}`,
+    summary: { n: r.stats.n, cp: r.cp, cpk: r.cpk, pp: r.pp, ppk: r.ppk, ppm: r.ppmOverall?.total ?? null, minimum: last.min, pass: last.pass, normal: r.normality ? r.normality.normal : null },
+    inputs: { mode, data: $('data').value.slice(0, 200000), lsl: last.lsl, usl: last.usl, minimum: last.min },
+  });
+  $('saved').textContent = res.ok ? `Saved to history at ${new Date().toLocaleTimeString()}${c ? '' : '. Tip: save the characteristic too, so studies are grouped and trended'}.` : 'Your browser blocked saving (private mode or storage full).';
+  renderHistory();
+});
+
+function renderHistory() {
+  const c = currentChar();
+  const list = ws.history({ tool: 'cpk', charId: c?.id || null, limit: 50 });
+  $('history').hidden = !list.length;
+  if (!list.length) return;
+  $('history-title').textContent = c ? `Saved studies: ${label(c)}` : 'Saved studies (all characteristics)';
+  $('history-rows').innerHTML = list.map((e) => {
+    const s = e.summary || {};
+    const res = s.pass === true ? '<span class="pill ok">Meets ' + f(s.minimum) + '</span>' : s.pass === false ? '<span class="pill bad">Below ' + f(s.minimum) + '</span>' : '';
+    return `<tr><td>${esc(e.at.slice(0, 10))}</td><td>${esc(e.title)}</td><td class="num">${esc(s.n ?? '')}</td><td class="num">${f(s.cpk)}</td><td class="num">${f(s.ppk)}</td><td class="num">${ppmText(s.ppm)}</td><td>${res}</td>
+      <td class="num"><button type="button" class="btn small" data-load="${esc(e.id)}">Open</button> <button type="button" class="btn small link" data-del="${esc(e.id)}" aria-label="Delete this study">✕</button></td></tr>`;
+  }).join('');
+  const pts = [...list].reverse();
+  if (c && pts.length >= 2) {
+    const min = pts[pts.length - 1].summary?.minimum;
+    $('trend').style.display = '';
+    $('trend').innerHTML = lineChart({
+      title: 'Cpk and Ppk of saved studies', yLabel: 'Index', xLabel: 'Study (oldest to newest)', yFmt: (v) => v.toFixed(2), xFmt: (v) => String(Math.round(v)), xTicks: pts.length <= 12 ? pts.map((_, i) => i + 1) : null,
+      series: [{ points: pts.map((e, i) => [i + 1, e.summary?.cpk]).filter((p) => Number.isFinite(p[1])), color: '#4f46e5', dots: true },
+        { points: pts.map((e, i) => [i + 1, e.summary?.ppk]).filter((p) => Number.isFinite(p[1])), color: '#0f8a5f', dots: true }],
+      hlines: Number.isFinite(min) ? [{ y: min, label: `Min ${f(min)}`, color: '#c0362c', dash: true }] : [],
+    }) + '<p class="legend muted"><span style="color:#4f46e5">● Cpk</span> &nbsp; <span style="color:#0f8a5f">● Ppk</span></p>';
+  } else { $('trend').innerHTML = ''; $('trend').style.display = 'none'; }
+}
+$('history-rows').addEventListener('click', (ev) => {
+  const load = ev.target.closest('[data-load]'), del = ev.target.closest('[data-del]');
+  if (del) { ws.removeEntry(del.dataset.del); renderHistory(); return; }
+  if (load) { openEntry(load.dataset.load); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+});
+function openEntry(id) {
+  const e = ws.history({ tool: 'cpk' }).find((x) => x.id === id);
+  if (!e) return;
+  const i = e.inputs || {};
+  if (e.charId && ws.getCharacteristic(e.charId)) fillCharSelect(e.charId);
+  setMode(i.mode === 'ind' ? 'ind' : 'sub');
+  $('data').value = i.data || ''; $('lsl').value = i.lsl ?? ''; $('usl').value = i.usl ?? '';
+  setMinimum(i.minimum);
+  run(); renderHistory();
+  $('saved').textContent = `Opened the study saved on ${e.at.slice(0, 10)}.`;
+}
+
+// ---------- Other controls ----------
+$('mode').addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (b && b.dataset.mode !== mode) { setMode(b.dataset.mode); run(); } });
+$('req').addEventListener('change', () => { $('req-custom-wrap').hidden = $('req').value !== 'custom'; run(); });
+$('cpk-form').addEventListener('input', (e) => { if (!e.target.closest('#char-form')) run(); });
+$('example').addEventListener('click', () => {
+  $('data').value = mode === 'sub' ? SUB_EXAMPLE : IND_EXAMPLE; $('lsl').value = '9.94'; $('usl').value = '10.06';
+  if (!$('char').value) setMinimum(1.33);
+  run();
+});
+$('reset').addEventListener('click', () => { $('data').value = ''; $('lsl').value = ''; $('usl').value = ''; fillCharSelect(''); run(); renderHistory(); $('data').focus(); });
+$('xlsx').addEventListener('click', () => {
+  if (!last) return;
+  const subgroupOf = last.subgroups ? last.subgroups.flatMap((g, i) => g.map(() => i + 1)) : null;
+  download(cpkWorkbook(last.values, last.lsl, last.usl, last.r, { characteristic: currentChar() || {}, minimum: last.min, subgroupOf }), `capability-${today()}.xlsx`, XLSX_MIME);
+});
 $('print').addEventListener('click', () => window.print());
 $('copy').addEventListener('click', async () => {
   if (!last) return;
-  const { r, rows, lsl, usl } = last;
-  const lines = [['LSL', lsl ?? ''], ['USL', usl ?? ''], ['n', r.stats.n], ['Cp', f(r.cp)], ['Cpk', f(r.cpk)], ['Pp', f(r.pp)], ['Ppk', f(r.ppk)], ...rows];
+  const { r, rows, lsl, usl, min, pass } = last;
+  const c = currentChar();
+  const lines = [...(c ? [['Characteristic', label(c)]] : []), ['LSL', lsl ?? ''], ['USL', usl ?? ''], ['Cp', f(r.cp)], ['Cpk', f(r.cpk)], ['Pp', f(r.pp)], ['Ppk', f(r.ppk)],
+    ...(min === null ? [] : [['Required minimum', f(min)], ['Result', pass ? 'Meets' : 'Below']]), ...rows];
   try { await navigator.clipboard.writeText(lines.map((x) => x.join('\t')).join('\n')); $('copy').lastChild.textContent = 'Copied'; setTimeout(() => ($('copy').lastChild.textContent = 'Copy results'), 1500); }
   catch { $('msg').className = 'alert warn'; $('msg').textContent = 'Your browser blocked copying. Select the table and copy it instead.'; }
 });
-$('data').value = EXAMPLE.data; $('lsl').value = EXAMPLE.lsl; $('usl').value = EXAMPLE.usl; run();
+
+// ---------- Start ----------
+const params = new URLSearchParams(location.search);
+fillCharSelect(params.get('char') || '');
+setMode('sub');
+if (params.get('study')) openEntry(params.get('study'));
+else if (currentChar()) { applyChar(currentChar()); run(); renderHistory(); }
+else { $('data').value = SUB_EXAMPLE; $('lsl').value = '9.94'; $('usl').value = '10.06'; run(); renderHistory(); }
+if (!ws.available) $('saved').textContent = 'This browser is blocking storage, so characteristics and history cannot be saved here.';
 </script>
 </body>
 </html>

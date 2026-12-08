@@ -33,21 +33,35 @@ export function oeeWorkbook(v, r) {
 }
 
 // ---------- Cp / Cpk ----------
-export function cpkWorkbook(values, lsl, usl, r) {
+// extra: { characteristic: { part, partName, name, unit, customer }, minimum, subgroupOf: [subgroup no. per value] }
+export function cpkWorkbook(values, lsl, usl, r, extra = {}) {
   const n = values.length, last = n + 1;
-  const mkData = (R) => dataSheet({ name: 'Data', columns: [{ header: 'Measurement', fmt: 'dec4', width: 14 }, { header: 'Moving range', fmt: 'dec4', width: 14 }, { header: 'LSL', fmt: 'dec4' }, { header: 'USL', fmt: 'dec4' }, { header: 'Point', fmt: 'int' }],
+  const sub = extra.subgroupOf || null;
+  const mkData = (R) => dataSheet({ name: 'Data', columns: [{ header: 'Measurement', fmt: 'dec4', width: 14 }, { header: 'Moving range', fmt: 'dec4', width: 14 }, { header: 'LSL', fmt: 'dec4' }, { header: 'USL', fmt: 'dec4' }, { header: 'Point', fmt: 'int' }, ...(sub ? [{ header: 'Subgroup', fmt: 'int' }] : [])],
     rows: values.map((x, i) => [x, i ? { f: `ABS(A${i + 2}-A${i + 1})`, v: Math.abs(x - values[i - 1]) } : null,
-      lsl === null ? null : { f: `Summary!${R.lsl}`, v: lsl }, usl === null ? null : { f: `Summary!${R.usl}`, v: usl }, i + 1]) });
+      lsl === null ? null : { f: `Summary!${R.lsl}`, v: lsl }, usl === null ? null : { f: `Summary!${R.usl}`, v: usl }, i + 1, ...(sub ? [sub[i]] : [])]) });
   const s = r.stats;
+  const c = extra.characteristic || {};
+  const min = Number.isFinite(extra.minimum) ? extra.minimum : null;
   const side = (R, sig, which) => which === 'u' ? `IF(${R.usl}="","",(${R.usl}-${R.mean})/(3*${sig}))` : `IF(${R.lsl}="","",(${R.mean}-${R.lsl})/(3*${sig}))`;
-  const sheet = wideLabels(reportSheetWithRefs((R) => ({ name: 'Summary', title: 'Process capability (Cp, Cpk, Pp, Ppk)', width: 6, blocks: [
+  const pass = min === null ? null : r.cpk >= min && r.ppk >= min;
+  const ppmVal = (x) => (x === null || x === undefined ? '' : x);
+  const study = [['Part number', c.part || ''], ['Part name', c.partName || ''], ['Characteristic', c.name ? (c.unit ? `${c.name} (${c.unit})` : c.name) : ''], ['Customer', c.customer || '']].filter((x) => x[1] !== '');
+  const sheet = wideLabels(reportSheetWithRefs((R) => ({ name: 'Summary', title: 'Process capability study (Cp, Cpk, Pp, Ppk)', width: 6, blocks: [
+    ...(study.length ? [{ heading: 'Study', kv: study }] : []),
     { heading: 'Specification', kv: [['Lower spec limit (LSL)', lsl ?? '', 'dec4', null, 'lsl'], ['Upper spec limit (USL)', usl ?? '', 'dec4', null, 'usl']] },
+    ...(min === null ? [] : [{ heading: 'Requirement', kv: [
+      ['Required minimum for Cpk and Ppk', min, 'dec2'],
+      ['Result', pass ? 'Meets the requirement' : 'Below the requirement', 'text', toneStyle(pass ? 'good' : 'bad')]] }]),
     { heading: 'Statistics', kv: [
       ['Values (n)', { f: `COUNT(Data!$A$2:$A$${last})`, v: n }, 'int', null, 'n'],
+      ...(s.subgroups ? [['Subgroups × size', `${s.subgroups} × ${s.subgroupSize}`]] : []),
       ['Mean', { f: `AVERAGE(Data!$A$2:$A$${last})`, v: s.mean }, 'dec4', null, 'mean'],
       ['Overall σ (sample standard deviation)', { f: `STDEV(Data!$A$2:$A$${last})`, v: s.overallSigma }, 'dec4', null, 'so'],
-      ['Average moving range MR̄', { f: `AVERAGE(Data!$B$3:$B$${last})`, v: s.avgMovingRange }, 'dec4', null, 'mr'],
-      ['Within σ = MR̄ ÷ 1.128', { f: `${R.mr}/1.128`, v: s.withinSigma }, 'dec4', null, 'sw']] },
+      ...(s.rBar !== undefined
+        ? [['Average subgroup range R̄', s.rBar, 'dec4'], [`Within σ: ${s.withinMethod}`, s.withinSigma, 'dec4', null, 'sw']]
+        : [['Average moving range MR̄', { f: `AVERAGE(Data!$B$3:$B$${last})`, v: s.avgMovingRange }, 'dec4', null, 'mr'],
+          ['Within σ = MR̄ ÷ 1.128', { f: `${R.mr}/1.128`, v: s.withinSigma }, 'dec4', null, 'sw']])] },
     { heading: 'Capability indices', kv: [
       ['Cp = (USL − LSL) ÷ 6σ within', { f: `IF(OR(${R.usl}="",${R.lsl}=""),"",(${R.usl}-${R.lsl})/(6*${R.sw}))`, v: r.cp ?? '' }, 'dec2'],
       ['Cpu', { f: side(R, R.sw, 'u'), v: r.cpu ?? '' }, 'dec2', null, 'cpu'], ['Cpl', { f: side(R, R.sw, 'l'), v: r.cpl ?? '' }, 'dec2', null, 'cpl'],
@@ -55,11 +69,19 @@ export function cpkWorkbook(values, lsl, usl, r) {
       ['Pp = (USL − LSL) ÷ 6σ overall', { f: `IF(OR(${R.usl}="",${R.lsl}=""),"",(${R.usl}-${R.lsl})/(6*${R.so}))`, v: r.pp ?? '' }, 'dec2'],
       ['Ppu', { f: side(R, R.so, 'u'), v: r.ppu ?? '' }, 'dec2', null, 'ppu'], ['Ppl', { f: side(R, R.so, 'l'), v: r.ppl ?? '' }, 'dec2', null, 'ppl'],
       ['Ppk = min(Ppu, Ppl)', { f: `MIN(${R.ppu},${R.ppl})`, v: r.ppk }, 'dec2']] },
+    { heading: 'Parts per million outside the limits', kv: [
+      ['Observed in this data', ppmVal(r.observedPpm), 'dec2'],
+      ['Expected, within σ (short-term)', ppmVal(r.ppmWithin?.total), 'dec2'],
+      ['Expected, overall σ (long-term)', ppmVal(r.ppmOverall?.total), 'dec2']] },
+    ...(r.normality ? [{ heading: 'Normality check (Anderson-Darling)', kv: [
+      ['A² adjusted for sample size', r.normality.a2star, 'dec4'],
+      ['Critical value at 5%', r.normality.critical, 'dec3'],
+      ['Conclusion', r.normality.normal ? 'No evidence against normality' : 'Data do not look normal: indices and PPM may mislead', 'text', toneStyle(r.normality.normal ? 'good' : 'warn')]] }] : []),
     { chart: { title: 'Measurements against specification', sheetRef: 'Data', xRange: `$E$2:$E$${last}`, xTitle: 'Point in time order', series: [
       { name: 'Measurement', range: `$A$2:$A$${last}`, marker: true },
       ...(lsl === null ? [] : [{ name: 'LSL', range: `$C$2:$C$${last}`, color: 'C0362C', dash: true }]),
       ...(usl === null ? [] : [{ name: 'USL', range: `$D$2:$D$${last}`, color: 'C0362C', dash: true }])] } },
-    { text: 'Formulas: NIST/SEMATECH e-Handbook 6.1.6 (Cp, Cpk) and 6.3.2.2 (within sigma from the average moving range, d2 = 1.128).' },
+    { text: 'Sources: NIST/SEMATECH e-Handbook 6.1.6 (Cp, Cpk), 6.3.2.1 and 6.3.2.2 (within sigma from R̄ ÷ d2 or MR̄ ÷ 1.128), 1.3.5.14 (Anderson-Darling). Expected PPM assumes a normal distribution.' },
   ] })));
   return writeXlsx([sheet, mkData(sheet.refs)], { title: 'Process capability' });
 }
