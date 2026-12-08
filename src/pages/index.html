@@ -25,6 +25,11 @@
 </div></section>
 
 <main class="container">
+<section class="block" id="recent" hidden>
+  <div class="section-title"><h2>Pick up where you left off</h2><p><a href="/workspace/">My workspace →</a></p></div>
+  <div class="card card-pad"><div class="scroll"><table class="data"><thead><tr><th>Date</th><th>Study</th><th>Result</th><th></th></tr></thead><tbody id="recent-rows"></tbody></table></div>
+  <p class="muted">Saved in this browser only. Nothing is uploaded.</p></div>
+</section>
 <section class="block">
   <div class="section-title"><h2>Tools</h2><p>Free, no sign-up</p></div>
   <div class="grid">
@@ -99,5 +104,15 @@
 <!--CTA-->
 </main>
 <!--FOOTER-->
+<script type="module">
+import { createWorkspace } from '/assets/js/lib/workspace.js';
+import { esc } from '/assets/js/lib/ui.js';
+const f = (x) => (Number.isFinite(x) ? x.toFixed(2) : '–');
+const list = createWorkspace().history({ tool: 'cpk', limit: 5 });
+if (list.length) {
+  document.getElementById('recent').hidden = false;
+  document.getElementById('recent-rows').innerHTML = list.map((e) => `<tr><td>${esc(e.at.slice(0, 10))}</td><td>${esc(e.title)}</td><td>Cpk ${f(e.summary?.cpk)}, Ppk ${f(e.summary?.ppk)}</td><td class="num"><a class="btn small" href="/cpk-calculator/?study=${encodeURIComponent(e.id)}">Open</a></td></tr>`).join('');
+}
+</script>
 </body>
 </html>

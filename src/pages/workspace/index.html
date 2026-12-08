@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Workspace: Saved Characteristics and Studies</title>
+<meta name="description" content="Your saved parts, characteristics, limits and capability studies, kept only in this browser. Download a backup file or restore it on another computer.">
+<link rel="canonical" href="https://qmstools.flow360.tech/workspace/">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / My workspace</div>
+  <h1>My workspace</h1>
+  <p class="lead">Your saved characteristics and studies. They are kept only in this browser on this device: no account, nothing uploaded. Download a backup file now and then, because clearing browser data deletes them.</p>
+</div></div>
+
+<main class="container">
+<div class="card card-pad overlap">
+  <div class="kpis" style="margin-bottom:18px">
+    <div class="kpi"><div class="value" id="k-chars">0</div><div class="label">Characteristics</div></div>
+    <div class="kpi"><div class="value" id="k-studies">0</div><div class="label">Saved results</div></div>
+    <div class="kpi"><div class="value" id="k-last">–</div><div class="label">Last saved</div></div>
+  </div>
+  <div class="actions">
+    <button type="button" class="btn primary" id="backup"><!--ICON:table-->Download backup file</button>
+    <label class="btn" for="restore">Restore from backup</label>
+    <input id="restore" type="file" accept=".json,application/json" class="sr-only">
+    <a class="btn" href="/cpk-calculator/">New Cp / Cpk study</a>
+  </div>
+  <div class="alert" id="msg" role="status"></div>
+</div>
+
+<section class="block">
+  <div class="section-title"><h2>Characteristics</h2><p>Open one to run a new study with its limits filled in.</p></div>
+  <div class="card card-pad">
+    <div class="scroll"><table class="data"><thead><tr><th>Part number</th><th>Characteristic</th><th>Customer</th><th class="num">LSL</th><th class="num">USL</th><th class="num">Min. index</th><th class="num">Studies</th><th class="num">Last Cpk</th><th></th></tr></thead><tbody id="chars"></tbody></table></div>
+    <p class="muted" id="chars-empty">Nothing saved yet. In the <a href="/cpk-calculator/">Cp / Cpk calculator</a>, enter the limits and press <em>Save as characteristic</em>.</p>
+  </div>
+</section>
+
+<section class="block">
+  <div class="section-title"><h2>Recent results</h2><p>Newest first, from every tool that saves.</p></div>
+  <div class="card card-pad">
+    <div class="scroll"><table class="data"><thead><tr><th>Date</th><th>Tool</th><th>Study</th><th>Key result</th><th></th></tr></thead><tbody id="history"></tbody></table></div>
+    <p class="muted" id="history-empty">No saved results yet.</p>
+  </div>
+</section>
+
+<section class="block guide">
+  <div class="prose">
+    <h2>How your workspace works</h2>
+    <ul>
+      <li><strong>Where it is kept.</strong> In your browser's local storage on this device. A different browser, a different computer or a private window starts empty.</li>
+      <li><strong>Moving it.</strong> Press <em>Download backup file</em>, copy the file to the other computer, then use <em>Restore from backup</em> there. Restoring adds to what is already saved; items with the same ID are replaced by the backup copy.</li>
+      <li><strong>Keeping it safe.</strong> Clearing browser data or cookies for this site deletes the workspace. Keep a recent backup in your quality records folder.</li>
+      <li><strong>Privacy.</strong> Nothing in the workspace is sent to us. See the <a href="/privacy/">privacy page</a>.</li>
+    </ul>
+    <p><button type="button" class="btn small link" id="wipe">Delete everything in this browser</button></p>
+  </div>
+</section>
+</main>
+<!--FOOTER-->
+<script type="module">
+import { createWorkspace, label } from '/assets/js/lib/workspace.js';
+import { download, today, esc } from '/assets/js/lib/ui.js';
+const $ = (id) => document.getElementById(id);
+const f = (x, d = 2) => (Number.isFinite(x) ? x.toFixed(d) : '–');
+const TOOLS = { cpk: ['Cp / Cpk', '/cpk-calculator/'] };
+const ws = createWorkspace();
+const note = (text, cls = '') => { $('msg').className = 'alert ' + cls; $('msg').textContent = text; };
+
+function keyResult(e) {
+  const s = e.summary || {};
+  if (e.tool === 'cpk') return `Cpk ${f(s.cpk)}, Ppk ${f(s.ppk)}${s.pass === true ? ' · meets ' + f(s.minimum) : s.pass === false ? ' · below ' + f(s.minimum) : ''}`;
+  return Object.entries(s).slice(0, 3).map(([k, v]) => `${k} ${typeof v === 'number' ? f(v) : v}`).join(', ');
+}
+
+function render() {
+  const chars = ws.characteristics(), hist = ws.history();
+  $('k-chars').textContent = chars.length; $('k-studies').textContent = hist.length;
+  $('k-last').textContent = hist[0] ? hist[0].at.slice(0, 10) : '–';
+  $('chars-empty').hidden = chars.length > 0; $('history-empty').hidden = hist.length > 0;
+  $('chars').innerHTML = chars.map((c) => {
+    const studies = ws.history({ charId: c.id });
+    const lastCpk = studies.find((e) => e.tool === 'cpk')?.summary?.cpk;
+    return `<tr><td>${esc(c.part)}</td><td>${esc(c.name)}${c.unit ? ' (' + esc(c.unit) + ')' : ''}</td><td>${esc(c.customer)}</td>
+      <td class="num">${c.lsl ?? '–'}</td><td class="num">${c.usl ?? '–'}</td><td class="num">${f(c.minIndex)}</td><td class="num">${studies.length}</td><td class="num">${f(lastCpk)}</td>
+      <td class="num"><a class="btn small" href="/cpk-calculator/?char=${encodeURIComponent(c.id)}">Open</a> <button type="button" class="btn small link" data-del-char="${esc(c.id)}" aria-label="Delete ${esc(label(c))}">✕</button></td></tr>`;
+  }).join('');
+  $('history').innerHTML = hist.slice(0, 100).map((e) => {
+    const [name, url] = TOOLS[e.tool] || [e.tool, null];
+    const open = url && e.tool === 'cpk' ? `<a class="btn small" href="${url}?study=${encodeURIComponent(e.id)}">Open</a>` : '';
+    return `<tr><td>${esc(e.at.slice(0, 10))}</td><td>${esc(name)}</td><td>${esc(e.title)}</td><td>${esc(keyResult(e))}</td>
+      <td class="num">${open} <button type="button" class="btn small link" data-del="${esc(e.id)}" aria-label="Delete this result">✕</button></td></tr>`;
+  }).join('');
+}
+
+$('chars').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-del-char]'); if (!b) return;
+  const c = ws.getCharacteristic(b.dataset.delChar);
+  const n = ws.history({ charId: c.id }).length;
+  if (!window.confirm(`Delete “${label(c)}”${n ? ` and its ${n} saved result(s)` : ''}? Download a backup first if you may need it.`)) return;
+  ws.removeCharacteristic(c.id, { withHistory: true }); render(); note('Deleted.');
+});
+$('history').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-del]'); if (!b) return;
+  ws.removeEntry(b.dataset.del); render();
+});
+$('backup').addEventListener('click', () => {
+  download(ws.exportBackup(), `qms-tools-workspace-${today()}.json`, 'application/json');
+  note('Backup downloaded. Keep it with your quality records.', 'ok');
+});
+$('restore').addEventListener('change', async () => {
+  const file = $('restore').files[0]; if (!file) return;
+  const res = ws.importBackup(await file.text());
+  $('restore').value = '';
+  if (!res.characteristics && res.characteristics !== 0) return note(res.error, 'err');
+  render();
+  note(res.ok ? `Restored ${res.characteristics} characteristic(s) and ${res.history} result(s) from ${file.name}.` : 'Your browser blocked saving (private mode or storage full).', res.ok ? 'ok' : 'err');
+});
+$('wipe').addEventListener('click', () => {
+  if (!window.confirm('Delete every saved characteristic and result in this browser? This cannot be undone unless you have a backup file.')) return;
+  ws.clear(); render(); note('Workspace cleared.');
+});
+if (!ws.available) note('This browser is blocking storage (for example a private window), so nothing can be saved here.', 'warn');
+render();
+</script>
+</body>
+</html>
