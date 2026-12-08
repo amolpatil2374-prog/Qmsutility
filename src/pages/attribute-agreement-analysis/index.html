@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Attribute Agreement Analysis (Attribute MSA, Kappa)</title>
+<meta name="description" content="Check a pass/fail or graded inspection: within, between and vs-standard agreement, Fleiss and Cohen kappa, miss and false alarm rates, Excel report.">
+<link rel="canonical" href="https://qmstools.flow360.tech/attribute-agreement-analysis/">
+<meta property="og:title" content="Attribute Agreement Analysis (Attribute MSA, Kappa)">
+<meta property="og:description" content="Within, between and vs-standard agreement, kappa, miss rate and false alarm rate for visual and go/no-go inspection.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Attribute Agreement Analysis","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"url":"https://qmstools.flow360.tech/attribute-agreement-analysis/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / Measurement systems</div>
+  <h1>Attribute agreement analysis</h1>
+  <p class="lead">For visual, go/no-go and graded inspection. See whether inspectors agree with themselves, with each other and with the known answer, and how often bad parts get through.</p>
+</div></div>
+
+<main class="container">
+<div class="pro-note" data-pro-gate hidden></div>
+<div class="card tool overlap" data-tool="attribute-agreement">
+  <form class="inputs" id="form" novalidate autocomplete="off">
+    <p class="panel-title">1. Study data</p>
+    <div class="field"><label for="title">Inspection and characteristic</label><input id="title" type="text" maxlength="120" placeholder="e.g. Visual check, paint defects, housing 4471"></div>
+    <div class="row2">
+      <div class="field"><label for="apps">Appraisers</label><select id="apps" class="select"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+      <div class="field"><label for="trials">Trials per part</label><select id="trials" class="select"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+    </div>
+    <div class="field"><label class="check"><input type="checkbox" id="hasStd" checked> Second column is the known standard (reference) answer</label></div>
+    <div class="field">
+      <label for="data">Ratings</label>
+      <textarea id="data" spellcheck="false" wrap="off" placeholder="Part&#9;Standard&#9;A 1&#9;A 2&#9;B 1&#9;B 2&#10;1&#9;OK&#9;OK&#9;OK&#9;OK&#9;NG"></textarea>
+      <span class="hint">One row per part: part number, the standard (if used), then each appraiser's trials in turn. Ratings can be any labels (OK/NG, 1–5). A header row starting with "Part" gives appraiser names. <span id="parsed"></span></span>
+    </div>
+    <div class="field" id="good-wrap"><label for="good">Rating that means "accept"</label><select id="good" class="select"></select><span class="hint">With two categories and a standard, this gives miss and false alarm rates.</span></div>
+    <div class="actions">
+      <button type="button" class="btn" id="example">Load example</button>
+      <button type="button" class="btn" id="reset"><!--ICON:reset-->Clear</button>
+    </div>
+  </form>
+
+  <div class="outputs" aria-live="polite">
+    <p class="panel-title">2. Results</p>
+    <div class="result-hero"><div><div class="label" id="hero-label">All appraisers vs standard</div><div class="value" id="r-all">–</div></div><div style="text-align:right"><div class="label">Kappa</div><div class="value" style="font-size:1.25rem" id="r-kappa">–</div></div></div>
+    <div class="kpis">
+      <div class="kpi"><div class="value" id="r-between">–</div><div class="label">Between appraisers</div></div>
+      <div class="kpi"><div class="value" id="r-worst">–</div><div class="label">Lowest vs standard</div></div>
+      <div class="kpi"><div class="value" id="r-verdict">–</div><div class="label">Decision verdict</div></div>
+    </div>
+    <div class="table-scroll"><table class="data compact"><thead><tr><th>Appraiser</th><th class="num">Within (self)</th><th class="num">Kappa</th><th class="num">Vs standard</th><th class="num">Kappa</th></tr></thead><tbody id="tbl"></tbody></table></div>
+    <div id="dec-wrap"><p class="panel-title" style="margin-top:16px">Accept / reject decisions</p><div class="table-scroll"><table class="data compact"><thead><tr><th>Appraiser</th><th class="num">Effectiveness</th><th class="num">Miss rate</th><th class="num">False alarm rate</th><th>Verdict</th></tr></thead><tbody id="dec"></tbody></table></div></div>
+    <div class="alert" id="msg" role="status"></div>
+    <div class="actions" style="margin-top:14px">
+      <button type="button" class="btn primary" id="xlsx" data-pro-only><!--ICON:table-->Download Excel</button>
+      <button type="button" class="btn" id="save">Save to workspace</button>
+      <button type="button" class="btn" id="print"><!--ICON:print-->Print / save PDF</button>
+    </div>
+    <p class="saved" id="saved"></p>
+  </div>
+</div>
+
+<section class="block guide">
+  <div class="prose">
+    <h2>How to use this tool</h2>
+    <ol class="steps">
+      <li><strong>Pick 20 to 50 parts</strong> with a known answer, decided by an expert or a measurement. Include parts near the limit, not only obvious good and bad ones.</li>
+      <li><strong>Have 2 or 3 inspectors check every part</strong> 2 or 3 times, in random order, without seeing the part number or earlier results.</li>
+      <li><strong>Paste the ratings</strong> from Excel, one row per part, and set the number of appraisers and trials.</li>
+      <li><strong>Read within, then vs standard, then between.</strong> An inspector who disagrees with themselves needs clearer criteria or boundary samples. One who is consistent but wrong needs training against the standard.</li>
+      <li><strong>For pass/fail checks, watch the miss rate.</strong> A miss is a bad part accepted: it reaches the customer.</li>
+    </ol>
+
+    <h2 data-section="formula">Formula</h2>
+    <pre class="formula">Percent agreement = parts where every rating agrees ÷ parts inspected
+  Within appraiser:      all of one appraiser's trials give the same rating
+  Each vs standard:      all of one appraiser's trials equal the standard
+  Between appraisers:    every rating by every appraiser is the same
+  All vs standard:       every rating equals the standard
+  95% interval:          exact (Clopper-Pearson) binomial interval
+
+Fleiss' kappa (within and between):   κ = (P̄ − P̄e) ÷ (1 − P̄e)
+  P̄  = mean over parts of  (Σ n_j² − n) ÷ (n(n − 1))     n_j = ratings in category j, n = ratings per part
+  P̄e = Σ p_j²                                             p_j = share of all ratings in category j
+Cohen's kappa (vs standard, all rating–standard pairs):  κ = (p_o − p_e) ÷ (1 − p_e)
+
+Two categories, with a standard:
+  Effectiveness    = parts always rated correctly ÷ parts
+  Miss rate        = bad parts rated accept ÷ (bad parts × trials)
+  False alarm rate = good parts rated reject ÷ (good parts × trials)
+  Guidance: acceptable if effectiveness ≥ 90%, miss ≤ 2%, false alarm ≤ 5%;
+            marginal if ≥ 80%, ≤ 5%, ≤ 10%; otherwise unacceptable.
+Kappa: 0.75 or more is good agreement; under 0.40 is poor.</pre>
+
+    <h2 data-section="example">Worked example</h2>
+    <p>The kappa formulas are checked against two published examples. In Wikipedia's Fleiss' kappa example, 14 raters put 10 subjects into 5 categories: P̄ = 0.378, P̄e = 0.213, so κ = (0.378 − 0.213) ÷ (1 − 0.213) = 0.210. In its Cohen's kappa example, two readers agree on 35 of 50 proposals (p_o = 0.70) and chance agreement is p_e = 0.50, so κ = (0.70 − 0.50) ÷ 0.50 = 0.40. Minitab's attribute agreement example reports 37 of 50 parts matched with a 95% interval of 59.66% to 85.37%; this tool gives the same interval.</p>
+    <p>Press <em>Load example</em> for an illustrative pass/fail study: 20 parts, 3 inspectors, 2 trials. Seven parts are NG, so each inspector has 7 × 2 = 14 chances to miss one. Inspector B is right on 19 of 20 parts, misses none and rejects one good part once (false alarm 1 of 26, 3.8%): acceptable. Inspector A is always consistent but rejects good part 10 both times (2 of 26, 7.7%): marginal. Inspector C passes NG part 3 twice and is inconsistent on 3 other parts, so C misses 4 of 14 chances (28.6%) and matches the standard on only 16 of 20 parts (80%). That is unacceptable for a final inspection, even though C's kappa against the standard is 0.71.</p>
+
+    <h2 data-section="sources">Sources</h2>
+    <ul class="sources">
+      <li>Fleiss' kappa worked example: <a href="https://en.wikipedia.org/wiki/Fleiss%27_kappa" rel="nofollow">Wikipedia, "Fleiss' kappa"</a>, after Fleiss, J. L. (1971), "Measuring nominal scale agreement among many raters", <em>Psychological Bulletin</em> 76(5).</li>
+      <li>Cohen's kappa worked example: <a href="https://en.wikipedia.org/wiki/Cohen%27s_kappa" rel="nofollow">Wikipedia, "Cohen's kappa"</a>.</li>
+      <li>Exact interval check: <a href="https://support.minitab.com/minitab/help-and-how-to/quality-and-process-improvement/measurement-system-analysis/how-to/attribute-agreement-analysis/attribute-agreement-analysis/before-you-start/example" rel="nofollow">Minitab Support, "Example of Attribute Agreement Analysis"</a>.</li>
+      <li>Effectiveness, miss rate and false alarm guidance: AIAG, <em>Measurement Systems Analysis</em>, 4th edition (2010), chapter III, section C.</li>
+    </ul>
+  </div>
+  <aside class="side">
+    <div class="card guide-card" style="margin-bottom:16px">
+      <h3>Read the guide</h3>
+      <p><a href="/guides/gauge-rr-msa/#attribute-agreement">Gauge R&amp;R and MSA explained</a>: variable and attribute studies, and how to read them.</p>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h3>QMS Tools Pro</h3>
+      <p>Branded Excel and PDF reports with your logo, plus advanced tools. <a href="/pricing/">See plans</a>.</p>
+    </div>
+    <div class="card">
+      <h3>Related tools</h3>
+      <ul><li><a href="/gauge-rr-calculator/">Gauge R&amp;R calculator</a></li><li><a href="/control-plan-builder/">Control plan builder</a></li><li><a href="/aql-sampling-plan/">AQL sampling plan</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+<script type="module">
+import { parseAttributeStudy, analyseAttribute, kappaBand } from '/assets/js/lib/attribute.js';
+import { writeXlsx, reportSheet, XLSX_MIME } from '/assets/js/lib/xlsx.js';
+import { $, esc, download, msg, today } from '/assets/js/lib/ui.js';
+import { createWorkspace } from '/assets/js/lib/workspace.js';
+
+const EXAMPLE = 'Part\tStandard\tA 1\tA 2\tB 1\tB 2\tC 1\tC 2\n1\tOK\tOK\tOK\tOK\tOK\tOK\tOK\n2\tOK\tOK\tOK\tOK\tOK\tOK\tOK\n3\tNG\tNG\tNG\tNG\tNG\tOK\tOK\n4\tOK\tOK\tOK\tOK\tOK\tOK\tOK\n5\tNG\tNG\tNG\tNG\tNG\tNG\tNG\n6\tOK\tOK\tOK\tOK\tOK\tOK\tOK\n7\tOK\tOK\tOK\tOK\tOK\tOK\tOK\n8\tNG\tNG\tNG\tNG\tNG\tNG\tNG\n9\tOK\tOK\tOK\tOK\tOK\tOK\tOK\n10\tOK\tNG\tNG\tOK\tOK\tOK\tOK\n11\tNG\tNG\tNG\tNG\tNG\tNG\tOK\n12\tOK\tOK\tOK\tOK\tOK\tOK\tOK\n13\tOK\tOK\tOK\tOK\tNG\tOK\tOK\n14\tNG\tNG\tNG\tNG\tNG\tNG\tNG\n15\tOK\tOK\tOK\tOK\tOK\tOK\tOK\n16\tOK\tOK\tOK\tOK\tOK\tNG\tOK\n17\tNG\tNG\tNG\tNG\tNG\tNG\tNG\n18\tOK\tOK\tOK\tOK\tOK\tOK\tOK\n19\tNG\tNG\tNG\tNG\tNG\tOK\tNG\n20\tOK\tOK\tOK\tOK\tOK\tOK\tOK';
+const out = $('msg');
+let last = null;
+const pct = (x, d = 1) => (x === null || x === undefined || !Number.isFinite(x) ? '–' : (x * 100).toFixed(d) + '%');
+const k3 = (k) => (k === null || !Number.isFinite(k) ? '–' : k.toFixed(2));
+const ci = (s) => (s.ci && s.ci[0] !== null ? `${(s.ci[0] * 100).toFixed(1)}–${(s.ci[1] * 100).toFixed(1)}%` : '');
+const BAND = { good: 'good', fair: '', poor: 'bad' };
+const VERDICT = { acceptable: ['Acceptable', 'good'], marginal: ['Marginal', ''], unacceptable: ['Unacceptable', 'bad'] };
+
+function goodOptions(cats) {
+  const cur = $('good').value;
+  const want = cats.join('|');
+  if ($('good').dataset.cats !== want) {
+    $('good').innerHTML = cats.map((c) => `<option>${esc(c)}</option>`).join('');
+    $('good').dataset.cats = want;
+    const guess = cats.find((c) => /^(OK|PASS|GOOD|ACCEPT|GO|G|Y|YES|1)$/.test(c));
+    $('good').value = cats.includes(cur) ? cur : guess || cats[0];
+  }
+}
+function clear(text, cls) { ['r-all', 'r-kappa', 'r-between', 'r-worst', 'r-verdict'].forEach((id) => ($(id).textContent = '–')); $('r-verdict').className = 'value'; $('tbl').innerHTML = ''; $('dec').innerHTML = ''; last = null; msg(out, text, cls); }
+
+function run() {
+  const hasStandard = $('hasStd').checked;
+  const study = parseAttributeStudy($('data').value, { appraisers: +$('apps').value, trials: +$('trials').value, hasStandard });
+  $('parsed').textContent = study.ok ? `${study.parts.length} parts × ${study.appraisers.length} appraisers × ${study.trials} trials read.` : '';
+  if (!study.ok) { $('good-wrap').hidden = true; $('dec-wrap').hidden = true; return clear(study.errors.join('. ') + '.', $('data').value.trim() ? 'err' : 'warn'); }
+  const cats0 = [...new Set([...(study.standard || []), ...study.data.flat(2)].map((v) => v.trim().toUpperCase()))].sort();
+  $('good-wrap').hidden = !(hasStandard && cats0.length === 2);
+  if (!$('good-wrap').hidden) goodOptions(cats0);
+  const r = analyseAttribute(study, { good: $('good-wrap').hidden ? null : $('good').value });
+  const head = r.allVsStandard || r.between || r.within[0];
+  $('hero-label').textContent = r.allVsStandard ? 'All appraisers vs standard' : r.between ? 'All appraisers agree' : 'Within appraiser';
+  $('r-all').textContent = pct(head.pct); $('r-kappa').textContent = k3(head.kappa);
+  $('r-between').textContent = r.between ? pct(r.between.pct) : '–';
+  const worst = r.vsStandard ? r.vsStandard.reduce((m, x) => (x.pct < m.pct ? x : m)) : null;
+  $('r-worst').textContent = worst ? `${worst.name} ${pct(worst.pct, 0)}` : '–';
+  const worstDec = r.decisions ? (r.decisions.find((d) => d.verdict === 'unacceptable') || r.decisions.find((d) => d.verdict === 'marginal') || r.decisions[0]) : null;
+  const [vt, vc] = worstDec ? VERDICT[worstDec.verdict] : ['–', ''];
+  $('r-verdict').textContent = vt; $('r-verdict').className = 'value ' + vc;
+  $('tbl').innerHTML = r.within.map((w, i) => { const v = r.vsStandard && r.vsStandard[i];
+    return `<tr><td>${esc(w.name)}</td><td class="num" title="95% interval ${ci(w)}">${w.matched}/${w.n} · ${pct(w.pct)}</td><td class="num ${BAND[kappaBand(w.kappa)] || ''}">${k3(w.kappa)}</td><td class="num" title="${v ? '95% interval ' + ci(v) : ''}">${v ? `${v.matched}/${v.n} · ${pct(v.pct)}` : '–'}</td><td class="num ${v ? BAND[kappaBand(v.kappa)] || '' : ''}">${v ? k3(v.kappa) : '–'}</td></tr>`; }).join('')
+    + (r.between ? `<tr class="sel"><td>Between appraisers</td><td class="num">${r.between.matched}/${r.parts} · ${pct(r.between.pct)}</td><td class="num">${k3(r.between.kappa)}</td><td class="num">${r.allVsStandard ? `${r.allVsStandard.matched}/${r.parts} · ${pct(r.allVsStandard.pct)}` : '–'}</td><td class="num">${r.allVsStandard ? k3(r.allVsStandard.kappa) : '–'}</td></tr>` : '');
+  $('dec-wrap').hidden = !r.decisions;
+  if (r.decisions) $('dec').innerHTML = r.decisions.map((d) => `<tr><td>${esc(d.name)}</td><td class="num">${pct(d.effectiveness)}</td><td class="num ${d.missRate > 0.05 ? 'bad' : ''}">${pct(d.missRate)}</td><td class="num">${pct(d.falseAlarmRate)}</td><td class="${VERDICT[d.verdict][1]}">${VERDICT[d.verdict][0]}</td></tr>`).join('');
+  const notes = [];
+  if (study.parts.length < 20) notes.push(`Only ${study.parts.length} parts: the 95% intervals are wide. 20 to 50 parts is usual.`);
+  if (study.trials < 2) notes.push('With one trial per part, agreement within each appraiser cannot be measured.');
+  const inconsistent = r.within.filter((w) => w.trials !== 1 && w.pct < 0.9).map((w) => w.name);
+  if (study.trials > 1 && inconsistent.length) notes.push(`${inconsistent.join(', ')} disagreed with themselves on more than 10% of parts: make the accept criteria and boundary samples clearer.`);
+  if (r.decisions) { const bad = r.decisions.filter((d) => d.missRate > 0.02).map((d) => `${d.name} (${pct(d.missRate)})`); if (bad.length) notes.push(`Miss rate above 2%: ${bad.join(', ')}. Bad parts are being accepted.`); }
+  msg(out, notes.join(' ') || 'Study read with no warnings.', notes.length ? 'warn' : '');
+  last = { study, r, title: $('title').value.trim() || 'Attribute agreement study' };
+}
+
+function excel() {
+  if (!last) return;
+  const { study, r, title } = last;
+  const ciTxt = (s) => (s.ci[0] === null ? '' : `${(s.ci[0] * 100).toFixed(1)}% – ${(s.ci[1] * 100).toFixed(1)}%`);
+  const blocks = [
+    { heading: 'Study', kv: [['Parts × appraisers × trials', `${r.parts} × ${study.appraisers.length} × ${r.trials}`, 'text'], ['Categories', r.categories.join(', '), 'text'], ...(r.allVsStandard ? [['All appraisers vs standard', r.allVsStandard.pct, 'pct'], ['Kappa (all vs standard)', r.allVsStandard.kappa ?? '', 'dec2']] : []), ...(r.between ? [['Between appraisers', r.between.pct, 'pct'], ['Fleiss kappa (between)', r.between.kappa ?? '', 'dec2']] : [])] },
+    { heading: 'Agreement by appraiser', columns: [{ header: 'Appraiser', width: 18 }, { header: 'Within: matched', fmt: 'int', width: 14 }, { header: 'Within %', fmt: 'pct', width: 11 }, { header: 'Within 95% CI', width: 18 }, { header: 'Within kappa', fmt: 'dec2', width: 12 }, { header: 'Vs std: matched', fmt: 'int', width: 14 }, { header: 'Vs std %', fmt: 'pct', width: 11 }, { header: 'Vs std 95% CI', width: 18 }, { header: 'Vs std kappa', fmt: 'dec2', width: 12 }],
+      rows: r.within.map((w, i) => { const v = r.vsStandard && r.vsStandard[i]; return [w.name, w.matched, w.pct, ciTxt(w), w.kappa ?? '', v ? v.matched : '', v ? v.pct : '', v ? ciTxt(v) : '', v ? v.kappa ?? '' : '']; }) },
+  ];
+  if (r.decisions) blocks.push({ heading: 'Accept / reject decisions', columns: [{ header: 'Appraiser', width: 18 }, { header: 'Effectiveness', fmt: 'pct', width: 14 }, { header: 'Miss rate', fmt: 'pct', width: 11 }, { header: 'False alarm rate', fmt: 'pct', width: 15 }, { header: 'Verdict', width: 16 }],
+    rows: r.decisions.map((d) => [d.name, d.effectiveness, d.missRate ?? '', d.falseAlarmRate ?? '', VERDICT[d.verdict][0]]), rowStyle: (row) => ({ Acceptable: 'good', Marginal: 'warn', Unacceptable: 'bad' })[row[4]], highlightCols: [4] });
+  blocks.push({ heading: 'Ratings', columns: [{ header: 'Part', width: 8 }, ...(study.standard ? [{ header: 'Standard', width: 10 }] : []), ...study.appraisers.flatMap((a) => Array.from({ length: study.trials }, (_, t) => ({ header: `${a} ${t + 1}`, width: 9 })))],
+    rows: study.parts.map((p, i) => [p, ...(study.standard ? [study.standard[i]] : []), ...study.data.flatMap((d) => d[i])]) });
+  blocks.push({ text: 'Kappa: 0.75 or more good, under 0.40 poor. Decisions: acceptable if effectiveness ≥ 90%, miss rate ≤ 2%, false alarm ≤ 5% (AIAG MSA 4th ed.). Fleiss (1971); Cohen (1960); exact Clopper-Pearson intervals.' });
+  const sheet = reportSheet({ name: 'Attribute agreement', title, width: 9, blocks });
+  download(writeXlsx([sheet], { title }), `attribute-agreement-${today()}.xlsx`, XLSX_MIME);
+}
+
+$('form').addEventListener('input', run);
+$('form').addEventListener('change', run);
+$('example').addEventListener('click', () => { $('data').value = EXAMPLE; $('apps').value = '3'; $('trials').value = '2'; $('hasStd').checked = true; $('title').value = 'Visual inspection, paint defects (example)'; run(); });
+$('reset').addEventListener('click', () => { $('data').value = ''; $('title').value = ''; run(); $('data').focus(); });
+$('xlsx').addEventListener('click', excel);
+$('print').addEventListener('click', () => window.print());
+$('save').addEventListener('click', () => {
+  if (!last) return;
+  const { r, study, title } = last;
+  const res = createWorkspace().addEntry({ tool: 'attribute', charId: null, title, summary: { allVsStandard: r.allVsStandard?.pct ?? null, between: r.between?.pct ?? null, kappa: (r.allVsStandard || r.between || {}).kappa ?? null },
+    inputs: { data: $('data').value.slice(0, 50000), appraisers: study.appraisers.length, trials: study.trials, hasStandard: !!study.standard, good: $('good').value } });
+  $('saved').textContent = res.ok ? `Saved to your workspace at ${new Date().toLocaleTimeString()}.` : 'Your browser blocked saving (private mode or storage full).';
+});
+const saved = new URLSearchParams(location.search).get('study');
+const entry = saved && createWorkspace().history({ tool: 'attribute' }).find((e) => e.id === saved);
+if (entry) { const i = entry.inputs || {}; $('title').value = entry.title; $('data').value = i.data || ''; $('apps').value = String(i.appraisers || 3); $('trials').value = String(i.trials || 2); $('hasStd').checked = i.hasStandard !== false; run(); if (i.good) { $('good').value = i.good; run(); } }
+else $('example').click();
+</script>
+</body>
+</html>

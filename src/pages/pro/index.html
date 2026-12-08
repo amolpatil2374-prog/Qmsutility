@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pro settings: pass and branding | QMS Tools</title>
+<meta name="description" content="Enter your QMS Tools Pro pass and set the company name, logo and document number that appear on your Excel and PDF reports.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://qmstools.flow360.tech/pro/">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / <a href="/pricing/">Pro</a></div>
+  <h1>Pro settings</h1>
+  <p class="lead">Your pass and your report branding are kept in this browser only. Nothing here is sent to a server.</p>
+</div></div>
+<main class="container">
+<div class="card card-pad overlap" style="max-width:900px">
+  <h2>Status</h2>
+  <p id="status">Checking…</p>
+  <div class="field"><label for="pass">Pro pass</label><textarea id="pass" rows="3" spellcheck="false" placeholder="Paste the pass from your receipt page"></textarea></div>
+  <div class="actions"><button type="button" class="btn primary" id="pass-save">Save pass</button><button type="button" class="btn" id="pass-forget">Remove pass</button></div>
+  <div class="alert" id="pass-msg" role="status"></div>
+</div>
+
+<div class="card card-pad" style="max-width:900px;margin-top:20px">
+  <h2>Report branding</h2>
+  <p>These appear at the top of every Excel report and printed or PDF page you make with Pro, with an approval block at the end.</p>
+  <form id="brand" class="brand-form" autocomplete="organization">
+    <div class="field"><label for="b-company">Company name</label><input id="b-company" maxlength="80" placeholder="e.g. Acme Castings Pvt Ltd"></div>
+    <div class="field"><label for="b-site">Plant or department</label><input id="b-site" maxlength="80" placeholder="e.g. Pune plant, Quality"></div>
+    <div class="field"><label for="b-docNo">Document number</label><input id="b-docNo" maxlength="40" placeholder="e.g. QF-07"></div>
+    <div class="field"><label for="b-rev">Revision</label><input id="b-rev" maxlength="20" placeholder="e.g. B"></div>
+    <div class="field"><label for="b-preparedBy">Prepared by</label><input id="b-preparedBy" maxlength="60"></div>
+    <div class="field"><label for="b-approvedBy">Approved by</label><input id="b-approvedBy" maxlength="60"></div>
+    <div class="field"><label for="b-logo">Logo (PNG, JPEG or SVG)</label><input id="b-logo" type="file" accept="image/png,image/jpeg,image/svg+xml"><span class="hint">Resized in your browser to at most 400 × 160 pixels.</span></div>
+    <div class="field"><span class="label">Preview</span><div class="logo-preview" id="logo-preview"><span class="muted">No logo</span></div><button type="button" class="btn small" id="logo-remove">Remove logo</button></div>
+  </form>
+  <div class="actions"><button type="button" class="btn primary" id="brand-save">Save branding</button><button type="button" class="btn" id="brand-test"><!--ICON:table-->Download a sample report</button><button type="button" class="btn" id="brand-forget">Clear branding</button></div>
+  <div class="alert" id="brand-msg" role="status"></div>
+</div>
+</main>
+<!--FOOTER-->
+<script type="module">
+import { proStatus, savedPass, savePass, forgetPass, savedBrand, saveBrand, forgetBrand, brandForExport } from '/assets/js/lib/pro.js';
+import { writeXlsx, reportSheet, setBrand, XLSX_MIME } from '/assets/js/lib/xlsx.js';
+import { $, msg, download, today } from '/assets/js/lib/ui.js';
+
+const FIELDS = ['company', 'site', 'docNo', 'rev', 'preparedBy', 'approvedBy'];
+let logo = null;
+
+async function showStatus() {
+  const s = await proStatus();
+  $('status').innerHTML = s.via === 'pass' ? `<span class="pro-badge">Pro</span> ${s.planName}, active until <strong>${s.exp}</strong>.`
+    : s.via === 'launch' ? `<span class="pro-badge">Pro</span> Free during launch: every Pro feature works without a pass.${s.passProblem ? ` (Saved pass: ${s.passProblem})` : ''}`
+    : `Pro is not active in this browser. ${s.reason || ''} <a href="/pricing/">See plans</a>.`;
+  return s;
+}
+
+function fill() {
+  const b = savedBrand() || {};
+  FIELDS.forEach((k) => ($('b-' + k).value = b[k] || ''));
+  logo = b.logo || null; preview();
+  $('pass').value = savedPass();
+}
+function preview() { $('logo-preview').innerHTML = logo ? `<img src="${logo.dataUrl}" alt="Your logo">` : '<span class="muted">No logo</span>'; }
+const current = () => ({ ...Object.fromEntries(FIELDS.map((k) => [k, $('b-' + k).value])), logo });
+
+$('b-logo').addEventListener('change', async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  if (f.size > 5e6) return msg($('brand-msg'), 'That image is over 5 MB. Use a smaller logo file.', 'err');
+  const url = URL.createObjectURL(f);
+  const img = new Image();
+  img.onload = () => {
+    const w0 = img.naturalWidth || 400, h0 = img.naturalHeight || 160, k = Math.min(1, 400 / w0, 160 / h0);
+    const c = Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(w0 * k)), height: Math.max(1, Math.round(h0 * k)) });
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    logo = { dataUrl: c.toDataURL('image/png'), w: c.width, h: c.height };
+    URL.revokeObjectURL(url); preview();
+    msg($('brand-msg'), 'Logo ready. Press Save branding to keep it.', '');
+  };
+  img.onerror = () => msg($('brand-msg'), 'That file could not be read as an image.', 'err');
+  img.src = url;
+});
+$('logo-remove').addEventListener('click', () => { logo = null; $('b-logo').value = ''; preview(); });
+$('brand-save').addEventListener('click', () => {
+  const ok = saveBrand(current());
+  setBrand(brandForExport(current()));
+  msg($('brand-msg'), ok ? 'Saved. New Excel and PDF reports in this browser will carry your branding.' : 'Your browser blocked saving (private mode or storage full).', ok ? 'good' : 'err');
+});
+$('brand-forget').addEventListener('click', () => { forgetBrand(); setBrand(null); logo = null; fill(); msg($('brand-msg'), 'Branding cleared.', ''); });
+$('brand-test').addEventListener('click', () => {
+  const b = brandForExport(current());
+  if (!b) return msg($('brand-msg'), 'Enter a company name or add a logo first.', 'warn');
+  const sheet = reportSheet({ name: 'Sample', title: 'Sample report', brand: b, blocks: [{ heading: 'Result', kv: [['Cpk', 1.52, 'dec2'], ['Verdict', 'Capable (≥ 1.33)', 'text']] }] });
+  download(writeXlsx([sheet], { title: 'Sample report', brand: b }), `sample-branded-report-${today()}.xlsx`, XLSX_MIME);
+});
+$('pass-save').addEventListener('click', async () => { savePass($('pass').value); const s = await showStatus(); msg($('pass-msg'), s.via === 'pass' ? 'Pass saved and checked.' : s.passProblem || s.reason || 'Saved.', s.via === 'pass' ? 'good' : 'warn'); });
+$('pass-forget').addEventListener('click', async () => { forgetPass(); $('pass').value = ''; await showStatus(); msg($('pass-msg'), 'Pass removed from this browser.', ''); });
+fill(); showStatus();
+</script>
+</body>
+</html>

@@ -78,19 +78,29 @@
       <li><strong>Low ndc but good %tolerance:</strong> the gauge is fine for sorting, but too coarse for SPC on a capable process.</li>
     </ul>
 
+    <h2 id="attribute-agreement">Attribute agreement: go/no-go and visual checks</h2>
+    <p>When the result is a decision (OK or NG, or a grade from 1 to 5) rather than a number, there is no spread to split into repeatability and reproducibility. An attribute agreement study asks three questions instead:</p>
+    <ul>
+      <li><strong>Within appraiser:</strong> does each inspector give the same answer when they see the same part again? Low agreement means the accept criteria are unclear.</li>
+      <li><strong>Vs standard:</strong> does each inspector give the right answer? Consistent but wrong means training against boundary samples.</li>
+      <li><strong>Between appraisers:</strong> do the inspectors agree with each other?</li>
+    </ul>
+    <p>Use 20 to 50 parts with a known answer, including parts close to the limit, and have 2 or 3 inspectors check each one 2 or 3 times in random order. Kappa corrects the percentage for agreement that would happen by chance: 0.75 or more is good, under 0.40 is poor. For pass/fail checks, the miss rate (bad parts accepted) matters most. Common guidance is effectiveness of at least 90%, a miss rate of at most 2% and a false alarm rate of at most 5%. The <a href="/attribute-agreement-analysis/">attribute agreement tool</a> calculates all of these.</p>
+
     <h2 id="faq">Questions</h2>
     <h3>How often should a gauge R&amp;R be repeated?</h3>
     <p>When the gauge, method or operators change, after a repair, and at the interval your control plan or customer sets, often once a year for key characteristics.</p>
     <h3>Why do different programs give different %GRR for the same data?</h3>
     <p>They may use 6σ or 5.15σ, pool or not pool the interaction, or use the average and range method. The ratios are the same whichever multiplier you use, but pooling and the method change the result. Report which settings you used.</p>
     <h3>Can I do an R&amp;R on attribute (go/no-go) gauges?</h3>
-    <p>Not with this method. Attribute gauges need an attribute agreement study, which compares each operator's decisions with each other and with a reference.</p>
+    <p>Not with this method. Attribute gauges need an <a href="#attribute-agreement">attribute agreement study</a>, which compares each operator's decisions with each other and with a reference.</p>
 
     <h2 id="sources">Sources</h2>
     <ul class="sources">
       <li>Worked example: <a href="https://support.sas.com/documentation/cdl/en/qcug/68161/HTML/default/qcug_grr_sect011.htm" rel="nofollow">SAS/QC 14.1 User’s Guide, "Gauge R&amp;R for Gasket Thickness"</a>.</li>
       <li>Methods: <a href="https://www.itl.nist.gov/div898/handbook/mpc/section4/mpc4.htm" rel="nofollow">NIST/SEMATECH e-Handbook of Statistical Methods, section 2.4, "Gauge R &amp; R studies"</a>.</li>
-      <li>Acceptance guidance and ndc: AIAG, <em>Measurement Systems Analysis</em>, 4th edition (2010).</li>
+      <li>Acceptance guidance, ndc and attribute study guidance: AIAG, <em>Measurement Systems Analysis</em>, 4th edition (2010).</li>
+      <li>Kappa: Fleiss, J. L. (1971), "Measuring nominal scale agreement among many raters", <em>Psychological Bulletin</em> 76(5); <a href="https://en.wikipedia.org/wiki/Fleiss%27_kappa" rel="nofollow">Wikipedia, "Fleiss' kappa"</a>.</li>
     </ul>
   </article>
   <aside class="side">
