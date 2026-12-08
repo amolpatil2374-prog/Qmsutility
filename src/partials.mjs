@@ -18,7 +18,7 @@ export const header = `<div class="print-brand print-only"><strong>QMS Tools by 
 <header class="site-header"><div class="container">
 <a class="brand" href="/"><span class="mark">QT</span><span>QMS Tools <small>by Flow360</small></span></a>
 <nav class="nav" aria-label="Main">
-<a href="/">All tools</a><a href="/control-chart/">SPC</a><a href="/cpk-calculator/">Cp / Cpk</a><a href="/aql-sampling-plan/">AQL</a><a href="/8d-report-builder/">8D</a><a href="/guides/">Guides</a>
+<a href="/">All tools</a><a href="/control-chart/">SPC</a><a href="/cpk-calculator/">Cp / Cpk</a><a href="/aql-sampling-plan/">AQL</a><a href="/8d-report-builder/">8D</a><a href="/guides/">Guides</a><a href="/workspace/">My workspace</a>
 <a class="cta" href="https://www.flow360.tech/">Flow360 QMS</a>
 </nav></div></header>`;
 
@@ -29,7 +29,7 @@ export const ctaBand = `<div class="cta-band no-print">
 export const footer = `<footer class="site-footer"><div class="container">
 <div class="cols">
 <div><h4>QMS Tools by Flow360</h4><p>Free tools for quality and manufacturing engineers. Every tool runs in your browser: nothing you enter is uploaded or stored on our servers.</p></div>
-<div><h4>Tools</h4><ul><li><a href="/oee-calculator/">OEE calculator</a></li><li><a href="/cpk-calculator/">Cp / Cpk calculator</a></li><li><a href="/ppm-sigma-calculator/">PPM and sigma calculator</a></li><li><a href="/8d-report-builder/">8D report builder</a></li><li><a href="/excel-compare/">Excel / CSV compare</a></li><li><a href="/supplier-otd-calculator/">Supplier OTD calculator</a></li><li><a href="/control-chart/">Control chart maker</a></li><li><a href="/aql-sampling-plan/">AQL sampling plan</a></li><li><a href="/guides/">Guides</a></li></ul></div>
+<div><h4>Tools</h4><ul><li><a href="/oee-calculator/">OEE calculator</a></li><li><a href="/cpk-calculator/">Cp / Cpk calculator</a></li><li><a href="/ppm-sigma-calculator/">PPM and sigma calculator</a></li><li><a href="/8d-report-builder/">8D report builder</a></li><li><a href="/excel-compare/">Excel / CSV compare</a></li><li><a href="/supplier-otd-calculator/">Supplier OTD calculator</a></li><li><a href="/control-chart/">Control chart maker</a></li><li><a href="/aql-sampling-plan/">AQL sampling plan</a></li><li><a href="/guides/">Guides</a></li><li><a href="/workspace/">My workspace</a></li></ul></div>
 <div><h4>Company</h4><ul><li><a href="https://www.flow360.tech/">Flow360</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="mailto:connect@flow360.tech">connect@flow360.tech</a></li></ul></div>
 </div>
 <div class="legal">© 2026 Flow360. Results are for information; check important figures against your own procedures.</div>
