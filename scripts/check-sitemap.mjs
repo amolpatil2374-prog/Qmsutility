@@ -1,0 +1,11 @@
+import { readFileSync } from 'node:fs';
+import { htmlPages, fail } from './lib.mjs';
+import { SITE } from '../src/partials.mjs';
+const xml = readFileSync('dist/sitemap.xml', 'utf8');
+const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+const pages = htmlPages().filter((p) => !p.urlPath.startsWith('/404')).map((p) => SITE + p.urlPath);
+const errors = [];
+for (const p of pages) if (!locs.includes(p)) errors.push(`not in sitemap: ${p}`);
+for (const l of locs) if (!pages.includes(l)) errors.push(`sitemap URL has no page: ${l}`);
+if (new Set(locs).size !== locs.length) errors.push('duplicate sitemap entries');
+fail(errors, 'check:sitemap');

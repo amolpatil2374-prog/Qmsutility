@@ -1,16 +1,29 @@
-# UtilityBox AI — repository starter kit (DRAFT, NOT YET TESTED)
+# QMS Tools (Qmsutility)
 
-Drafted 2026-12-08 for a new private repository `Qmsutility`. Nothing here has been run,
-committed or deployed. Do not treat any workflow as "configured" until it has passed on GitHub.
+Free, browser-only quality engineering calculators for https://qmstools.flow360.tech.
+Separate from the Flow360 marketing site; nothing here touches www.flow360.tech.
 
-Layout:
-- `CLAUDE.md` — standing rules for Claude Code sessions in this repo
-- `.claude/rules/` — quality gate, SEO and safety rules
-- `.github/workflows/ci.yml` — checks on every pull request
-- `.github/workflows/daily-ops.yml` — daily uptime / sitemap / Search Console sync
-- `prompts/` — prompts for Claude Code routines (daily exception report, weekly review, content pipeline)
-- `content/reports/daily-report.md` — report template the daily job fills in
-- `scripts/` — placeholders for the check scripts the workflows call (to be written in phase 1)
+## Tools
+- `/oee-calculator/` — availability, performance, quality, OEE and loss breakdown
+- `/cpk-calculator/` — Cp, Cpk, Pp, Ppk from raw measurements, with histogram
 
-Hosting: Cloudflare Pages project `qmsutility`, custom domain qmstools.flow360.tech.
-All tools run in the browser; no customer file is uploaded.
+## Develop
+```
+npm run check     # build + formula tests + SEO, link, sitemap and quality checks
+npm run serve     # preview dist/ locally
+```
+No runtime dependencies. Formulas live in `src/lib/` and are shared by the pages and the tests.
+
+## Deploy (Cloudflare Pages, free plan)
+- Framework preset: None
+- Build command: `npm run build`
+- Output directory: `dist`
+- Production branch: `main` (pull requests get preview URLs)
+- Custom domain: `qmstools.flow360.tech`
+
+## Layout
+- `src/pages/` page HTML (header/footer injected at build from `src/partials.mjs`)
+- `src/lib/` calculation modules · `tests/` unit tests against published worked examples
+- `scripts/` build and check scripts · `public/` static assets
+- `.claude/rules/`, `CLAUDE.md`, `prompts/` operating rules and routine prompts
+- `content/reports/` operating reports

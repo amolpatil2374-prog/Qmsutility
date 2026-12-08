@@ -1,0 +1,17 @@
+{
+  "name": "qmsutility",
+  "private": true,
+  "type": "module",
+  "description": "Free browser-only quality engineering calculators for qmstools.flow360.tech",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check:seo": "node scripts/check-seo.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "check:sitemap": "node scripts/check-sitemap.mjs",
+    "check:quality": "node scripts/check-quality.mjs",
+    "check": "npm run build && npm test && npm run check:seo && npm run check:links && npm run check:sitemap && npm run check:quality",
+    "serve": "npx --yes serve dist"
+  }
+}
