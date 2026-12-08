@@ -14,11 +14,11 @@ npm run serve     # preview dist/ locally
 ```
 No runtime dependencies. Formulas live in `src/lib/` and are shared by the pages and the tests.
 
-## Deploy (Cloudflare Pages, free plan)
-- Framework preset: None
+## Deploy (Cloudflare Workers Builds, free plan)
+- Config: `wrangler.jsonc` (static assets from `dist`, 404.html for missing pages)
 - Build command: `npm run build`
-- Output directory: `dist`
-- Production branch: `main` (pull requests get preview URLs)
+- Deploy command: `npx wrangler deploy`
+- Production branch: `main`
 - Custom domain: `qmstools.flow360.tech`
 
 ## Layout
