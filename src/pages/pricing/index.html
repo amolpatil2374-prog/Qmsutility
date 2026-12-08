@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QMS Tools Pro: Plans and Prices</title>
+<meta name="description" content="QMS Tools Pro adds branded Excel and PDF reports and advanced quality tools. Passes from ₹49 for 7 days to ₹999 a year. Free during launch.">
+<link rel="canonical" href="https://qmstools.flow360.tech/pricing/">
+<meta property="og:title" content="QMS Tools Pro: Plans and Prices">
+<meta property="og:description" content="Branded Excel and PDF reports with your logo, plus advanced quality tools. Free during launch.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a></div>
+  <h1>QMS Tools Pro</h1>
+  <p class="lead">Every calculator stays free. Pro adds reports you can hand to a customer or an auditor, with your company's name and logo, and advanced tools for PPAP, MSA and control plans.</p>
+</div></div>
+
+<main class="container">
+<div class="card card-pad overlap">
+  <p class="callout" id="launch"><span class="pro-badge">Pro</span> <strong>Free during launch.</strong> Payments are not open yet, so every Pro feature works without a pass. Set up your <a href="/pro/">company branding</a> now.</p>
+  <div class="plans" id="plans"></div>
+  <p class="hint">Prices in India are in rupees; prices outside India are in US dollars. A pass is a one-time payment: it does not renew automatically. Payments will be handled by Razorpay (UPI, cards, netbanking, and international cards).</p>
+</div>
+
+<section class="block">
+  <div class="prose" style="max-width:none">
+    <h2>What is free and what is Pro</h2>
+    <div class="table-scroll"><table class="data compare">
+      <thead><tr><th>Feature</th><th>Free</th><th>Pro</th></tr></thead>
+      <tbody>
+        <tr><td>All 13 calculators: OEE, Cp/Cpk, PPM and sigma, 8D, Excel compare, supplier OTD, control charts, AQL, Pareto, fishbone, FMEA, gauge R&amp;R, calibration</td><td>✓</td><td>✓</td></tr>
+        <tr><td>Guides, formulas and worked examples</td><td>✓</td><td>✓</td></tr>
+        <tr><td>My workspace: saved parts and studies in your browser</td><td>✓</td><td>✓</td></tr>
+        <tr><td>Excel export (values) and print</td><td>✓</td><td>✓</td></tr>
+        <tr><td>Your company name, logo, document number, revision and approval block on every Excel and PDF report</td><td>–</td><td>✓</td></tr>
+        <tr><td><a href="/attribute-agreement-analysis/">Attribute agreement analysis</a> (go/no-go and visual inspection MSA)</td><td>–</td><td>✓</td></tr>
+        <tr><td><a href="/control-plan-builder/">Control plan builder</a>, with import from your PFMEA</td><td>–</td><td>✓</td></tr>
+        <tr><td>Coming next: PPAP pack, multi-part SPC dashboard, supplier PPM dashboard, 8D in your customer's layout</td><td>–</td><td>✓</td></tr>
+      </tbody>
+    </table></div>
+    <h2>How a pass works</h2>
+    <ol class="steps">
+      <li><strong>Pay once</strong> by UPI, card or netbanking. There is no account to create.</li>
+      <li><strong>Get your pass</strong>, a short code, straight after payment. Keep the order id and payment id from your receipt: they let you get the pass again.</li>
+      <li><strong>Enter the pass</strong> on the <a href="/pro/">Pro settings</a> page in each browser you use. Your files still never leave your browser.</li>
+    </ol>
+    <p>Questions or invoices with your GST number: <a href="mailto:connect@flow360.tech">connect@flow360.tech</a>. See the <a href="/refund-policy/">refund policy</a> and <a href="/terms/">terms</a>.</p>
+  </div>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+<script type="module">
+import { PLANS, PAYMENTS_LIVE, LAUNCH_FREE } from '/assets/js/lib/pro.js';
+import { esc } from '/assets/js/lib/ui.js';
+const per = { week: '7 days', month: '30 days', year: '1 year', team: '1 year, 5 people' };
+document.getElementById('launch').hidden = !LAUNCH_FREE;
+document.getElementById('plans').innerHTML = PLANS.map((p) => `<div class="card plan${p.id === 'year' ? ' best' : ''}">
+  ${p.id === 'year' ? '<span class="tag">Best value</span>' : ''}<h3>${esc(p.name)}</h3>
+  <div class="price">₹${p.inr.toLocaleString('en-IN')} <small>/ ${per[p.id]}</small></div>
+  <div class="usd">US$${p.usd} outside India</div>
+  <p>${esc(p.blurb)}</p>
+  <button class="btn ${p.id === 'year' ? 'primary' : ''}" type="button" ${PAYMENTS_LIVE ? `data-plan="${p.id}"` : 'disabled'}>${PAYMENTS_LIVE ? 'Buy' : 'Payments open soon'}</button>
+</div>`).join('');
+</script>
+</body>
+</html>

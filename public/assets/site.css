@@ -331,3 +331,37 @@ label.check input{width:18px;height:18px;accent-color:var(--accent)}
 @media print{.tool.vertical .seg-row,td .btn{display:none!important}}
 /* Links inside running text must not rely on colour alone (WCAG 1.4.1). */
 .prose p a,.prose li a,.crumbs a,.callout a,.guide-card p a{text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
+/* QMS Tools Pro */
+.pro-badge{display:inline-block;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:2px 8px;margin-right:6px;vertical-align:1px}
+.pro-note{position:relative;z-index:2;margin:-48px 0 14px;box-shadow:0 1px 2px rgba(18,16,58,.06);padding:10px 14px;border:1px solid #d9d6fb;background:#f6f5ff;border-radius:10px;font-size:.92rem}
+.pro-note a{text-decoration:underline}
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:8px 0 24px}
+.plan{display:flex;flex-direction:column;gap:6px;padding:20px}
+.plan.best{border:2px solid var(--accent)}
+.plan .price{font-size:2rem;font-weight:800;color:var(--ink);line-height:1.1}
+.plan .price small{font-size:.9rem;font-weight:500;color:var(--muted)}
+.plan .usd{color:var(--muted);font-size:.9rem}
+.plan .btn{margin-top:auto}
+.compare td:nth-child(2),.compare td:nth-child(3){text-align:center}
+.brand-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+.logo-preview{display:flex;align-items:center;gap:12px;min-height:56px}
+.logo-preview img{max-height:48px;max-width:200px;border:1px solid var(--line);border-radius:6px;padding:4px;background:#fff}
+@media(max-width:900px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}.brand-form{grid-template-columns:1fr}}
+@media print{.pro-note{display:none!important}.pro-note+.overlap{margin-top:0}.print-brand.branded .pb-left{display:flex;align-items:center;gap:10px}}
+.print-brand .pb-left img{max-height:40px}
+/* Control plan builder */
+.cp-meta{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 12px}
+.cp-import{display:flex;gap:8px;align-items:center;margin:4px 0 10px;flex-wrap:wrap}.cp-import select{flex:1;min-width:240px}
+.cp-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px}
+.cp-grid label{display:flex;flex-direction:column;gap:3px;font-size:.76rem;color:var(--muted);grid-column:span 2}
+.cp-grid label.f-num{grid-column:span 1}
+.cp-grid input{padding:7px 9px;font-size:.9rem}
+input.cp-err,td.cp-err{background:#fde7e5!important;border-color:#e8a29b}
+input.cp-warn,td.cp-warn{background:#fff6df!important}
+.cp-table td{min-width:70px;font-size:.82rem;vertical-align:top}
+.cp-issues{margin:10px 0 0;padding-left:18px;font-size:.9rem}.cp-issues li.error{color:#b42318}.cp-issues li.warn{color:#8a5a00}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:900px){.cp-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.cp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cp-grid label,.cp-grid label.f-num{grid-column:span 1}}
+@media print{.cp-issues{display:none}}
+.pro-note:not([hidden])+.overlap{margin-top:0}
+@media print{table.data.cp-table{break-inside:auto;font-size:7.5pt;table-layout:fixed;width:100%}.cp-table th,.cp-table td{min-width:0!important;padding:3px 4px!important;word-break:break-word;white-space:normal}.tool .table-scroll{overflow:visible!important}.cp-table tr{break-inside:avoid}.cp-table th{word-break:normal!important;text-transform:none!important;letter-spacing:0!important;font-size:7pt}}

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control Plan Builder (from your PFMEA), Excel Export</title>
+<meta name="description" content="Build a process control plan line by line or from a saved PFMEA. Checks special characteristics, reaction plans and sampling, then exports to Excel.">
+<link rel="canonical" href="https://qmstools.flow360.tech/control-plan-builder/">
+<meta property="og:title" content="Control Plan Builder (from your PFMEA)">
+<meta property="og:description" content="Build a control plan from your PFMEA, check it for gaps and export a formatted Excel file. Runs in your browser.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<style media="print">@page{size:A4 landscape;margin:10mm}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Control Plan Builder","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"url":"https://qmstools.flow360.tech/control-plan-builder/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / Planning</div>
+  <h1>Control plan builder</h1>
+  <p class="lead">Turn your process flow and PFMEA into a control plan: what is checked, how, how often, and what happens when it goes wrong. Gaps are flagged as you type.</p>
+</div></div>
+
+<main class="container">
+<div class="pro-note" data-pro-gate hidden></div>
+<div class="card tool overlap vertical" data-tool="control-plan">
+  <form class="inputs" id="form" novalidate autocomplete="off">
+    <p class="panel-title">1. Plan details</p>
+    <div class="cp-meta" id="meta"></div>
+
+    <p class="panel-title" style="margin-top:18px">2. Lines</p>
+    <div class="cp-import">
+      <label for="fmea-src" class="sr-only">Saved FMEA</label>
+      <select id="fmea-src" class="select"></select>
+      <button type="button" class="btn small" id="fmea-import">Add lines from this FMEA</button>
+    </div>
+    <details class="paste-box">
+      <summary>Paste rows from Excel</summary>
+      <p class="hint">13 columns in the order of the table below, from process / op no. to reaction plan. A header row is skipped.</p>
+      <textarea id="paste" rows="5" spellcheck="false"></textarea>
+      <div class="actions"><button type="button" class="btn small" id="paste-add">Add pasted rows</button><button type="button" class="btn small" id="paste-replace">Replace lines</button></div>
+    </details>
+    <div id="rows" class="fmea-rows"></div>
+    <div class="actions">
+      <button type="button" class="btn" id="add">+ Add line</button>
+      <button type="button" class="btn" id="example">Load example</button>
+      <button type="button" class="btn" id="reset"><!--ICON:reset-->Clear</button>
+    </div>
+  </form>
+
+  <div class="outputs" aria-live="polite">
+    <p class="panel-title">3. Control plan</p>
+    <div class="kpis four">
+      <div class="kpi"><div class="value" id="r-lines">–</div><div class="label">Lines</div></div>
+      <div class="kpi"><div class="value" id="r-sc">–</div><div class="label">Special characteristics</div></div>
+      <div class="kpi"><div class="value bad" id="r-err">–</div><div class="label">Gaps to fix</div></div>
+      <div class="kpi"><div class="value" id="r-warn" style="color:#a06b00">–</div><div class="label">Checks to review</div></div>
+    </div>
+    <div class="table-scroll"><table class="data compact cp-table"><thead><tr id="thead"></tr></thead><tbody id="tbl"></tbody></table></div>
+    <ul class="cp-issues" id="issues"></ul>
+    <div class="alert" id="msg" role="status"></div>
+    <div class="actions" style="margin-top:14px">
+      <button type="button" class="btn primary" id="xlsx" data-pro-only><!--ICON:table-->Download Excel</button>
+      <button type="button" class="btn" id="save">Save to workspace</button>
+      <button type="button" class="btn" id="print"><!--ICON:print-->Print / save PDF</button>
+    </div>
+    <p class="saved" id="saved"></p>
+  </div>
+</div>
+
+<section class="block guide">
+  <div class="prose">
+    <h2>How to use this tool</h2>
+    <ol class="steps">
+      <li><strong>Fill in the plan details</strong>: part, revision, phase (prototype, pre-launch, safe launch or production) and team.</li>
+      <li><strong>Start from your PFMEA.</strong> If you saved one from the <a href="/fmea-rpn-calculator/">FMEA tool</a>, pick it and press <em>Add lines</em>. Each failure mode becomes a line, with its cause as the process characteristic and its controls as the control method. Edit the wording to name the characteristic, not the failure.</li>
+      <li><strong>Mark special characteristics</strong> with your customer's class or symbol (for example CC, SC, or a shield). They get stricter checks.</li>
+      <li><strong>Complete every line</strong>: tolerance, how it is measured, sample size and frequency, control method and reaction plan. Red cells must be fixed; amber cells are worth a second look.</li>
+      <li><strong>Export to Excel or print</strong> for review and sign-off. Save it to your workspace to update it at the next revision.</li>
+    </ol>
+
+    <h2 data-section="formula">Rules the builder checks</h2>
+    <pre class="formula">For every line that is not blank:
+  1. It names a product characteristic or a process characteristic.
+  2. It says how the characteristic is measured or evaluated.
+  3. It gives a sample size and a frequency, unless the control method is error-proofing.
+  4. It gives a control method and a reaction plan.
+For a special characteristic (any class entered), 2–4 are errors, not warnings, and
+  5. it must state its specification or tolerance.
+For a line imported from a PFMEA:
+  6. severity 9 or 10 without a special class is flagged: decide whether it is special.</pre>
+    <p>These rules follow the contents that IATF 16949 Annex A requires in a control plan. Whether a characteristic is special, and how it is marked, is set by your customer's requirements.</p>
+
+    <h2 data-section="example">Worked example</h2>
+    <p>Press <em>Load example</em> for a shaft machined in three operations. Operation 20 controls the bearing seat diameter, a special characteristic (SC) with a tolerance of Ø25.000 ± 0.010 mm. It is measured with an air gauge, 5 parts every 2 hours, on an X̄-R chart; if a point is out of control the operator stops, quarantines parts made since the last good check, adjusts and informs quality.</p>
+    <p>Operation 30 (thread rolling) is left without a reaction plan, and operation 40 (washing) without a sample size. The builder shows 1 gap to fix and 1 check to review. The missing reaction plan on a special characteristic is an error, because nobody would know what to do with suspect parts. The missing sample size on washing is a warning.</p>
+
+    <h2 data-section="sources">Sources</h2>
+    <ul class="sources">
+      <li>Required contents of a control plan: IATF 16949:2016, clause 8.5.1.1 and Annex A, "Control plan".</li>
+      <li>Method and phases: <a href="https://www.aiag.org/training-and-resources/manuals/details/CP-1" rel="nofollow">AIAG, <em>Control Plan</em> (CP-1), 1st edition (2024)</a>, and AIAG, <em>Advanced Product Quality Planning (APQP)</em>, 3rd edition (2024).</li>
+      <li>Linking PFMEA to the control plan: AIAG &amp; VDA, <em>FMEA Handbook</em> (2019), step 6 (optimisation) and the process FMEA form.</li>
+    </ul>
+  </div>
+  <aside class="side">
+    <div class="card guide-card" style="margin-bottom:16px">
+      <h3>Read the guide</h3>
+      <p><a href="/guides/fmea/#control-plan">FMEA explained</a>: from failure modes to a control plan.</p>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h3>QMS Tools Pro</h3>
+      <p>Branded Excel and PDF reports with your logo, plus advanced tools. <a href="/pricing/">See plans</a>.</p>
+    </div>
+    <div class="card">
+      <h3>Related tools</h3>
+      <ul><li><a href="/fmea-rpn-calculator/">FMEA and Action Priority</a></li><li><a href="/control-chart/">Control chart maker</a></li><li><a href="/cpk-calculator/">Cp / Cpk calculator</a></li><li><a href="/attribute-agreement-analysis/">Attribute agreement analysis</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+<script type="module">
+import { META, COLUMNS, KEYS, PHASES, checkPlan, fromFmea, emptyRow } from '/assets/js/lib/controlplan.js';
+import { actionPriority } from '/assets/js/lib/fmea.js';
+import { writeXlsx, reportSheet, XLSX_MIME } from '/assets/js/lib/xlsx.js';
+import { $, esc, download, msg, today } from '/assets/js/lib/ui.js';
+import { createWorkspace } from '/assets/js/lib/workspace.js';
+
+const EX_META = { planNo: 'CP-4471-01', phase: 'Production', partNo: '4471 rev C', partName: 'Output shaft', org: 'Machining line 2', customer: 'Example customer', contact: '', team: 'Production, quality, maintenance', origDate: '', revDate: '' };
+const EXAMPLE = [
+  { opNo: '10', process: 'Cut to length', machine: 'Bandsaw BS-1', charNo: '1', product: 'Blank length', processChar: '', special: '', spec: '152 ± 0.5 mm', technique: 'Vernier caliper', size: '1', freq: 'Start of each bar', method: 'First-off check sheet', reaction: 'Re-set stop, check parts since last good check' },
+  { opNo: '20', process: 'Finish turning', machine: 'CNC lathe L-04', charNo: '2', product: 'Bearing seat diameter', processChar: '', special: 'SC', spec: 'Ø25.000 ± 0.010 mm', technique: 'Air gauge AG-3', size: '5', freq: 'Every 2 h', method: 'X̄-R chart', reaction: 'Stop, quarantine since last good check, adjust offset, inform quality' },
+  { opNo: '20', process: 'Finish turning', machine: 'CNC lathe L-04', charNo: '3', product: '', processChar: 'Insert life', special: '', spec: '≤ 400 parts per edge', technique: 'Machine counter', size: '100%', freq: 'Continuous', method: 'Tool life counter with machine stop', reaction: 'Change insert, first-off check' },
+  { opNo: '30', process: 'Thread rolling', machine: 'Roller TR-2', charNo: '4', product: 'Thread M12x1.5-6g', processChar: '', special: 'SC', spec: '6g', technique: 'Go / no-go ring gauge', size: '1', freq: 'Every 50 parts', method: 'Check sheet', reaction: '' },
+  { opNo: '40', process: 'Washing', machine: 'Washer W-1', charNo: '5', product: '', processChar: 'Wash temperature', special: '', spec: '60 ± 5 °C', technique: 'Washer display', size: '', freq: 'Each shift', method: 'Log sheet', reaction: 'Stop washer, re-wash affected batch' },
+];
+const out = $('msg'), box = $('rows');
+let last = null;
+const SMALL = new Set(['opNo', 'charNo', 'special', 'size']);
+$('meta').innerHTML = META.map(([k, l]) => k === 'phase'
+  ? `<div class="field"><label for="m-${k}">${l}</label><select id="m-${k}" class="select" data-m="${k}">${PHASES.map((p) => `<option>${p}</option>`).join('')}</select></div>`
+  : `<div class="field"><label for="m-${k}">${l}</label><input id="m-${k}" data-m="${k}" type="${/Date$/.test(k) ? 'date' : 'text'}" maxlength="120"></div>`).join('');
+$('thead').innerHTML = COLUMNS.map(([, h]) => `<th>${esc(h)}</th>`).join('');
+
+function addRow(v = {}) {
+  if (box.children.length >= 300) return msg(out, 'Up to 300 lines per plan.', 'warn');
+  const d = document.createElement('div');
+  d.className = 'fmea-row cp-row';
+  if (v.note) d.dataset.note = v.note;
+  d.innerHTML = `<div class="fmea-row-head"><span class="fmea-n"></span><span class="fmea-score"></span><button type="button" class="btn small link fmea-del" aria-label="Remove line">✕</button></div><div class="cp-grid">${COLUMNS.map(([k, label]) => `<label class="${SMALL.has(k) ? 'f-num' : ''}"><span>${esc(label)}</span><input data-k="${k}" type="text" maxlength="400"></label>`).join('')}</div>`;
+  d.querySelectorAll('input').forEach((i) => (i.value = v[i.dataset.k] ?? ''));
+  d.querySelector('.fmea-del').addEventListener('click', () => { d.remove(); run(); });
+  box.appendChild(d);
+}
+const read = () => [...box.querySelectorAll('.cp-row')].map((d) => ({ ...Object.fromEntries([...d.querySelectorAll('input')].map((i) => [i.dataset.k, i.value.trim()])), note: d.dataset.note || '' }));
+const readMeta = () => Object.fromEntries([...document.querySelectorAll('[data-m]')].map((i) => [i.dataset.m, i.value.trim()]));
+
+function run() {
+  const rows = read();
+  const { issues, counts } = checkPlan(rows);
+  [...box.children].forEach((d, i) => {
+    const mine = issues.filter((x) => x.row === i);
+    d.querySelector('.fmea-n').textContent = `Line ${i + 1}`;
+    d.querySelector('.fmea-score').innerHTML = (d.dataset.note ? `<span class="chip">${esc(d.dataset.note)}</span>` : '') + (mine.some((x) => x.level === 'error') ? '<span class="chip bad">gap</span>' : mine.length ? '<span class="chip warn">check</span>' : '');
+    d.classList.toggle('is-h', mine.some((x) => x.level === 'error'));
+    d.querySelectorAll('input').forEach((inp) => { const x = mine.find((m) => m.field === inp.dataset.k); inp.classList.toggle('cp-err', x?.level === 'error'); inp.classList.toggle('cp-warn', x?.level === 'warn'); inp.title = x ? x.text : ''; });
+  });
+  $('r-lines').textContent = counts.lines; $('r-sc').textContent = counts.special; $('r-err').textContent = counts.errors; $('r-warn').textContent = counts.warnings;
+  $('tbl').innerHTML = rows.map((r, i) => (KEYS.some((k) => r[k]) ? `<tr${r.special ? ' class="sel"' : ''}>${KEYS.map((k) => { const x = issues.find((m) => m.row === i && m.field === k); return `<td${x ? ` class="${x.level === 'error' ? 'cp-err' : 'cp-warn'}" title="${esc(x.text)}"` : ''}>${esc(r[k])}</td>`; }).join('')}</tr>` : '')).join('') || `<tr><td colspan="${KEYS.length}" class="muted">Add a line to start.</td></tr>`;
+  $('issues').innerHTML = issues.map((x) => `<li class="${x.level}"><strong>Line ${x.row + 1}:</strong> ${esc(x.text)}</li>`).join('');
+  msg(out, counts.lines ? (counts.errors ? `${counts.errors} gap(s) must be fixed before the plan is complete.` : counts.warnings ? 'No gaps. Review the amber checks.' : 'Every line is complete.') : '', counts.errors ? 'warn' : '');
+  last = { rows, meta: readMeta(), issues, counts };
+}
+
+function parsePaste(text) {
+  const rows = String(text || '').split(/\r?\n/).filter((l) => l.trim()).map((l) => l.split('\t'));
+  if (rows.length && /op|process/i.test(rows[0][0] || '') && /process|operation/i.test(rows[0][1] || '')) rows.shift();
+  return rows.map((c) => Object.fromEntries(KEYS.map((k, i) => [k, (c[i] ?? '').trim()])));
+}
+function loadRows(rows, replace) { if (replace) box.innerHTML = ''; rows.forEach((r) => addRow(r)); run(); }
+function setMeta(m) { document.querySelectorAll('[data-m]').forEach((i) => { i.value = m[i.dataset.m] ?? (i.dataset.m === 'phase' ? 'Production' : ''); }); }
+
+function fmeaList() {
+  const list = createWorkspace().history({ tool: 'fmea' });
+  $('fmea-src').innerHTML = list.length ? list.map((e) => `<option value="${esc(e.id)}">${esc(e.title || 'FMEA')} · ${esc((e.at || '').slice(0, 10))} · ${e.summary?.lines ?? '?'} lines</option>`).join('') : '<option value="">No saved FMEA in this browser yet</option>';
+  $('fmea-import').disabled = !list.length;
+  return list;
+}
+
+function excel() {
+  if (!last) return;
+  const { rows, meta } = last;
+  const used = rows.filter((r) => KEYS.some((k) => r[k]));
+  const sheet = reportSheet({ name: 'Control plan', title: `Control plan ${meta.planNo || ''} · ${meta.partNo || ''} ${meta.partName || ''}`.replace(/\s+·\s+$/, '').trim(), width: KEYS.length, landscape: true, blocks: [
+    { heading: 'Plan details', kv: META.map(([k, l]) => [l, meta[k] || '', 'text']) },
+    { heading: 'Control plan', columns: COLUMNS.map(([k, h, w]) => ({ header: h, width: w, fmt: 'wrap' })), rows: used.map((r) => KEYS.map((k) => r[k])), rowStyle: (row) => (row[6] ? 'warn' : null), highlightCols: [6] },
+    { text: 'Special characteristics are highlighted. Contents per IATF 16949:2016 Annex A. Built with the QMS Tools control plan builder.' },
+  ] });
+  download(writeXlsx([sheet], { title: 'Control plan' }), `control-plan-${(meta.partNo || 'part').replace(/[^\w-]+/g, '_')}-${today()}.xlsx`, XLSX_MIME);
+}
+
+$('form').addEventListener('input', run);
+$('form').addEventListener('change', run);
+$('add').addEventListener('click', () => { addRow(); run(); box.lastElementChild?.querySelector('input').focus(); });
+$('example').addEventListener('click', () => { setMeta(EX_META); loadRows(EXAMPLE, true); });
+$('reset').addEventListener('click', () => { setMeta({}); box.innerHTML = ''; addRow(); run(); });
+$('paste-add').addEventListener('click', () => { loadRows(parsePaste($('paste').value), false); $('paste').value = ''; });
+$('paste-replace').addEventListener('click', () => { loadRows(parsePaste($('paste').value), true); $('paste').value = ''; });
+$('fmea-import').addEventListener('click', () => {
+  const e = createWorkspace().history({ tool: 'fmea' }).find((x) => x.id === $('fmea-src').value);
+  if (!e) return;
+  const blankOnly = read().every((r) => KEYS.every((k) => !r[k]));
+  loadRows(fromFmea(e.inputs?.rows || [], { apOf: actionPriority }), blankOnly);
+  msg(out, `Added ${e.inputs?.rows?.length || 0} line(s) from "${e.title}". Reword each failure mode as the characteristic it controls.`, '');
+});
+$('xlsx').addEventListener('click', excel);
+$('print').addEventListener('click', () => window.print());
+$('save').addEventListener('click', () => {
+  if (!last) return;
+  const { rows, meta, counts } = last;
+  const res = createWorkspace().addEntry({ tool: 'controlplan', charId: null, title: `Control plan ${meta.planNo || meta.partNo || ''}`.trim(), summary: { lines: counts.lines, special: counts.special, gaps: counts.errors }, inputs: { meta, rows: rows.slice(0, 300) } });
+  $('saved').textContent = res.ok ? `Saved to your workspace at ${new Date().toLocaleTimeString()}.` : 'Your browser blocked saving (private mode or storage full).';
+});
+fmeaList();
+const study = new URLSearchParams(location.search).get('study');
+const saved = study && createWorkspace().history({ tool: 'controlplan' }).find((e) => e.id === study);
+if (saved) { setMeta(saved.inputs?.meta || {}); loadRows(saved.inputs?.rows || [], true); }
+else $('example').click();
+</script>
+</body>
+</html>

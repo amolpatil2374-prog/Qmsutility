@@ -81,7 +81,7 @@ function betacf(a, b, x) {
   }
   return h;
 }
-function ibeta(a, b, x) {
+export function ibeta(a, b, x) {
   if (x <= 0) return 0; if (x >= 1) return 1;
   const bt = Math.exp(logGamma(a + b) - logGamma(a) - logGamma(b) + a * Math.log(x) + b * Math.log(1 - x));
   return x < (a + 1) / (a + b + 2) ? (bt * betacf(a, b, x)) / a : 1 - (bt * betacf(b, a, 1 - x)) / b;

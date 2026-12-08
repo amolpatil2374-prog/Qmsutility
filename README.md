@@ -10,6 +10,16 @@ Separate from the Flow360 marketing site; nothing here touches www.flow360.tech.
 - `/8d-report-builder/` — D0–D8 form with local draft saving, Excel (.xlsx) and PDF output
 - `/excel-compare/` — compare two .xlsx/CSV files by key column, or find duplicate rows
 
+## QMS Tools Pro (free during launch)
+- `/pricing/`, `/pro/` (pass + branding, noindex), `/refund-policy/`
+- `/attribute-agreement-analysis/` and `/control-plan-builder/` are Pro tools
+- `src/lib/pro.js`: plan catalogue (approved prices), pass verification (ECDSA P-256), branding storage.
+  `LAUNCH_FREE` / `PAYMENTS_LIVE` switch the paywall and checkout.
+- `src/lib/pro-boot.js` (loaded on every page) applies branding to Excel (`setBrand` in xlsx.js) and the print header.
+- `worker/payments.js`: Razorpay order / verify / webhook / recover endpoints for the Worker.
+  Not deployed yet; needs secrets RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET,
+  PASS_PRIVATE_KEY and a KV binding ORDERS. Keys: `node scripts/make-pass-keys.mjs`.
+
 `src/lib/xlsx.js` is a small built-in .xlsx reader/writer (no third-party library), so files
 are parsed in the browser. Reading .xlsx needs `DecompressionStream` (current Chrome, Edge, Firefox, Safari 16.4+).
 

@@ -297,7 +297,16 @@ export function isoToSerial(iso) {
 //   widths?: number[], wrap?: boolean, merges?: string[], freezeRows?: number, autoFilter?: string,
 //   landscape?: boolean, rowHeights?: {[row]: pt}, charts?: [{ title, from: [col,row], to: [col,row],
 //   xRange, series: [{ name, range, color, marker?, dash? }], xTitle?, yTitle? }] }
-function sheetXml(sh, hasDrawing) {
+// Branding for Pro exports: { company, site, docNo, rev, preparedBy, approvedBy, logo: { png: Uint8Array, w, h } | null }.
+// Set by the page (src/lib/pro-boot.js) when Pro is active; null gives the standard QMS Tools footer.
+let ACTIVE_BRAND = null;
+export function setBrand(b) { ACTIVE_BRAND = b && (b.company || b.logo) ? b : null; }
+export function getBrand() { return ACTIVE_BRAND; }
+const footerText = (brand) => (brand && brand.company
+  ? `&amp;L&amp;8${xmlEscape(brand.company.replace(/&/g, '&&'))}${brand.docNo ? xmlEscape(` · ${brand.docNo}${brand.rev ? ` rev ${brand.rev}` : ''}`) : ''}&amp;R&amp;8Page &amp;P of &amp;N`
+  : '&amp;L&amp;8QMS Tools by Flow360 · qmstools.flow360.tech&amp;R&amp;8Page &amp;P of &amp;N');
+
+function sheetXml(sh, hasDrawing, brand = null) {
   const { rows, header = false, widths, wrap = false, styles: cellStyles, merges = [], autoFilter, rowHeights = {} } = sh;
   const freezeRows = sh.freezeRows ?? (header ? 1 : 0);
   const maxCols = rows.reduce((m, r) => Math.max(m, r.length), 0);
@@ -346,7 +355,7 @@ function sheetXml(sh, hasDrawing) {
     + (merges.length ? `<mergeCells count="${merges.length}">${merges.map((m) => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '')
     + '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>'
     + `<pageSetup paperSize="9" orientation="${sh.landscape ? 'landscape' : 'portrait'}" fitToWidth="1" fitToHeight="0"/>`
-    + '<headerFooter><oddFooter>&amp;L&amp;8QMS Tools by Flow360 · qmstools.flow360.tech&amp;R&amp;8Page &amp;P of &amp;N</oddFooter></headerFooter>'
+    + `<headerFooter><oddFooter>${footerText(brand)}</oddFooter></headerFooter>`
     + (hasDrawing ? '<drawing r:id="rId1"/>' : '')
     + '</worksheet>';
 }
@@ -395,34 +404,47 @@ function paretoXml(ch, ref) {
     + '</c:plotArea><c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart>'
     + '<c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln><a:noFill/></a:ln></c:spPr></c:chartSpace>';
 }
-function drawingXml(charts, firstChartNo) {
+function drawingXml(charts, firstChartNo, pic = null) {
+  const picXml = pic ? `<xdr:oneCellAnchor><xdr:from><xdr:col>${pic.col}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${pic.row}</xdr:row><xdr:rowOff>38100</xdr:rowOff></xdr:from><xdr:ext cx="${pic.cx}" cy="${pic.cy}"/>`
+    + `<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${charts.length + 2}" name="Logo"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip xmlns:r="${NS_R}" r:embed="${pic.rid}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>`
+    + `<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${pic.cx}" cy="${pic.cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>` : '';
   const anchors = charts.map((ch, i) => `<xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>${ch.from[0]}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${ch.from[1]}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>`
     + `<xdr:to><xdr:col>${ch.to[0]}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${ch.to[1]}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to>`
     + `<xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="${i + 2}" name="Chart ${firstChartNo + i}"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr>`
     + `<xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="${NS_C}"><c:chart xmlns:c="${NS_C}" xmlns:r="${NS_R}" r:id="rId${i + 1}"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor>`).join('');
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="${NS_A}">${anchors}</xdr:wsDr>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="${NS_A}">${anchors}${picXml}</xdr:wsDr>`;
 }
 
 const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const rels = (items) => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${items.map(([id, type, target]) => `<Relationship Id="${id}" Type="${REL}/${type}" Target="${target}"/>`).join('')}</Relationships>`;
 
-export function writeXlsx(sheets, { title = '', creator = 'QMS Tools by Flow360' } = {}) {
+export function writeXlsx(sheets, { title = '', creator = 'QMS Tools by Flow360', brand = ACTIVE_BRAND } = {}) {
   if (!sheets.length) throw new Error('At least one sheet is needed');
   const used = new Set();
   const named = sheets.map((s) => ({ ...s, name: safeSheetName(s.name, used) }));
   const files = [];
   const overrides = [];
-  let chartNo = 0, drawingNo = 0;
+  let chartNo = 0, drawingNo = 0, imageNo = 0;
   named.forEach((sh, i) => {
     const charts = sh.charts || [];
-    files.push({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml(sh, charts.length > 0) });
+    const logo = brand && brand.logo && sh.logoAt ? brand.logo : null;
+    files.push({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml(sh, charts.length > 0 || !!logo, brand) });
     overrides.push([`/xl/worksheets/sheet${i + 1}.xml`, 'application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml']);
-    if (!charts.length) return;
+    if (!charts.length && !logo) return;
     drawingNo++;
     files.push({ name: `xl/worksheets/_rels/sheet${i + 1}.xml.rels`, data: rels([['rId1', 'drawing', `../drawings/drawing${drawingNo}.xml`]]) });
-    files.push({ name: `xl/drawings/drawing${drawingNo}.xml`, data: drawingXml(charts, chartNo + 1) });
-    overrides.push([`/xl/drawings/drawing${drawingNo}.xml`, 'application/vnd.openxmlformats-officedocument.drawing+xml']);
     const drels = [];
+    let pic = null;
+    if (logo) {
+      imageNo++;
+      const rid = `rId${charts.length + 1}`;
+      drels.push([rid, 'image', `../media/image${imageNo}.png`]);
+      files.push({ name: `xl/media/image${imageNo}.png`, data: logo.png });
+      const px = 9525, hPx = 48, wPx = Math.min(220, Math.round((hPx * logo.w) / logo.h));
+      pic = { rid, col: sh.logoAt[0], row: sh.logoAt[1], cx: wPx * px, cy: Math.round((wPx * logo.h * px) / logo.w) };
+    }
+    files.push({ name: `xl/drawings/drawing${drawingNo}.xml`, data: drawingXml(charts, chartNo + 1, pic) });
+    overrides.push([`/xl/drawings/drawing${drawingNo}.xml`, 'application/vnd.openxmlformats-officedocument.drawing+xml']);
     charts.forEach((ch, k) => {
       chartNo++;
       drels.push([`rId${k + 1}`, 'chart', `../charts/chart${chartNo}.xml`]);
@@ -436,9 +458,9 @@ export function writeXlsx(sheets, { title = '', creator = 'QMS Tools by Flow360'
     ['/xl/styles.xml', 'application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml'],
     ['/docProps/core.xml', 'application/vnd.openxmlformats-package.core-properties+xml']);
   return zipStore([
-    { name: '[Content_Types].xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${overrides.map(([p, t]) => `<Override PartName="${p}" ContentType="${t}"/>`).join('')}</Types>` },
+    { name: '[Content_Types].xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${imageNo ? '<Default Extension="png" ContentType="image/png"/>' : ''}${overrides.map(([p, t]) => `<Override PartName="${p}" ContentType="${t}"/>`).join('')}</Types>` },
     { name: '_rels/.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>` },
-    { name: 'docProps/core.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xmlEscape(title || named[0].name)}</dc:title><dc:creator>${xmlEscape(creator)}</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created></cp:coreProperties>` },
+    { name: 'docProps/core.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xmlEscape(title || named[0].name)}</dc:title><dc:creator>${xmlEscape(brand && brand.company ? brand.company : creator)}</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created></cp:coreProperties>` },
     { name: 'xl/workbook.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${REL}"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${named.map((s, i) => `<sheet name="${xmlEscape(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets>${definedNames(named)}<calcPr calcId="191029"/></workbook>` },
     { name: 'xl/_rels/workbook.xml.rels', data: rels([...named.map((_, i) => [`rId${i + 1}`, 'worksheet', `worksheets/sheet${i + 1}.xml`]), [`rId${named.length + 1}`, 'styles', 'styles.xml']]) },
     { name: 'xl/styles.xml', data: STYLES_XML },
@@ -459,7 +481,11 @@ const absRef = (r) => r.split(':').map((p) => p.replace(/^([A-Z]+)(\d+)$/, '$$$1
 //   { heading, columns: [{ header, width?, fmt? }], rows: any[][], rowStyle?: (row, i) => 'good'|'bad'|'warn'|null, highlightCols?, totals?: any[] }
 //   { heading, text }   { chart: {...}, height?: rows } ] }
 export function reportSheet(spec) {
-  const blocks = spec.blocks || [];
+  const brand = spec.brand === undefined ? ACTIVE_BRAND : spec.brand;
+  const blocks = [...(spec.blocks || [])];
+  if (brand && (brand.preparedBy || brand.approvedBy || brand.company)) {
+    blocks.push({ heading: 'Approval', kv: [['Prepared by', brand.preparedBy || '', 'text'], ['Approved by', brand.approvedBy || '', 'text'], ['Date', '', 'text'], ['Signature', '', 'text']] });
+  }
   const tableCols = blocks.filter((b) => b.columns).reduce((m, b) => Math.max(m, b.columns.length), 0);
   const width = Math.max(spec.width || 0, tableCols, 2);
   const rows = [], styles = [], merges = [], rowHeights = {}, charts = [], refs = {};
@@ -469,8 +495,16 @@ export function reportSheet(spec) {
     rows.push(r); styles.push(new Array(width).fill(style));
     if (width > 1) merges.push(`A${rows.length}:${colName(width - 1)}${rows.length}`);
   };
-  fullRow(spec.title, S.title); rowHeights[0] = 30;
-  fullRow(spec.subtitle || `Created ${new Date().toISOString().slice(0, 10)} with QMS Tools by Flow360 (qmstools.flow360.tech)`, S.subtitle);
+  let logoAt = null;
+  if (brand) {
+    fullRow([brand.company, brand.site].filter(Boolean).join(' · '), S.section); rowHeights[0] = 42;
+    if (brand.logo) logoAt = [Math.max(1, width - 2), 0];
+  }
+  fullRow(spec.title, S.title); rowHeights[rows.length - 1] = 30;
+  const made = new Date().toISOString().slice(0, 10);
+  fullRow(brand
+    ? [brand.docNo && `Document ${brand.docNo}`, brand.rev && `Rev ${brand.rev}`, `Date ${made}`, spec.subtitle].filter(Boolean).join(' · ')
+    : spec.subtitle || `Created ${made} with QMS Tools by Flow360 (qmstools.flow360.tech)`, S.subtitle);
   const blank = () => { rows.push([]); styles.push([]); };
   let firstTableHeader = null;
   for (const b of blocks) {
@@ -510,7 +544,7 @@ export function reportSheet(spec) {
   }
   rows.push([]); styles.push([]);
   rows.push(['Results are for information. Check important figures against your own procedures.']); styles.push([S.note]);
-  return { name: spec.name, rows, styles, merges, rowHeights, charts, refs, widths: widths.map((w) => w || 14), landscape: spec.landscape ?? width > 6, freezeRows: 0 };
+  return { name: spec.name, rows, styles, merges, rowHeights, charts, refs, logoAt, widths: widths.map((w) => w || 14), landscape: spec.landscape ?? width > 6, freezeRows: 0 };
 }
 
 // Builds a report whose formulas refer to its own cells: build(refs) is called once to learn where
