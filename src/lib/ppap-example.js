@@ -1,0 +1,9 @@
+// Illustrative PPAP submission for the PPAP pack page (not real customer data).
+import { ELEMENTS } from './ppap.js';
+export const EXAMPLE_META = { partNo: '4471', partName: 'Output shaft', drawRev: 'C', customer: 'Example customer', org: 'Machining line 2', reason: 'New part', level: '3', due: '' };
+const NOT_REQUIRED = new Set(['Design records', 'Design FMEA', 'Customer engineering approval']);
+const OPEN = { 'Appearance approval report': 'Not applicable', 'Material and performance test results': 'In progress', 'Checking aids': 'In progress', 'Part submission warrant': 'Not started' };
+export function exampleElements() {
+  return ELEMENTS.map((name) => ({ name, required: !NOT_REQUIRED.has(name) && OPEN[name] !== 'Not applicable', status: OPEN[name] || (NOT_REQUIRED.has(name) ? 'Not applicable' : 'Complete'), owner: OPEN[name] && OPEN[name] !== 'Not applicable' ? 'Quality' : '', note: '' }));
+}
+export const EXAMPLE_DIMS = 'No\tDescription\tNominal\tLSL\tUSL\tPart 1\tPart 2\tPart 3\tPart 4\tPart 5\tPart 6\tPart 7\tPart 8\tPart 9\tPart 10\tPart 11\tPart 12\tPart 13\tPart 14\tPart 15\tPart 16\tPart 17\tPart 18\tPart 19\tPart 20\tPart 21\tPart 22\tPart 23\tPart 24\tPart 25\tPart 26\tPart 27\tPart 28\tPart 29\tPart 30\n1\tOverall length\t152\t151.5\t152.5\t152.08\t151.96\t152.53\t152.11\t152.02\n2\tBearing seat Ø\t25\t24.99\t25.01\t25.0004\t25.0022\t25.0005\t25.0003\t24.9988\t25.0005\t25.0036\t25.002\t25.0034\t25.0016\t25.0019\t25.0015\t24.9971\t25.003\t25.0022\t25.0022\t24.9971\t24.9969\t24.9989\t24.9999\t25.0017\t25.0009\t25.0022\t24.9995\t25.0017\t25.0019\t24.9995\t25.005\t25.0023\t25.0038\n3\tThread M12x1.5-6g pitch Ø\t11.026\t10.994\t11.026\t11.012\t11.008\t11.015\t11.01\t11.019\n4\tKeyway width\t4\t3.97\t4.0\t3.985\t3.988\t3.982\t3.99\t3.986\n5\tRunout to datum A\t\t\t0.02\t0.008\t0.011\t0.006\t0.012\t0.009\n6\tSurface roughness Ra (µm)\t\t\t0.8\t0.42\t0.51\t0.47\t0.39\t0.55';

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PPAP Pack Builder: Checklist, Dimensions, Ppk</title>
+<meta name="description" content="Track all 18 PPAP elements, check dimensional results against tolerance, get Ppk for initial process studies and export one Excel submission workbook.">
+<link rel="canonical" href="https://qmstools.flow360.tech/ppap-pack/">
+<meta property="og:title" content="PPAP Pack Builder: Checklist, Dimensions, Ppk">
+<meta property="og:description" content="18-element PPAP checklist, dimensional results and initial process studies in one Excel workbook. Runs in your browser.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PPAP Pack Builder","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"url":"https://qmstools.flow360.tech/ppap-pack/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / Planning</div>
+  <h1>PPAP pack builder</h1>
+  <p class="lead">Plan and check a production part approval submission: which of the 18 elements are done, whether every dimension is in tolerance, and whether the initial process studies reach the usual Ppk target.</p>
+</div></div>
+
+<main class="container">
+<div class="pro-note" data-pro-gate hidden></div>
+<div class="card tool overlap vertical" data-tool="ppap-pack">
+  <form class="inputs" id="form" novalidate autocomplete="off">
+    <p class="panel-title">1. Submission</p>
+    <div class="ppap-meta">
+      <div class="field"><label for="m-partNo">Part number</label><input id="m-partNo" data-m="partNo" type="text" maxlength="60"></div>
+      <div class="field"><label for="m-partName">Part name</label><input id="m-partName" data-m="partName" type="text" maxlength="80"></div>
+      <div class="field"><label for="m-drawRev">Drawing / change level</label><input id="m-drawRev" data-m="drawRev" type="text" maxlength="40"></div>
+      <div class="field"><label for="m-customer">Customer</label><input id="m-customer" data-m="customer" type="text" maxlength="80"></div>
+      <div class="field"><label for="m-org">Supplier / plant</label><input id="m-org" data-m="org" type="text" maxlength="80"></div>
+      <div class="field"><label for="m-reason">Reason for submission</label><select id="m-reason" data-m="reason" class="select"><option>New part</option><option>Engineering change</option><option>Tooling moved, replaced or refurbished</option><option>Process or material change</option><option>New sub-supplier</option><option>Production at a new site</option><option>Tooling unused for 12 months or more</option><option>Correction of a discrepancy</option><option>Other</option></select></div>
+      <div class="field"><label for="m-level">Submission level</label><select id="m-level" data-m="level" class="select"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select><span class="hint">Your customer sets the level and what each level needs.</span></div>
+      <div class="field"><label for="m-due">Submission due</label><input id="m-due" data-m="due" type="date"></div>
+    </div>
+
+    <p class="panel-title" style="margin-top:18px">2. Elements</p>
+    <div class="actions" style="margin:0 0 8px"><button type="button" class="btn small" id="link">Link studies saved in my workspace</button></div>
+    <div class="table-scroll"><table class="data compact el-table"><thead><tr><th>#</th><th>Element</th><th>Required</th><th>Status</th><th>Owner</th><th>Note / evidence</th></tr></thead><tbody id="els"></tbody></table></div>
+
+    <p class="panel-title" style="margin-top:18px">3. Dimensional results</p>
+    <div class="field">
+      <label for="dims">Paste from Excel</label>
+      <textarea id="dims" rows="6" spellcheck="false" wrap="off" placeholder="No&#9;Description&#9;Nominal&#9;LSL&#9;USL&#9;Part 1&#9;Part 2&#9;Part 3"></textarea>
+      <span class="hint">One row per characteristic on the drawing: number, description, nominal, lower and upper limit (leave one blank for a one-sided limit), then the measured values. With 25 or more values, Ppk is calculated for the initial process study. <span id="parsed"></span></span>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" id="example">Load example</button>
+      <button type="button" class="btn" id="reset"><!--ICON:reset-->Clear</button>
+    </div>
+  </form>
+
+  <div class="outputs" aria-live="polite">
+    <p class="panel-title">4. Readiness</p>
+    <div class="result-hero"><div><div class="label">Ready to submit?</div><div class="value" id="r-ready">–</div></div><div style="text-align:right"><div class="label">Required elements complete</div><div class="value" style="font-size:1.25rem" id="r-els">–</div></div></div>
+    <div class="kpis">
+      <div class="kpi"><div class="value" id="r-dims">–</div><div class="label">Characteristics OK</div></div>
+      <div class="kpi"><div class="value bad" id="r-ng">–</div><div class="label">Not OK</div></div>
+      <div class="kpi"><div class="value" id="r-studies">–</div><div class="label">Studies below Ppk 1.33</div></div>
+    </div>
+    <div class="table-scroll"><table class="data compact"><thead><tr><th>No</th><th>Description</th><th class="num">LSL</th><th class="num">USL</th><th class="num">n</th><th class="num">Min</th><th class="num">Max</th><th>Result</th><th class="num">Ppk</th><th>Study</th></tr></thead><tbody id="dtbl"></tbody></table></div>
+    <ul class="cp-issues" id="open"></ul>
+    <div class="alert" id="msg" role="status"></div>
+    <div class="actions" style="margin-top:14px">
+      <button type="button" class="btn primary" id="xlsx" data-pro-only><!--ICON:table-->Download PPAP workbook</button>
+      <button type="button" class="btn" id="save">Save to workspace</button>
+      <button type="button" class="btn" id="print"><!--ICON:print-->Print / save PDF</button>
+    </div>
+    <p class="saved" id="saved"></p>
+  </div>
+</div>
+
+<section class="block guide">
+  <div class="prose">
+    <h2>How to use this tool</h2>
+    <ol class="steps">
+      <li><strong>Enter the part and submission details.</strong> Your customer's requirements decide the level and which elements are needed.</li>
+      <li><strong>Untick the elements your customer does not need</strong> for this submission, then set a status and owner for the rest. <em>Link studies</em> adds the FMEA, control plan, gauge studies and Cpk studies you saved in this browser as evidence notes.</li>
+      <li><strong>Paste the dimensional results</strong>: every characteristic on the drawing, with the measured values from your sample parts.</li>
+      <li><strong>Fix what is red</strong>: any dimension out of tolerance, or a study with Ppk under 1.33, must be resolved or agreed with the customer before you submit.</li>
+      <li><strong>Download the workbook</strong>: submission summary, element checklist, dimensional results and initial process studies on separate sheets.</li>
+    </ol>
+
+    <h2 data-section="formula">Formula</h2>
+    <pre class="formula">Dimensional result   OK if every measured value is within LSL ≤ x ≤ USL, otherwise NOT OK
+Initial process study (25 or more values of one characteristic)
+  Ppk = min(USL − x̄, x̄ − LSL) ÷ 3s        s = overall sample standard deviation
+  Ppk > 1.67           meets the usual acceptance criterion
+  1.33 ≤ Ppk ≤ 1.67    may be acceptable: contact the customer
+  Ppk < 1.33           does not meet it: improve the process or agree a control plan with the customer
+Ready to submit = every required element complete, every dimension OK, no study below 1.33</pre>
+
+    <h2 data-section="example">Worked example</h2>
+    <p>Press <em>Load example</em> for a level 3 submission of an output shaft. Fourteen elements are required, and 11 are complete: test results and checking aids are in progress, and the warrant is not started. Six characteristics were measured on 5 parts; the bearing seat diameter (Ø25.000 ± 0.010 mm) was also measured on 30 parts for the initial process study.</p>
+    <p>The overall length has one part at 152.53 mm against a 152.50 mm upper limit, so that characteristic is NOT OK and the pack is not ready. For the bearing seat, the 30 values have a mean of 25.00108 mm and a standard deviation of 0.001994 mm. So Ppk = (25.010 − 25.00108) ÷ (3 × 0.001994) = 1.49. That is between 1.33 and 1.67, so it may be acceptable, and should be agreed with the customer.</p>
+
+    <h2 data-section="sources">Sources</h2>
+    <ul class="sources">
+      <li>PPAP elements, submission levels and initial process study criteria: AIAG, <em>Production Part Approval Process (PPAP)</em>, 4th edition (2006), and <a href="https://www.aiag.org/quality/quality-core-tools/ppap" rel="nofollow">AIAG, PPAP core tool overview</a>.</li>
+      <li>Ppk and the sample standard deviation: <a href="https://itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm" rel="nofollow">NIST/SEMATECH e-Handbook, 6.1.6, "What is process capability?"</a>.</li>
+    </ul>
+  </div>
+  <aside class="side">
+    <div class="card guide-card" style="margin-bottom:16px">
+      <h3>Read the guide</h3>
+      <p><a href="/guides/process-capability/">Process capability explained</a>: Cp, Cpk, Pp and Ppk, and what PPAP studies need.</p>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h3>QMS Tools Pro</h3>
+      <p>Branded Excel and PDF reports with your logo, plus advanced tools. <a href="/pricing/">See plans</a>.</p>
+    </div>
+    <div class="card">
+      <h3>Related tools</h3>
+      <ul><li><a href="/control-plan-builder/">Control plan builder</a></li><li><a href="/fmea-rpn-calculator/">FMEA and Action Priority</a></li><li><a href="/cpk-calculator/">Cp / Cpk calculator</a></li><li><a href="/gauge-rr-calculator/">Gauge R&amp;R calculator</a></li><li><a href="/spc-dashboard/">SPC dashboard</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+<script type="module">
+import { ELEMENTS, STATUSES, parseDimensional, analyseDimensional, readiness } from '/assets/js/lib/ppap.js';
+import { EXAMPLE_DIMS, EXAMPLE_META, exampleElements } from '/assets/js/lib/ppap-example.js';
+import { writeXlsx, reportSheet, XLSX_MIME } from '/assets/js/lib/xlsx.js';
+import { $, esc, download, msg, today } from '/assets/js/lib/ui.js';
+import { createWorkspace } from '/assets/js/lib/workspace.js';
+
+const out = $('msg');
+let last = null;
+const STUDY = { meets: ['Meets (> 1.67)', 'good'], conditional: ['Ask customer (1.33–1.67)', 'warn'], fails: ['Below 1.33', 'bad'] };
+const LINKS = { 'Process FMEA': ['fmea'], 'Control plan': ['controlplan'], 'Measurement system analysis studies': ['grr', 'attribute'], 'Initial process studies': ['cpk'] };
+
+$('els').innerHTML = ELEMENTS.map((e, i) => `<tr data-i="${i}"><td>${i + 1}</td><td>${esc(e)}</td><td><input type="checkbox" data-f="required" aria-label="${esc(e)} required" checked></td><td><select data-f="status" aria-label="${esc(e)} status">${STATUSES.map((s) => `<option>${s}</option>`).join('')}</select></td><td><input data-f="owner" type="text" maxlength="40" aria-label="${esc(e)} owner"></td><td><input data-f="note" type="text" maxlength="300" aria-label="${esc(e)} note"></td></tr>`).join('');
+const readEls = () => [...$('els').children].map((tr, i) => ({ name: ELEMENTS[i], required: tr.querySelector('[data-f=required]').checked, status: tr.querySelector('[data-f=status]').value, owner: tr.querySelector('[data-f=owner]').value.trim(), note: tr.querySelector('[data-f=note]').value.trim() }));
+const setEls = (list) => [...$('els').children].forEach((tr, i) => { const e = list[i] || {}; tr.querySelector('[data-f=required]').checked = e.required !== false; tr.querySelector('[data-f=status]').value = e.status || 'Not started'; tr.querySelector('[data-f=owner]').value = e.owner || ''; tr.querySelector('[data-f=note]').value = e.note || ''; });
+const readMeta = () => Object.fromEntries([...document.querySelectorAll('[data-m]')].map((i) => [i.dataset.m, i.value.trim()]));
+const setMeta = (m) => document.querySelectorAll('[data-m]').forEach((i) => { i.value = m[i.dataset.m] ?? (i.dataset.m === 'level' ? '3' : i.tagName === 'SELECT' ? i.options[0].value : ''); });
+const f = (x, d = 3) => (x === null || x === undefined || !Number.isFinite(x) ? '–' : x.toFixed(d));
+
+function run() {
+  const els = readEls(), meta = readMeta();
+  const p = parseDimensional($('dims').value);
+  $('parsed').textContent = p.rows.length ? `${p.rows.length} characteristic(s) read.` : '';
+  const dims = analyseDimensional(p.rows);
+  const r = readiness(els, dims);
+  $('r-ready').textContent = r.ready ? 'Yes' : 'Not yet'; $('r-ready').className = 'value ' + (r.ready ? 'good' : '');
+  $('r-els').textContent = `${r.complete} of ${r.required}`;
+  $('r-dims').textContent = dims.length ? `${dims.length - r.dimsNg} of ${dims.length}` : '–'; $('r-ng').textContent = dims.length ? r.dimsNg : '–'; $('r-studies').textContent = dims.some((d) => d.study) ? r.studiesFailing : '–';
+  $('dtbl').innerHTML = dims.map((d) => `<tr><td>${esc(d.charNo)}</td><td>${esc(d.desc)}</td><td class="num">${d.lsl ?? '–'}</td><td class="num">${d.usl ?? '–'}</td><td class="num">${d.n}</td><td class="num${d.lsl !== null && d.min < d.lsl ? ' bad' : ''}">${d.min}</td><td class="num${d.usl !== null && d.max > d.usl ? ' bad' : ''}">${d.max}</td><td>${d.result === 'OK' ? '<span class="chip good">OK</span>' : '<span class="chip bad">NOT OK</span>'}</td><td class="num">${f(d.ppk, 2)}</td><td>${d.study ? `<span class="chip ${STUDY[d.study][1]}">${STUDY[d.study][0]}</span>` : ''}</td></tr>`).join('') || '<tr><td colspan="10" class="muted">Paste dimensional results to check them.</td></tr>';
+  const open = els.filter((e) => e.required && !['Complete', 'Not applicable'].includes(e.status));
+  $('open').innerHTML = [...dims.filter((d) => d.result !== 'OK').map((d) => `<li class="error"><strong>${esc(d.charNo)} ${esc(d.desc)}:</strong> ${d.outOfSpec} value(s) out of tolerance.</li>`),
+    ...dims.filter((d) => d.study === 'fails').map((d) => `<li class="error"><strong>${esc(d.charNo)} ${esc(d.desc)}:</strong> Ppk ${f(d.ppk, 2)} is below 1.33.</li>`),
+    ...open.map((e) => `<li class="warn"><strong>${esc(e.name)}:</strong> ${esc(e.status.toLowerCase())}${e.owner ? `, ${esc(e.owner)}` : ''}.</li>`)].join('');
+  msg(out, p.errors.join('. '), p.errors.length ? 'err' : '');
+  last = { els, meta, dims, r };
+}
+
+function excel() {
+  if (!last) return;
+  const { els, meta, dims, r } = last;
+  const title = `PPAP ${meta.partNo || ''} ${meta.partName || ''}`.trim();
+  const summary = reportSheet({ name: 'Summary', title, width: 6, blocks: [
+    { heading: 'Submission', kv: [['Part number', meta.partNo, 'text'], ['Part name', meta.partName, 'text'], ['Drawing / change level', meta.drawRev, 'text'], ['Customer', meta.customer, 'text'], ['Supplier / plant', meta.org, 'text'], ['Reason for submission', meta.reason, 'text'], ['Submission level', meta.level, 'text'], ['Submission due', meta.due, 'text']] },
+    { heading: 'Readiness', kv: [['Required elements complete', `${r.complete} of ${r.required}`, 'text'], ['Characteristics OK', dims.length ? `${dims.length - r.dimsNg} of ${dims.length}` : 'not entered', 'text'], ['Studies below Ppk 1.33', r.studiesFailing, 'int'], ['Ready to submit', r.ready ? 'Yes' : 'Not yet', 'text', null]] },
+    { heading: 'Declaration', text: 'The samples in this submission were made from production tooling and processes at the production rate, and the results meet the drawing and specification requirements except where noted. Sign below when the pack is complete.' },
+  ] });
+  const elements = reportSheet({ name: 'Elements', title: `${title}: element checklist`, width: 6, blocks: [
+    { heading: 'Elements', columns: [{ header: '#', fmt: 'int', width: 5 }, { header: 'Element', width: 38 }, { header: 'Required', width: 10 }, { header: 'Status', width: 14 }, { header: 'Owner', width: 16 }, { header: 'Note / evidence', width: 44, fmt: 'wrap' }],
+      rows: els.map((e, i) => [i + 1, e.name, e.required ? 'Yes' : 'No', e.status, e.owner, e.note]), rowStyle: (row) => (row[2] === 'Yes' ? ({ Complete: 'good', 'Not started': 'bad', 'In progress': 'warn' })[row[3]] ?? null : null), highlightCols: [3] },
+  ] });
+  const maxN = Math.max(0, ...dims.map((d) => d.n));
+  const dimSheet = reportSheet({ name: 'Dimensional results', title: `${title}: dimensional results`, width: 8, landscape: true, blocks: [
+    { heading: 'Results', columns: [{ header: 'No', width: 6 }, { header: 'Description', width: 26 }, { header: 'Nominal', fmt: 'dec4', width: 10 }, { header: 'LSL', fmt: 'dec4', width: 10 }, { header: 'USL', fmt: 'dec4', width: 10 }, { header: 'Min', fmt: 'dec4', width: 10 }, { header: 'Max', fmt: 'dec4', width: 10 }, { header: 'Result', width: 9 }, ...Array.from({ length: Math.min(maxN, 10) }, (_, k) => ({ header: `Part ${k + 1}`, fmt: 'dec4', width: 9 }))],
+      rows: dims.map((d) => [d.charNo, d.desc, d.nominal ?? '', d.lsl ?? '', d.usl ?? '', d.min, d.max, d.result, ...d.values.slice(0, 10)]), rowStyle: (row) => (row[7] === 'OK' ? null : 'bad'), highlightCols: [7] },
+  ] });
+  const studies = dims.filter((d) => d.ppk !== null);
+  const sheets = [summary, elements, dimSheet];
+  if (studies.length) sheets.push(reportSheet({ name: 'Process studies', title: `${title}: initial process studies`, width: 7, blocks: [
+    { heading: 'Initial process studies', columns: [{ header: 'No', width: 6 }, { header: 'Description', width: 26 }, { header: 'n', fmt: 'int', width: 6 }, { header: 'Ppk', fmt: 'dec2', width: 8 }, { header: 'Cpk (moving range)', fmt: 'dec2', width: 18 }, { header: 'Verdict', width: 26 }],
+      rows: studies.map((d) => [d.charNo, d.desc, d.n, d.ppk, d.cpk ?? '', STUDY[d.study][0]]), rowStyle: (row) => (row[3] > 1.67 ? 'good' : row[3] >= 1.33 ? 'warn' : 'bad'), highlightCols: [5] },
+    { text: 'Ppk > 1.67 meets the usual acceptance criterion; 1.33–1.67 may be acceptable (contact the customer); < 1.33 does not (AIAG PPAP 4th ed.).' },
+  ] }));
+  download(writeXlsx(sheets, { title }), `ppap-${(meta.partNo || 'part').replace(/[^\w-]+/g, '_')}-${today()}.xlsx`, XLSX_MIME);
+}
+
+$('form').addEventListener('input', run);
+$('form').addEventListener('change', run);
+$('link').addEventListener('click', () => {
+  const ws = createWorkspace();
+  let n = 0;
+  [...$('els').children].forEach((tr, i) => {
+    const tools = LINKS[ELEMENTS[i]];
+    if (!tools) return;
+    const found = tools.flatMap((t) => ws.history({ tool: t })).slice(0, 4);
+    if (!found.length) return;
+    const note = tr.querySelector('[data-f=note]');
+    note.value = [note.value, ...found.map((e) => `${e.title || e.tool} (${(e.at || '').slice(0, 10)})`)].filter(Boolean).join('; ').slice(0, 300);
+    n += found.length;
+  });
+  run();
+  msg(out, n ? `Linked ${n} saved stud${n === 1 ? 'y' : 'ies'} as evidence notes.` : 'No FMEA, control plan, gauge or Cpk studies are saved in this browser yet.', n ? '' : 'warn');
+});
+$('example').addEventListener('click', () => { setMeta(EXAMPLE_META); setEls(exampleElements()); $('dims').value = EXAMPLE_DIMS; run(); });
+$('reset').addEventListener('click', () => { setMeta({}); setEls([]); $('dims').value = ''; run(); });
+$('xlsx').addEventListener('click', excel);
+$('print').addEventListener('click', () => window.print());
+$('save').addEventListener('click', () => {
+  if (!last) return;
+  const { meta, els, r } = last;
+  const res = createWorkspace().addEntry({ tool: 'ppap', charId: null, title: `PPAP ${meta.partNo || meta.partName || ''}`.trim(), summary: { complete: r.complete, required: r.required, dimsNg: r.dimsNg, ready: r.ready }, inputs: { meta, els, dims: $('dims').value.slice(0, 100000) } });
+  $('saved').textContent = res.ok ? `Saved to your workspace at ${new Date().toLocaleTimeString()}.` : 'Your browser blocked saving (private mode or storage full).';
+});
+const study = new URLSearchParams(location.search).get('study');
+const saved = study && createWorkspace().history({ tool: 'ppap' }).find((e) => e.id === study);
+if (saved) { setMeta(saved.inputs?.meta || {}); setEls(saved.inputs?.els || []); $('dims').value = saved.inputs?.dims || ''; run(); }
+else $('example').click();
+</script>
+</body>
+</html>

@@ -71,6 +71,9 @@ expected PPM       = (both fractions added) × 1,000,000</pre>
     <h2 id="targets">What value is good enough?</h2>
     <p>NIST calls Cpk = 0.67 "not a good process" and says it would like Cpk to be at least 1.0. In practice, the minimum comes from your customer. Many manufacturing customers ask for higher values for new processes than for running ones, and specific characteristics often need more. Use the figure in your customer's quality manual or PPAP requirements, and state which index (Cpk or Ppk) and which sigma you reported.</p>
 
+    <h2 id="ppap">Capability in a PPAP submission</h2>
+    <p>For a new part, the initial process study is usually reported as Ppk from at least 25 values, because a new process has no long history to estimate within-subgroup variation. The AIAG PPAP manual's usual criterion is Ppk above 1.67. From 1.33 to 1.67 may be acceptable after agreement with the customer, and below 1.33 does not meet it. The <a href="/ppap-pack/">PPAP pack builder</a> calculates Ppk for each characteristic with enough values and shows where the pack stands.</p>
+
     <h2 id="before">Before you calculate</h2>
     <ol>
       <li><strong>Check the measurement system.</strong> Gauge variation inflates sigma and lowers every index. A gauge study comes first.</li>
