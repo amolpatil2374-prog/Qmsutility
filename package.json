@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Free browser-only quality engineering calculators for qmstools.flow360.tech",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13"
   },
   "scripts": {
     "build": "node scripts/build.mjs",

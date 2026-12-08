@@ -1,0 +1,37 @@
+// Cloudflare Worker `qmsutility` (serves https://qmstools.flow360.tech). Workers Builds reads this
+// file on every deploy of main: build command `npm run build`, deploy command `npx wrangler deploy`.
+// Everything here is on the free plan. Secrets (GOOGLE_CLIENT_SECRET, payment keys) are added in the
+// Cloudflare dashboard, never here.
+{
+  "name": "qmsutility",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "routes": [{ "pattern": "qmstools.flow360.tech", "custom_domain": true }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "qmstools",
+      "database_id": "PASTE_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Encrypted Pro file vault. Uncomment once the R2 bucket `qmstools-files` exists.
+  // "r2_buckets": [{ "binding": "FILES", "bucket_name": "qmstools-files" }],
+  "vars": {
+    "GOOGLE_CLIENT_ID": "",
+    "PAYMENTS_LIVE": "0",
+    "FILES_OPEN": "1",
+    "FILE_MAX_MB": "25",
+    "FILE_QUOTA_MB": "100",
+    "FILE_TOTAL_CAP_MB": "9000"
+  },
+  // Daily clean-up at 02:00 India time: expired sessions, accounts unused for 12 months, old logs.
+  "triggers": { "crons": ["30 20 * * *"] },
+  "observability": { "enabled": false }
+}

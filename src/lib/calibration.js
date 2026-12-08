@@ -1,4 +1,4 @@
-// Calibration due-date register. Kept only in this browser (localStorage); nothing is uploaded.
+// Calibration due-date register. Kept in this browser (localStorage); synced to the account only for signed-in users (src/lib/sync.js).
 // Due date = last calibration date + interval. Month intervals land on the same day of the month, like
 // Excel's EDATE; when that day does not exist, the last day of the month is used (31 Jan + 1 month = 28/29 Feb).
 

@@ -7,12 +7,18 @@
 //   /api/verify   { razorpay_order_id, razorpay_payment_id, razorpay_signature } -> { pass, plan, exp }
 //   /api/webhook  Razorpay webhook (payment.captured / order.paid), signature in X-Razorpay-Signature
 //   /api/recover  { orderId, paymentId }                       -> the pass issued for that order
-// Anything else is served from static assets (env.ASSETS).
+// worker/index.js mounts these routes only when the variable PAYMENTS_LIVE is "1".
 //
 // Secrets (Cloudflare Worker secrets, never in the repo): RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET,
 // RAZORPAY_WEBHOOK_SECRET, PASS_PRIVATE_KEY (JWK JSON from scripts/make-pass-keys.mjs).
-// KV namespace binding: ORDERS. Stored per order: plan, expiry, pass, time. No card, UPI or personal data.
+// Order store: the D1 database (binding DB, table orders), or a KV namespace bound as ORDERS.
+// Stored per order: plan, expiry, pass, time. No card, UPI or bank data.
+//
+// Accounts: when accounts are on (D1 + Google sign-in), buying needs a signed-in user. The user id
+// goes into the Razorpay order notes at /api/order (server side, so it cannot be changed by the
+// buyer), and a verified payment records a Pro entitlement and a receipt on that account.
 import { PLANS, planById, signPass, expiryFor } from '../src/lib/pro.js';
+import { currentUser, accountsEnabled } from './auth.js';
 
 const API = 'https://api.razorpay.com/v1';
 const enc = new TextEncoder();
@@ -68,18 +74,44 @@ async function razorpay(env, path, init = {}, fetchImpl = fetch) {
   return res.json();
 }
 
+/** Where issued passes are kept: KV (ORDERS) if bound, else the D1 table `orders`. */
+function orderStore(env) {
+  if (env.ORDERS) return { get: (id) => env.ORDERS.get(`order:${id}`, 'json'), put: (id, rec) => env.ORDERS.put(`order:${id}`, JSON.stringify(rec)) };
+  return {
+    get: async (id) => { const r = await env.DB.prepare('SELECT plan, exp, pass, issued FROM orders WHERE order_id = ?').bind(id).first(); return r || null; },
+    put: (id, rec) => env.DB.prepare('INSERT OR IGNORE INTO orders (order_id, plan, exp, pass, issued) VALUES (?, ?, ?, ?, ?)').bind(id, rec.plan, rec.exp, rec.pass, rec.issued).run(),
+  };
+}
+
+/** Records the Pro plan and a receipt on the buyer's account. Idempotent on order id. */
+export async function recordOnAccount(env, order, record, paymentId) {
+  const userId = order?.notes?.user;
+  if (!env.DB || !userId || !/^u_[\w-]+$/.test(userId)) return false;
+  const plan = planById(record.plan);
+  const day = record.issued.slice(0, 10);
+  await env.DB.batch([
+    env.DB.prepare('INSERT OR IGNORE INTO entitlements (id, user_id, plan, starts, exp, seats, source, order_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(`e_${order.id}`, userId, record.plan, day, record.exp, plan.seats, 'razorpay', order.id, record.issued),
+    env.DB.prepare('INSERT OR IGNORE INTO receipts (id, receipt_no, user_id, order_id, payment_id, plan, currency, amount_minor, status, issued_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(`r_${order.id}`, `QT-${day.replace(/-/g, '')}-${shortRef(order.id).toUpperCase()}`, userId, order.id, paymentId || null, record.plan, order.currency, order.amount, 'paid', record.issued),
+  ]);
+  return true;
+}
+
 /** Issue the pass for a paid order once; later calls return the same pass (idempotent on order id). */
 export async function issueOnce(env, orderId, planId, now = new Date()) {
-  const key = `order:${orderId}`;
-  const existing = await env.ORDERS.get(key, 'json');
+  const store = orderStore(env);
+  const existing = await store.get(orderId);
   if (existing) return existing;
   const plan = planById(planId);
   const exp = expiryFor(planId, now);
   const pass = await signPass({ v: 1, plan: planId, exp, ref: shortRef(orderId), seats: plan.seats }, JSON.parse(env.PASS_PRIVATE_KEY));
   const record = { plan: planId, exp, pass, issued: now.toISOString() };
-  await env.ORDERS.put(key, JSON.stringify(record));
-  return record;
+  await store.put(orderId, record);
+  return (await store.get(orderId)) || record;
 }
+
+export const PAYMENT_ROUTES = ['/api/order', '/api/verify', '/api/webhook', '/api/recover'];
 
 export async function handle(request, env, { fetchImpl = fetch, now = () => new Date() } = {}) {
   const url = new URL(request.url);
@@ -90,7 +122,13 @@ export async function handle(request, env, { fetchImpl = fetch, now = () => new 
       const { plan, currency } = await request.json();
       const price = priceFor(plan, currency);
       if (!price) return json({ error: 'Unknown plan or currency' }, 400);
-      const order = await razorpay(env, '/orders', { method: 'POST', body: JSON.stringify({ ...price, receipt: `qt_${Date.now()}`, notes: { plan } }) }, fetchImpl);
+      const notes = { plan };
+      if (accountsEnabled(env)) {
+        const user = await currentUser(request, env, now());
+        if (!user) return json({ error: 'Please sign in first, so your Pro plan is saved to your account.', signIn: true }, 401);
+        notes.user = user.id;
+      }
+      const order = await razorpay(env, '/orders', { method: 'POST', body: JSON.stringify({ ...price, receipt: `qt_${Date.now()}`, notes }) }, fetchImpl);
       return json({ orderId: order.id, amount: order.amount, currency: order.currency, keyId: env.RAZORPAY_KEY_ID, plan });
     }
     if (url.pathname === '/api/verify') {
@@ -100,6 +138,7 @@ export async function handle(request, env, { fetchImpl = fetch, now = () => new 
       const chk = checkOrder(order);
       if (!chk.ok) return json({ error: chk.error }, 402);
       const rec = await issueOnce(env, order.id, chk.plan, now());
+      await recordOnAccount(env, order, rec, b.razorpay_payment_id);
       return json({ pass: rec.pass, plan: rec.plan, exp: rec.exp, orderId: order.id });
     }
     if (url.pathname === '/api/webhook') {
@@ -111,7 +150,8 @@ export async function handle(request, env, { fetchImpl = fetch, now = () => new 
       const order = await razorpay(env, `/orders/${encodeURIComponent(orderId)}`, {}, fetchImpl);
       const chk = checkOrder(order);
       if (!chk.ok) return json({ ignored: true, reason: chk.error });
-      await issueOnce(env, order.id, chk.plan, now());
+      const rec = await issueOnce(env, order.id, chk.plan, now());
+      await recordOnAccount(env, order, rec, evt?.payload?.payment?.entity?.id);
       return json({ ok: true });
     }
     if (url.pathname === '/api/recover') {
@@ -119,7 +159,7 @@ export async function handle(request, env, { fetchImpl = fetch, now = () => new 
       if (!/^order_\w+$/.test(orderId || '') || !/^pay_\w+$/.test(paymentId || '')) return json({ error: 'Enter the order id and payment id from your receipt' }, 400);
       const pay = await razorpay(env, `/payments/${encodeURIComponent(paymentId)}`, {}, fetchImpl);
       if (pay.order_id !== orderId) return json({ error: 'That payment is not for that order' }, 404);
-      const rec = await env.ORDERS.get(`order:${orderId}`, 'json');
+      const rec = await orderStore(env).get(orderId);
       return rec ? json({ pass: rec.pass, plan: rec.plan, exp: rec.exp }) : json({ error: 'No pass found for that order yet' }, 404);
     }
     return json({ error: 'Not found' }, 404);
