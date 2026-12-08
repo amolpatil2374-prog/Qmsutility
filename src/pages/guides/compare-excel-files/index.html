@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to Compare Two Excel Files or Lists</title>
+<meta name="description" content="Find rows added, removed and changed between two Excel or CSV files, and duplicate rows: key columns, cleaning data and the Excel formulas.">
+<link rel="canonical" href="https://qmstools.flow360.tech/guides/compare-excel-files/">
+<meta property="og:title" content="How to Compare Two Excel Files or Lists">
+<meta property="og:description" content="Compare two Excel or CSV files by key column, find changed cells and duplicates, and avoid the usual traps.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to compare two Excel files or lists", "author": {"@type": "Organization", "name": "Flow360"}, "publisher": {"@type": "Organization", "name": "Flow360"}, "datePublished": "2026-12-08", "mainEntityOfPage": "https://qmstools.flow360.tech/guides/compare-excel-files/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head short"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / <a href="/guides/">Guides</a> / Excel data</div>
+  <h1>How to compare two Excel files or lists</h1>
+  <p class="lead">Comparing two versions of a part list, gauge register or price list is a common quality task. Here is how to do it reliably, in Excel or in the browser tool.</p>
+</div></div>
+
+<main class="container">
+<section class="block guide article">
+  <article class="prose">
+    <nav class="toc" aria-label="On this page"><strong>On this page</strong>
+      <a href="#key">Pick a key column</a><a href="#clean">Clean the data first</a><a href="#excel">Doing it with Excel formulas</a><a href="#dupes">Finding duplicates</a><a href="#tool">Doing it with the compare tool</a><a href="#mistakes">Common traps</a><a href="#faq">Questions</a>
+    </nav>
+
+    <h2 id="key">Pick a key column</h2>
+    <p>A comparison is only as good as the way rows are matched. Choose a column, or a combination of columns, that identifies each row uniquely in both files, such as part number, gauge ID, or part number plus revision. With a key, you can tell three things apart:</p>
+    <ul>
+      <li><strong>Only in A:</strong> rows removed in the new version.</li>
+      <li><strong>Only in B:</strong> rows added.</li>
+      <li><strong>Changed:</strong> the same key in both files, but some cells differ.</li>
+    </ul>
+    <p>Without a key, you can only say whether whole rows match. A row with one changed cell then shows up as one removed row plus one added row.</p>
+
+    <h2 id="clean">Clean the data first</h2>
+    <ul>
+      <li><strong>Extra spaces:</strong> "BRK-220 " and "BRK-220" look the same but do not match. Excel's TRIM removes them.</li>
+      <li><strong>Upper and lower case:</strong> decide whether "abc" and "ABC" are the same. In the tool, tick <em>Ignore case</em>.</li>
+      <li><strong>Numbers stored as text:</strong> "00125" and 125 are different values. Leading zeros are often lost when a CSV is opened in Excel, so keep the IDs as text.</li>
+      <li><strong>Dates:</strong> make sure both files use the same date format before comparing date columns.</li>
+      <li><strong>Header names:</strong> columns are matched by header, so the headers must be spelled the same in both files.</li>
+    </ul>
+
+    <h2 id="excel">Doing it with Excel formulas</h2>
+    <p>If both lists are in one workbook, with keys in column A of sheets A and B:</p>
+    <pre class="formula">Is this key missing from B?      =COUNTIF(B!$A:$A, A2)=0
+Value from B for this key        =XLOOKUP(A2, B!$A:$A, B!$C:$C, "not found")
+Has the value changed?           =C2&lt;&gt;XLOOKUP(A2, B!$A:$A, B!$C:$C, "")</pre>
+    <p>Repeat the comparison for each column that matters. XLOOKUP is available in Microsoft 365, Excel 2021 and later, but not in Excel 2016 or 2019. In those versions, use INDEX and MATCH, or VLOOKUP. COUNTIF treats ? and * as wildcards and gives wrong results for text longer than 255 characters, so check keys that contain those characters or are very long.</p>
+
+    <h2 id="dupes">Finding duplicates</h2>
+    <p>Duplicate rows inflate counts and hide errors, such as a gauge listed twice with different due dates. In Excel, Data → Remove Duplicates deletes them permanently. Microsoft recommends copying the data to another sheet first. To review duplicates before deleting them, flag them with =COUNTIF($A$2:$A$1000, A2)&gt;1, or use the compare tool's <em>Find duplicates</em> mode. It groups duplicate rows and gives you a clean list of unique rows.</p>
+
+    <h2 id="tool">Doing it with the compare tool</h2>
+    <ol>
+      <li>Choose the two files (.xlsx or CSV), or paste cells copied from Excel. Pick the sheet if a workbook has several.</li>
+      <li>Tick the key columns. Choose whether to ignore extra spaces and case.</li>
+      <li>Read the tabs: changed cells, only in A, and only in B. Each changed cell shows the old and new value.</li>
+      <li>Download the Excel report, with a summary sheet and one sheet per result, or a CSV of any tab.</li>
+    </ol>
+    <p>The files are read in your browser and never uploaded.</p>
+
+    <h2 id="mistakes">Common traps</h2>
+    <ul>
+      <li><strong>A key that is not unique.</strong> Repeated keys get paired in file order, which may not be what you want. Add a second key column.</li>
+      <li><strong>Comparing formatted values.</strong> 1.50 and 1.5 are the same number. Compare the values, not how they are displayed.</li>
+      <li><strong>Hidden rows and filters.</strong> They are still in the file and still get compared.</li>
+      <li><strong>Old .xls files.</strong> Save them as .xlsx or CSV first.</li>
+    </ul>
+
+    <h2 id="faq">Questions</h2>
+    <h3>Can I compare files with different column orders?</h3>
+    <p>Yes. Columns are matched by header name, not by position. Columns that exist in only one file are listed separately and are not compared.</p>
+    <h3>How large can the files be?</h3>
+    <p>Everything runs in your browser, so the practical limit is your computer's memory rather than a fixed row count.</p>
+
+    <h2 id="sources">Sources</h2>
+    <ul class="sources">
+      <li><a href="https://support.microsoft.com/en-us/office/xlookup-function-b7fd680e-6d10-43e6-84f9-88eae8bf5929" rel="nofollow">Microsoft Support, "XLOOKUP function"</a> (syntax, not-found value, versions).</li>
+      <li><a href="https://support.microsoft.com/en-us/office/countif-function-e0de10c6-f885-4e71-abb4-1f464816df34" rel="nofollow">Microsoft Support, "COUNTIF function"</a> (wildcards and the 255-character limit).</li>
+      <li><a href="https://support.microsoft.com/en-us/office/find-and-remove-duplicates-00e35bea-b46a-4d5d-b28e-66a552dc138d" rel="nofollow">Microsoft Support, "Find and remove duplicates"</a>.</li>
+    </ul>
+  </article>
+  <aside class="side">
+    <div class="card tool-cta">
+      <h3>Compare two files</h3>
+      <p>Find added, removed and changed rows, or duplicates, in Excel or CSV files. Files stay in your browser.</p>
+      <a class="btn primary" href="/excel-compare/">Open Excel / CSV compare</a>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>More guides</h3>
+      <ul><li><a href="/guides/oee/">OEE explained</a></li><li><a href="/guides/process-capability/">Process capability (Cp, Cpk) explained</a></li><li><a href="/guides/ppm-dpmo-sigma/">PPM, DPMO and sigma level</a></li><li><a href="/guides/8d-problem-solving/">8D problem solving explained</a></li><li><a href="/guides/control-charts/">Control charts explained</a></li><li><a href="/guides/aql-sampling/">AQL sampling explained</a></li><li><a href="/guides/">All guides</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+</body>
+</html>

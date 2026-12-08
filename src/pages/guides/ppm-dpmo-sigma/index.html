@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PPM, DPMO and Sigma Level Explained</title>
+<meta name="description" content="PPM, DPU, DPO and DPMO compared, how a sigma level is worked out, what the 1.5 sigma shift means and how to count opportunities consistently.">
+<link rel="canonical" href="https://qmstools.flow360.tech/guides/ppm-dpmo-sigma/">
+<meta property="og:title" content="PPM, DPMO and Sigma Level Explained">
+<meta property="og:description" content="PPM vs DPMO, yield and sigma level, with the 1.5 sigma shift explained and worked examples.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "PPM, DPMO and sigma level explained", "author": {"@type": "Organization", "name": "Flow360"}, "publisher": {"@type": "Organization", "name": "Flow360"}, "datePublished": "2026-12-08", "mainEntityOfPage": "https://qmstools.flow360.tech/guides/ppm-dpmo-sigma/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head short"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / <a href="/guides/">Guides</a> / Defect rates</div>
+  <h1>PPM, DPMO and sigma level explained</h1>
+  <p class="lead">Quality teams express defect rates in several ways. Here is what each measure counts, how they convert into a sigma level, and where comparisons go wrong.</p>
+</div></div>
+
+<main class="container">
+<section class="block guide article">
+  <article class="prose">
+    <nav class="toc" aria-label="On this page"><strong>On this page</strong>
+      <a href="#measures">The measures</a><a href="#example">Worked example</a><a href="#sigma">From DPMO to sigma level</a><a href="#shift">The 1.5 sigma shift</a><a href="#opps">Counting opportunities</a><a href="#mistakes">Common mistakes</a><a href="#faq">Questions</a>
+    </nav>
+
+    <h2 id="measures">The measures</h2>
+    <table class="data">
+      <thead><tr><th>Measure</th><th>Formula</th><th>Counts</th></tr></thead>
+      <tbody>
+        <tr><td>PPM (rejection PPM)</td><td>defective units ÷ units × 1,000,000</td><td>Bad parts, however many faults each has</td></tr>
+        <tr><td>First pass yield</td><td>1 − defective units ÷ units</td><td>Share of parts right first time</td></tr>
+        <tr><td>DPU</td><td>defects ÷ units</td><td>Average faults per part</td></tr>
+        <tr><td>DPO</td><td>defects ÷ (units × opportunities per unit)</td><td>Faults per chance to go wrong</td></tr>
+        <tr><td>DPMO</td><td>DPO × 1,000,000</td><td>Faults per million chances</td></tr>
+      </tbody>
+    </table>
+    <p>A <em>defective</em> is a unit that fails. A <em>defect</em> is a single fault. One defective part can have several defects. Customer PPM targets almost always count defective parts.</p>
+
+    <h2 id="example">Worked example</h2>
+    <p>100 units are inspected and 7 are rejected, with one defect each.</p>
+    <table class="data">
+      <thead><tr><th>Measure</th><th>Calculation</th><th class="num">Result</th></tr></thead>
+      <tbody>
+        <tr><td>PPM</td><td>7 ÷ 100 × 1,000,000</td><td class="num">70,000</td></tr>
+        <tr><td>First pass yield</td><td>1 − 7 ÷ 100</td><td class="num">93%</td></tr>
+        <tr><td>DPMO (1 opportunity per unit)</td><td>7 ÷ 100 × 1,000,000</td><td class="num">70,000</td></tr>
+        <tr><td>Sigma level (with 1.5 shift)</td><td>NORMSINV(1 − 0.07) + 1.5</td><td class="num">2.98</td></tr>
+      </tbody>
+    </table>
+    <p>This is the same 7 defects in 100 opportunities that iSixSigma uses in its sigma calculator example.</p>
+
+    <h2 id="sigma">From DPMO to sigma level</h2>
+    <p>The sigma level is the number of standard deviations between the process mean and the nearest limit that would produce the observed defect rate, if the process were normal. It is found from the standard normal distribution:</p>
+    <pre class="formula">Z (no shift) = NORMSINV(1 − DPO)
+Sigma level  = Z + 1.5   (reporting convention)</pre>
+    <table class="data">
+      <thead><tr><th>Sigma level (with 1.5 shift)</th><th class="num">DPMO</th></tr></thead>
+      <tbody>
+        <tr><td>2</td><td class="num">308,538</td></tr><tr><td>3</td><td class="num">66,807</td></tr><tr><td>4</td><td class="num">6,210</td></tr>
+        <tr><td>5</td><td class="num">233</td></tr><tr><td>6</td><td class="num">3.4</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="shift">The 1.5 sigma shift</h2>
+    <p>Six Sigma practice assumes a process mean drifts by about 1.5σ over the long term. Long-term defect data is therefore converted to a "short-term" sigma by adding 1.5. That is why 6 sigma corresponds to 3.4 DPMO, not to the roughly 1 per billion a perfectly centred 6σ process would give. iSixSigma's calculator adds the 1.5 shift by default and describes it as the standard way sigma is reported. Always say whether your figure includes the shift.</p>
+
+    <h2 id="opps">Counting opportunities</h2>
+    <p>DPMO depends entirely on how many opportunities per unit you count. Count only characteristics that are inspected and matter to the customer. If you count every dimension on a drawing, DPMO falls and the sigma level rises without any real improvement. Write the definition down and keep it fixed when you compare periods, lines or suppliers.</p>
+
+    <h2 id="mistakes">Common mistakes</h2>
+    <ul>
+      <li><strong>Comparing DPMO with PPM.</strong> They count different things. A customer PPM target needs defective units, not defects.</li>
+      <li><strong>Inflating opportunities.</strong> More opportunities give a better-looking sigma for the same parts.</li>
+      <li><strong>Quoting a sigma level from very few defects.</strong> With fewer than about 5 defects, the estimate is very uncertain.</li>
+      <li><strong>Mixing shifted and unshifted sigma levels</strong> in the same report.</li>
+    </ul>
+
+    <h2 id="faq">Questions</h2>
+    <h3>What sigma level is 100 PPM?</h3>
+    <p>About 5.2 with the 1.5 shift, or 3.7 without it, for one opportunity per unit.</p>
+    <h3>How is sigma level related to Cpk?</h3>
+    <p>For a normal process with one limit, Z without the shift is roughly 3 × Cpk. Cpk is worked out from measurements, and sigma level from counted defects, so the two only agree when both assumptions hold.</p>
+
+    <h2 id="sources">Sources</h2>
+    <ul class="sources">
+      <li><a href="https://www.isixsigma.com/process-sigma-calculator/process-sigma-calculator-assumptions/" rel="nofollow">iSixSigma, "Process Sigma Calculator Assumptions"</a> (DPMO formula, 1.5 shift convention, 7-in-100 example).</li>
+      <li><a href="https://en.wikipedia.org/wiki/Six_Sigma" rel="nofollow">Wikipedia, "Six Sigma"</a> (sigma level table with the 1.5 sigma shift).</li>
+    </ul>
+  </article>
+  <aside class="side">
+    <div class="card tool-cta">
+      <h3>Calculate PPM and sigma</h3>
+      <p>Enter units, rejects and defects to get PPM, DPMO, yield and sigma level, then download a formatted Excel report.</p>
+      <a class="btn primary" href="/ppm-sigma-calculator/">Open the PPM and sigma calculator</a>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>More guides</h3>
+      <ul><li><a href="/guides/oee/">OEE explained</a></li><li><a href="/guides/process-capability/">Process capability (Cp, Cpk) explained</a></li><li><a href="/guides/8d-problem-solving/">8D problem solving explained</a></li><li><a href="/guides/compare-excel-files/">Comparing Excel files</a></li><li><a href="/guides/control-charts/">Control charts explained</a></li><li><a href="/guides/aql-sampling/">AQL sampling explained</a></li><li><a href="/guides/">All guides</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+</body>
+</html>

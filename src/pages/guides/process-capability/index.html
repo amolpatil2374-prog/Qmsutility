@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cp, Cpk, Pp and Ppk Explained with Examples</title>
+<meta name="description" content="What Cp, Cpk, Pp and Ppk mean, within vs overall sigma, what values to aim for, expected PPM from Cpk, and the mistakes that make indices mislead.">
+<link rel="canonical" href="https://qmstools.flow360.tech/guides/process-capability/">
+<meta property="og:title" content="Cp, Cpk, Pp and Ppk Explained with Examples">
+<meta property="og:description" content="Process capability indices explained: formulas, within vs overall sigma, expected PPM and common mistakes.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Process capability (Cp, Cpk, Pp, Ppk) explained", "author": {"@type": "Organization", "name": "Flow360"}, "publisher": {"@type": "Organization", "name": "Flow360"}, "datePublished": "2026-12-08", "mainEntityOfPage": "https://qmstools.flow360.tech/guides/process-capability/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head short"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / <a href="/guides/">Guides</a> / Process capability</div>
+  <h1>Process capability: Cp, Cpk, Pp and Ppk explained</h1>
+  <p class="lead">Capability indices compare the spread of a process with its tolerance. Here is what each index tells you, how the two kinds of sigma differ and how to avoid misleading results.</p>
+</div></div>
+
+<main class="container">
+<section class="block guide article">
+  <article class="prose">
+    <nav class="toc" aria-label="On this page"><strong>On this page</strong>
+      <a href="#idea">The idea</a><a href="#formulas">Formulas</a><a href="#sigma">Within and overall sigma</a><a href="#example">Worked example</a><a href="#ppm">From Cpk to expected defects</a><a href="#targets">What value is good enough?</a><a href="#before">Before you calculate</a><a href="#mistakes">Common mistakes</a><a href="#faq">Questions</a>
+    </nav>
+
+    <h2 id="idea">The idea</h2>
+    <p>A process has a natural spread. If its output is roughly normal, almost all of it falls within 3 standard deviations either side of the mean, a width of 6σ. Capability indices compare that width with the tolerance on the drawing:</p>
+    <ul>
+      <li><strong>Cp</strong> asks whether the spread would fit in the tolerance if the process were perfectly centred.</li>
+      <li><strong>Cpk</strong> asks how the spread fits against the nearer limit, so it also accounts for centring.</li>
+      <li><strong>Pp and Ppk</strong> ask the same two questions using the total variation seen over the whole period.</li>
+    </ul>
+
+    <h2 id="formulas">Formulas</h2>
+    <pre class="formula">Cp  = (USL − LSL) ÷ 6σ
+Cpu = (USL − mean) ÷ 3σ        Cpl = (mean − LSL) ÷ 3σ
+Cpk = min(Cpu, Cpl)
+
+Cp and Cpk use σ within (short-term)
+Pp and Ppk use σ overall (long-term, sample standard deviation)</pre>
+    <p>For a one-sided tolerance, such as a maximum only, only the matching side exists: Cpk = Cpu and there is no Cp.</p>
+
+    <h2 id="sigma">Within and overall sigma</h2>
+    <p>Within sigma measures short-term variation: how much consecutive parts differ. For individual readings it is usually the average moving range ÷ 1.128. For subgroups it is the average range ÷ d₂ for the subgroup size. Overall sigma is the ordinary standard deviation of all values, so it also includes drift, shifts between shifts or batches, and tool wear.</p>
+    <p>If the process is stable, the two are close and Cpk ≈ Ppk. If Ppk is clearly lower than Cpk, the process moved during the study. Look for the cause before trusting either number.</p>
+
+    <h2 id="example">Worked example</h2>
+    <p>NIST's example: USL = 20, LSL = 8, process mean = 16, σ = 2.</p>
+    <table class="data">
+      <thead><tr><th>Index</th><th>Calculation</th><th class="num">Result</th></tr></thead>
+      <tbody>
+        <tr><td>Cp</td><td>(20 − 8) ÷ (6 × 2)</td><td class="num">1.00</td></tr>
+        <tr><td>Cpu</td><td>(20 − 16) ÷ (3 × 2)</td><td class="num">0.67</td></tr>
+        <tr><td>Cpl</td><td>(16 − 8) ÷ (3 × 2)</td><td class="num">1.33</td></tr>
+        <tr><td><strong>Cpk</strong></td><td>min(0.67, 1.33)</td><td class="num"><strong>0.67</strong></td></tr>
+      </tbody>
+    </table>
+    <p>The spread just fits the tolerance, but the mean sits close to the upper limit. Moving the mean to the centre, 14, would raise Cpk to 1.00 without reducing variation at all. Centring is often the cheapest improvement.</p>
+
+    <h2 id="ppm">From Cpk to expected defects</h2>
+    <p>For a normal, stable process, each side's index gives the expected fraction beyond that limit:</p>
+    <pre class="formula">fraction above USL = Φ(−3 × Cpu)      fraction below LSL = Φ(−3 × Cpl)
+expected PPM       = (both fractions added) × 1,000,000</pre>
+    <p>Φ is the standard normal distribution (NORMSDIST in Excel). In the example, Cpu = 0.67 puts the upper limit 2σ from the mean, so about 2.28% (22,750 PPM) is expected above it. Cpl = 1.33 puts the lower limit 4σ away, so about 32 PPM falls below it. The total is about 22,800 PPM. NIST gives the same link for a centred process: Cp = 1.00 corresponds to 0.27% outside the limits, and Cp = 1.33 to about 64 PPM.</p>
+
+    <h2 id="targets">What value is good enough?</h2>
+    <p>NIST calls Cpk = 0.67 "not a good process" and says it would like Cpk to be at least 1.0. In practice, the minimum comes from your customer. Many manufacturing customers ask for higher values for new processes than for running ones, and specific characteristics often need more. Use the figure in your customer's quality manual or PPAP requirements, and state which index (Cpk or Ppk) and which sigma you reported.</p>
+
+    <h2 id="before">Before you calculate</h2>
+    <ol>
+      <li><strong>Check the measurement system.</strong> Gauge variation inflates sigma and lowers every index. A gauge study comes first.</li>
+      <li><strong>Check stability.</strong> Plot the data on a <a href="/guides/control-charts/">control chart</a>. Capability only predicts future output when the process is in control.</li>
+      <li><strong>Check the shape.</strong> A histogram should show one hump. Skewed, cut-off or two-humped data needs a different method, or separate studies per stream.</li>
+      <li><strong>Collect enough data.</strong> Use at least about 30 values in production order. Small samples give very uncertain indices.</li>
+    </ol>
+
+    <h2 id="mistakes">Common mistakes</h2>
+    <ul>
+      <li><strong>Sorting the data.</strong> Within sigma uses consecutive differences, so sorted data gives a falsely high Cpk.</li>
+      <li><strong>Mixing cavities, spindles or machines.</strong> Each stream can have its own mean. Study them separately first.</li>
+      <li><strong>Reporting Cp without Cpk.</strong> Cp ignores centring and can look fine while parts are out of tolerance.</li>
+      <li><strong>Removing "outliers" without a known cause.</strong> It makes the process look better than it is.</li>
+    </ul>
+
+    <h2 id="faq">Questions</h2>
+    <h3>Can Cpk be higher than Cp?</h3>
+    <p>No. Cpk equals Cp when the process is exactly centred and is lower otherwise.</p>
+    <h3>Why is my Cpk negative?</h3>
+    <p>The mean is outside the tolerance, so more than half the parts are out of specification.</p>
+    <h3>Should I report Cpk or Ppk?</h3>
+    <p>Report what your customer asks for. Ppk describes what was actually delivered over the period. Cpk describes what the process can do when it runs without special causes.</p>
+
+    <h2 id="sources">Sources</h2>
+    <ul class="sources">
+      <li><a href="https://itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm" rel="nofollow">NIST/SEMATECH e-Handbook, 6.1.6: What is process capability?</a> (formulas, worked example, Cp to reject rates).</li>
+      <li><a href="https://itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm" rel="nofollow">NIST/SEMATECH e-Handbook, 6.3.2.2: Individuals control charts</a> (moving range ÷ 1.128).</li>
+    </ul>
+  </article>
+  <aside class="side">
+    <div class="card tool-cta">
+      <h3>Calculate Cp and Cpk</h3>
+      <p>Paste measurements from Excel and get Cp, Cpk, Pp, Ppk and a histogram against your limits.</p>
+      <a class="btn primary" href="/cpk-calculator/">Open the Cp / Cpk calculator</a>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>More guides</h3>
+      <ul><li><a href="/guides/oee/">OEE explained</a></li><li><a href="/guides/ppm-dpmo-sigma/">PPM, DPMO and sigma level</a></li><li><a href="/guides/8d-problem-solving/">8D problem solving explained</a></li><li><a href="/guides/compare-excel-files/">Comparing Excel files</a></li><li><a href="/guides/control-charts/">Control charts explained</a></li><li><a href="/guides/aql-sampling/">AQL sampling explained</a></li><li><a href="/guides/">All guides</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+</body>
+</html>
