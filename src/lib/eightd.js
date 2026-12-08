@@ -44,6 +44,7 @@ export function emptyReport() {
     d6: { validation: '', containmentRemoved: '' },
     d7: { actions: '', docs: [] },
     d8: { recognition: '', closedDate: '', approvedBy: '' },
+    custom: {}, // values for a customer layout's extra header fields, keyed by field label
   };
 }
 
@@ -72,6 +73,10 @@ export function normalizeReport(data) {
   const base = emptyReport();
   if (!data || typeof data !== 'object') return base;
   for (const k of Object.keys(base)) {
+    if (k === 'custom') {
+      if (data.custom && typeof data.custom === 'object') for (const [f, v] of Object.entries(data.custom).slice(0, 24)) base.custom[String(f).slice(0, 40)] = String(v ?? '').slice(0, 500);
+      continue;
+    }
     if (Array.isArray(base[k])) {
       if (Array.isArray(data[k])) base[k] = data[k].filter((x) => x && typeof x === 'object').map((x) => Object.fromEntries(Object.keys(base[k][0]).map((f) => [f, String(x[f] ?? '')])));
     } else if (data[k] && typeof data[k] === 'object') {
@@ -86,8 +91,14 @@ export function normalizeReport(data) {
   return base;
 }
 
+// Section heading and inclusion under an optional customer layout (see eightd-layouts.js).
+export const sectionLabel = (layout, id, fallback) => (layout && layout.sections?.find((x) => x.id === id)?.label) || fallback;
+export const sectionIncluded = (layout, id) => !layout || id === 'meta' || layout.sections?.find((x) => x.id === id)?.include !== false;
+export const customFields = (r, layout) => (layout?.fields || []).map((f) => [f, r.custom?.[f] ?? '']);
+
 // Rows and per-cell style ids for writeXlsx (0 normal, 1 header, 2 wrapped, 3 section title).
-export function toSheetRows(r) {
+// With a layout: the layout's title, extra header fields, headings and included disciplines only.
+export function toSheetRows(r, layout = null) {
   const rows = [], styles = [];
   const push = (cells, style) => { rows.push(cells); styles.push(cells.map(() => style)); };
   const blank = () => push([], 0);
@@ -98,22 +109,28 @@ export function toSheetRows(r) {
     if (!data.length) push(['(none recorded)'], 2);
     for (const x of data) push(def.cols.map(([k]) => x[k]), 2);
   };
-  push(['8D problem-solving report'], 3);
+  const ids = DISCIPLINES.map((d) => d.id).filter((id) => sectionIncluded(layout, id));
+  push([layout?.docTitle || '8D problem-solving report'], 3);
+  if (layout?.customer) kv('Customer layout', layout.customer);
   for (const [k, l] of META_FIELDS) kv(l, r.meta[k]);
+  for (const [f, v] of customFields(r, layout)) kv(f, v);
   const p = progress(r);
-  kv('Completed disciplines', `${p.done} of ${p.total}`);
-  blank();
-  push([DISCIPLINES[0].title], 3); kv('Emergency response actions', r.d0.emergency); kv('Why an 8D is needed', r.d0.need); blank();
-  push([DISCIPLINES[1].title], 3); table(TABLES.team, r.team); blank();
-  push([DISCIPLINES[2].title], 3); for (const [k, l] of W2H) kv(l, r.d2[k]); kv('Problem statement', r.d2.statement); blank();
-  push([DISCIPLINES[3].title], 3); table(TABLES.containment, r.containment); kv('How containment was verified', r.d3.verification); blank();
-  push([DISCIPLINES[4].title], 3);
-  kv('Root cause: why it occurred', r.d4.occurrence); kv('Escape point: why it was not detected', r.d4.escape);
-  r.d4.whys.forEach((w, i) => { if (filled(w)) kv(`Why ${i + 1}`, w); });
-  kv('How the root cause was verified', r.d4.verification); blank();
-  push([DISCIPLINES[5].title], 3); table(TABLES.actions, r.actions); kv('How the actions were verified before full use', r.d5.verification); blank();
-  push([DISCIPLINES[6].title], 3); kv('Validation results', r.d6.validation); kv('Containment removed on', r.d6.containmentRemoved); blank();
-  push([DISCIPLINES[7].title], 3); kv('Systemic actions', r.d7.actions); kv('Documents updated', r.d7.docs.join(', ')); blank();
-  push([DISCIPLINES[8].title], 3); kv('Team recognition', r.d8.recognition); kv('Closed on', r.d8.closedDate); kv('Approved by', r.d8.approvedBy);
+  kv('Completed disciplines', `${ids.filter((id) => p.steps[id]).length} of ${ids.length}`);
+  const body = {
+    d0: () => { kv('Emergency response actions', r.d0.emergency); kv('Why an 8D is needed', r.d0.need); },
+    d1: () => table(TABLES.team, r.team),
+    d2: () => { for (const [k, l] of W2H) kv(l, r.d2[k]); kv('Problem statement', r.d2.statement); },
+    d3: () => { table(TABLES.containment, r.containment); kv('How containment was verified', r.d3.verification); },
+    d4: () => { kv('Root cause: why it occurred', r.d4.occurrence); kv('Escape point: why it was not detected', r.d4.escape);
+      r.d4.whys.forEach((w, i) => { if (filled(w)) kv(`Why ${i + 1}`, w); }); kv('How the root cause was verified', r.d4.verification); },
+    d5: () => { table(TABLES.actions, r.actions); kv('How the actions were verified before full use', r.d5.verification); },
+    d6: () => { kv('Validation results', r.d6.validation); kv('Containment removed on', r.d6.containmentRemoved); },
+    d7: () => { kv('Systemic actions', r.d7.actions); kv('Documents updated', r.d7.docs.join(', ')); },
+    d8: () => { kv('Team recognition', r.d8.recognition); kv('Closed on', r.d8.closedDate); kv('Approved by', r.d8.approvedBy); },
+  };
+  for (const d of DISCIPLINES) {
+    if (!ids.includes(d.id)) continue;
+    blank(); push([sectionLabel(layout, d.id, d.title)], 3); body[d.id]();
+  }
   return { rows, styles, widths: [34, 48, 22, 14, 14, 40] };
 }

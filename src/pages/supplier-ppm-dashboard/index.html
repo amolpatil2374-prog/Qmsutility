@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Supplier PPM Dashboard: Monthly Trend, Target, Pareto</title>
+<meta name="description" content="Paste incoming inspection receipts. Get PPM by supplier and month, trend against target, unusual months flagged on a p' chart and a defect Pareto.">
+<link rel="canonical" href="https://qmstools.flow360.tech/supplier-ppm-dashboard/">
+<meta property="og:title" content="Supplier PPM Dashboard: Monthly Trend, Target, Pareto">
+<meta property="og:description" content="PPM by supplier and month, against your target, with unusual months and top defects, in one view.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Supplier PPM Dashboard","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"url":"https://qmstools.flow360.tech/supplier-ppm-dashboard/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / Supplier quality</div>
+  <h1>Supplier PPM dashboard</h1>
+  <p class="lead">Paste your incoming inspection receipts and see every supplier's rejection PPM by month, against your target, with the suppliers that need a call first.</p>
+</div></div>
+
+<main class="container">
+<div class="pro-note" data-pro-gate hidden></div>
+<div class="card tool overlap vertical" data-tool="supplier-ppm">
+  <form class="inputs" id="form" novalidate autocomplete="off">
+    <p class="panel-title">1. Receipts</p>
+    <div class="field">
+      <label for="data">Paste from Excel</label>
+      <textarea id="data" rows="8" spellcheck="false" wrap="off" placeholder="Supplier&#9;Month&#9;Received&#9;Rejected&#9;Defect&#9;Part"></textarea>
+      <span class="hint">Columns: supplier, month or receipt date, quantity received, quantity rejected, and optionally defect and part. One row per lot or per supplier-month: rows for the same supplier and month are added up. <span id="parsed"></span></span>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="target">Target PPM</label><input id="target" type="number" min="0" step="any" value="500" inputmode="decimal"></div>
+      <div class="field"><label for="window">Judge suppliers on the last</label><select id="window" class="select"><option value="1">1 month</option><option value="3" selected>3 months</option><option value="6">6 months</option><option value="12">12 months</option></select></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" id="example">Load example</button>
+      <button type="button" class="btn" id="reset"><!--ICON:reset-->Clear</button>
+    </div>
+  </form>
+
+  <div class="outputs" aria-live="polite">
+    <p class="panel-title">2. Dashboard</p>
+    <div class="kpis four">
+      <div class="kpi"><div class="value" id="r-ppm">–</div><div class="label" id="r-ppm-l">PPM, all suppliers</div></div>
+      <div class="kpi"><div class="value bad" id="r-alarm">–</div><div class="label">Above target</div></div>
+      <div class="kpi"><div class="value" id="r-watch" style="color:#a06b00">–</div><div class="label">Watch</div></div>
+      <div class="kpi"><div class="value good" id="r-ok">–</div><div class="label">Within target</div></div>
+    </div>
+    <div class="dash-chart" id="overall"></div>
+    <div class="dash-grid" id="grid"></div>
+    <p class="hint" style="margin:6px 0 0">Red dashed line: your target. Grey dashed line: the supplier's p′ chart upper limit; a red dot is a month above it.</p>
+    <h3 style="margin:18px 0 6px">PPM by supplier and month</h3>
+    <div class="table-scroll"><table class="data" id="matrix"></table></div>
+    <h3 style="margin:18px 0 6px">Top defects, all suppliers</h3>
+    <div class="table-scroll"><table class="data" id="defects"></table></div>
+    <div class="alert" id="msg" role="status"></div>
+    <div class="actions" style="margin-top:14px">
+      <button type="button" class="btn primary" id="xlsx" data-pro-only><!--ICON:table-->Download Excel</button>
+      <button type="button" class="btn" id="save">Save to workspace</button>
+      <button type="button" class="btn" id="print"><!--ICON:print-->Print / save PDF</button>
+    </div>
+    <p class="saved" id="saved"></p>
+  </div>
+</div>
+
+<section class="block guide">
+  <div class="prose">
+    <h2>How to use this tool</h2>
+    <ol class="steps">
+      <li><strong>Export your receipts</strong> from your ERP, GRN register or incoming inspection log: supplier, date, quantity received and quantity rejected. Add the defect if you record it.</li>
+      <li><strong>Paste them in and set your target</strong>, for example the PPM your supplier quality agreement allows.</li>
+      <li><strong>Start at the top.</strong> Red suppliers are above target over the months you chose. Amber suppliers are within target but had a bad latest month, an unusual month on the p′ chart, or a rise of more than 25%.</li>
+      <li><strong>Use the defect list</strong> on each card to open the conversation with the supplier, or to start an <a href="/8d-report-builder/">8D</a>.</li>
+      <li><strong>Save to your workspace</strong> and paste next month's receipts to update the trend.</li>
+    </ol>
+
+    <h2 data-section="formula">Formula</h2>
+    <pre class="formula">PPM = rejected quantity ÷ received quantity × 1,000,000
+
+Supplier PPM over the last N months = (sum of rejected in those months) ÷ (sum of received) × 1,000,000
+  (a weighted figure: big months count more than small ones, unlike an average of monthly PPMs)
+
+Trend: last N months against the N months before
+  rising = more than 25% higher     falling = more than 20% lower
+
+Unusual months: Laney p′ chart, one per supplier
+  p̄ = Σ rejected ÷ Σ received        σpᵢ = √( p̄ (1 − p̄) ÷ nᵢ )
+  zᵢ = (pᵢ − p̄) ÷ σpᵢ                σz = average moving range of z ÷ 1.128
+  UCLᵢ = p̄ + 3 σpᵢ σz                 LCLᵢ = p̄ − 3 σpᵢ σz
+
+Status
+  Above target = PPM over the last N months above target
+  Watch        = within target, but the latest month above target, an unusual month in the last N, or rising
+  Within target = none of these</pre>
+    <p>Why a p′ chart: with thousands of parts a month, an ordinary p chart has very narrow limits and flags almost every month. Laney's p′ chart widens the limits by how much the months really vary (σz), so it only flags months that stand out from the supplier's own history.</p>
+
+    <h2 data-section="example">Worked example</h2>
+    <p>Press <em>Load example</em> for six months of receipts from four fictional suppliers, four lots of 5,000 a month each (20,000 a month), with a target of 500 PPM over the last 3 months (September to November).</p>
+    <table class="data">
+      <thead><tr><th>Supplier</th><th class="num">Rejected, Sep–Nov</th><th class="num">PPM, Sep–Nov</th><th class="num">PPM, Jun–Aug</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Forgings</td><td class="num">18 + 24 + 30 = 72</td><td class="num">72 ÷ 60,000 × 10⁶ = 1,200</td><td class="num">400</td><td>Above target, rising; November is above its p′ limit; cracks are 68 of 96 rejects</td></tr>
+        <tr><td>Fasteners</td><td class="num">6 + 5 + 18 = 29</td><td class="num">483</td><td class="num">300</td><td>Watch: within target over 3 months, but November alone is 18 ÷ 20,000 = 900 PPM</td></tr>
+        <tr><td>Plastics</td><td class="num">10 + 8 + 7 = 25</td><td class="num">417</td><td class="num">1,500</td><td>Within target, falling</td></tr>
+        <tr><td>Castings</td><td class="num">5 + 5 + 4 = 14</td><td class="num">233</td><td class="num">250</td><td>Within target</td></tr>
+      </tbody>
+    </table>
+    <p>All suppliers together: 287 rejected of 480,000 received, 598 PPM over six months. The p′ chart calculation matches the worked example in the SPC for Excel article below (p̄ = 0.4774, average moving range of z = 10.4108, first month limits 32.96% to 62.52%); the unit tests check it.</p>
+
+    <h2 data-section="sources">Sources</h2>
+    <ul class="sources">
+      <li>PPM and DPMO definitions: <a href="https://www.isixsigma.com/process-sigma-calculator/process-sigma-calculator-assumptions/" rel="nofollow">iSixSigma, "Process Sigma Calculator Assumptions"</a>.</li>
+      <li>p′ chart: D. B. Laney (2002), "Improved control charts for attributes", Quality Engineering 14(4), 531–537. Worked example: <a href="https://www.spcforexcel.com/knowledge/attribute-control-charts/laney-p-control-chart/" rel="nofollow">SPC for Excel, "Laney p′ Control Chart"</a>.</li>
+      <li>p chart limits: <a href="https://itl.nist.gov/div898/handbook/pmc/section3/pmc332.htm" rel="nofollow">NIST/SEMATECH e-Handbook, 6.3.3.2</a>.</li>
+    </ul>
+  </div>
+  <aside class="side">
+    <div class="card guide-card" style="margin-bottom:16px">
+      <h3>Read the guide</h3>
+      <p><a href="/guides/ppm-dpmo-sigma/#supplier">PPM, DPMO and sigma explained</a>: what PPM means, how to compare suppliers fairly, and common mistakes.</p>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h3>QMS Tools Pro</h3>
+      <p>Branded Excel and PDF reports with your logo, plus advanced tools. <a href="/pricing/">See plans</a>.</p>
+    </div>
+    <div class="card">
+      <h3>Related tools</h3>
+      <ul><li><a href="/ppm-sigma-calculator/">PPM and sigma calculator</a></li><li><a href="/supplier-otd-calculator/">Supplier OTD calculator</a></li><li><a href="/pareto-chart/">Pareto chart</a></li><li><a href="/8d-report-builder/">8D report builder</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+<script type="module">
+import { parseReceipts, analyse, monthLabel } from '/assets/js/lib/supplierppm.js';
+import { exampleReceipts, EXAMPLE_TARGET } from '/assets/js/lib/supplierppm-example.js';
+import { lineChart } from '/assets/js/lib/chart.js';
+import { writeXlsx, reportSheet, dataSheet, XLSX_MIME } from '/assets/js/lib/xlsx.js';
+import { $, esc, download, msg, today, fmtNum, fmtPct } from '/assets/js/lib/ui.js';
+import { createWorkspace } from '/assets/js/lib/workspace.js';
+
+const out = $('msg');
+let last = null;
+const STATUS = { alarm: ['Above target', 'bad'], watch: ['Watch', 'warn'], ok: ['Within target', 'good'], none: ['No recent receipts', ''] };
+const TREND = { worse: 'rising', better: 'falling', flat: 'steady' };
+const short = (k) => monthLabel(k).replace(/ (\d\d)(\d\d)$/, " '$2");
+
+function ppmChart(monthly, target, { ucl = null, flags = null, title }) {
+  const pts = monthly.map((m, i) => [i + 1, m.ppm]).filter((p) => p[1] !== null);
+  if (!pts.length) return '';
+  const steps = ucl ? ucl.map((u, i) => [i + 1, u]) : [];
+  return lineChart({ series: [{ points: pts, color: '#12103a', dots: true, flags }], hlines: [{ y: target, label: 'Target', color: '#c0362c', dash: true }],
+    stepLines: steps.length ? [{ points: steps, color: '#6b6a85', dash: true }] : [], width: 520, height: 180, yMin: 0,
+    yFmt: (v) => fmtNum(v, 0), xFmt: (v) => (monthly[Math.round(v) - 1] ? short(monthly[Math.round(v) - 1].month) : ''), xTicks: monthly.map((_, i) => i + 1).filter((i) => monthly.length <= 8 || i % 2 === 1 || i === monthly.length), title });
+}
+
+function card(s, a) {
+  const [st, cls] = STATUS[s.status];
+  const withRec = s.monthly.filter((m) => m.received > 0);
+  // p' limits in PPM, plotted only for months with receipts, at their position in the full month list.
+  let ucl = null, flags = null;
+  if (s.chart.ok) {
+    const at = new Map(withRec.map((m, i) => [m.month, s.chart.points[i]]));
+    ucl = s.monthly.map((m) => (at.has(m.month) ? at.get(m.month).ucl * 1e6 : null));
+    flags = s.monthly.filter((m) => m.ppm !== null).map((m) => at.get(m.month)?.above || false);
+  }
+  const svg = ppmChart(s.monthly, a.target, { ucl: ucl && ucl.every((u) => u !== null) ? ucl : null, flags, title: `${s.name} PPM by month` });
+  const top = s.defects.slice(0, 3).map((d) => `${esc(d.name)} ${fmtNum(d.qty)} (${fmtPct(d.share, 0)})`).join(' · ');
+  return `<div class="card dash-card ${s.status === 'none' ? '' : s.status}"><div class="dash-head"><div><strong>${esc(s.name)}</strong>${s.parts.length ? `<span class="muted"> · ${esc(s.parts.slice(0, 3).join(', '))}</span>` : ''}</div><span class="chip ${cls}">${st}</span></div>
+  <div class="dash-meta">PPM last ${a.window} mo ${fmtNum(s.recentPpm, 0)}${s.priorPpm !== null ? ` · before ${fmtNum(s.priorPpm, 0)}` : ''}${s.trend ? ` · ${TREND[s.trend]}` : ''} · ${fmtNum(s.rejected)} rejected of ${fmtNum(s.received)}</div>
+  <div class="dash-chart">${svg}</div>
+  <p class="dash-why">${s.reasons.length ? esc(s.reasons.join('; ')) + '.' : 'Within target, no unusual months.'}${top ? `<br><span class="muted">Top defects: ${top}</span>` : ''}</p></div>`;
+}
+
+function run() {
+  const p = parseReceipts($('data').value);
+  $('parsed').textContent = p.rows.length ? `${p.rows.length} row(s) read.` : '';
+  const target = Number($('target').value);
+  if (!p.rows.length || !(target >= 0)) {
+    ['r-ppm', 'r-alarm', 'r-watch', 'r-ok'].forEach((id) => ($(id).textContent = '–'));
+    ['grid', 'overall', 'matrix', 'defects'].forEach((id) => ($(id).innerHTML = ''));
+    last = null;
+    return msg(out, !(target >= 0) ? 'Enter a target PPM of 0 or more.' : p.errors.join('. '), $('data').value.trim() ? 'err' : 'warn');
+  }
+  const a = analyse(p.rows, { target, window: +$('window').value });
+  $('r-ppm').textContent = fmtNum(a.total.recentPpm, 0);
+  $('r-ppm-l').textContent = `PPM, all suppliers, last ${a.window} mo`;
+  $('r-alarm').textContent = a.alarm; $('r-watch').textContent = a.watch; $('r-ok').textContent = a.ok;
+  $('overall').innerHTML = ppmChart(a.monthly, target, { title: 'All suppliers PPM by month' });
+  $('grid').innerHTML = a.suppliers.map((s) => card(s, a)).join('');
+  const cell = (m) => (m.received ? `<td class="num${m.ppm > target ? ' bad-text' : ''}">${fmtNum(m.ppm, 0)}</td>` : '<td class="num muted">–</td>');
+  $('matrix').innerHTML = `<thead><tr><th>Supplier</th>${a.months.map((m) => `<th class="num">${short(m)}</th>`).join('')}<th class="num">Last ${a.window} mo</th><th class="num">All</th></tr></thead>
+    <tbody>${a.suppliers.map((s) => `<tr><td>${esc(s.name)}</td>${s.monthly.map(cell).join('')}<td class="num"><strong>${fmtNum(s.recentPpm, 0)}</strong></td><td class="num">${fmtNum(s.ppm, 0)}</td></tr>`).join('')}
+    <tr><td><strong>All suppliers</strong></td>${a.monthly.map(cell).join('')}<td class="num"><strong>${fmtNum(a.total.recentPpm, 0)}</strong></td><td class="num">${fmtNum(a.total.ppm, 0)}</td></tr></tbody>`;
+  $('defects').innerHTML = a.defects.length ? `<thead><tr><th>Defect</th><th class="num">Rejected</th><th class="num">Share</th><th class="num">Cumulative</th></tr></thead><tbody>${a.defects.slice(0, 10).map((d) => `<tr><td>${esc(d.name)}</td><td class="num">${fmtNum(d.qty)}</td><td class="num">${fmtPct(d.share)}</td><td class="num">${fmtPct(d.cum)}</td></tr>`).join('')}</tbody>` : '<tbody><tr><td class="muted">No rejects recorded.</td></tr></tbody>';
+  const notes = [...p.errors];
+  if (a.months.length < 2 * a.window) notes.push(`The trend needs ${2 * a.window} months of data; you have ${a.months.length}.`);
+  if (a.suppliers.some((s) => !s.chart.ok)) notes.push('Suppliers with fewer than 3 months of receipts have no p′ chart.');
+  msg(out, notes.join(' ') || (a.alarm ? `${a.alarm} supplier(s) above target.` : 'No supplier is above target.'), a.alarm || notes.length ? 'warn' : '');
+  last = { a, p };
+}
+
+function excel() {
+  if (!last) return;
+  const { a, p } = last;
+  const summary = reportSheet({ name: 'Dashboard', title: 'Supplier PPM dashboard', width: 9, landscape: true, blocks: [
+    { heading: 'Summary', kv: [['Months', `${monthLabel(a.months[0])} to ${monthLabel(a.months.at(-1))}`, 'text'], ['Target PPM', a.target, 'int'], [`Judged on the last`, `${a.window} month(s)`, 'text'],
+      ['Received, all months', a.total.received, 'int'], ['Rejected, all months', a.total.rejected, 'int'], ['PPM, all months', a.total.ppm, 'int'], [`PPM, last ${a.window} month(s)`, a.total.recentPpm, 'int'],
+      ['Suppliers above target', a.alarm, 'int'], ['Suppliers to watch', a.watch, 'int']] },
+    { heading: 'By supplier (above target first)', columns: [{ header: 'Supplier', width: 28 }, { header: 'Received', fmt: 'int', width: 11 }, { header: 'Rejected', fmt: 'int', width: 10 }, { header: 'PPM all', fmt: 'int', width: 9 }, { header: `PPM last ${a.window} mo`, fmt: 'int', width: 11 }, { header: 'PPM before', fmt: 'int', width: 10 }, { header: 'Trend', width: 9 }, { header: 'Status', width: 13 }, { header: 'Why / top defect', width: 48, fmt: 'wrap' }],
+      rows: a.suppliers.map((s) => [s.name, s.received, s.rejected, s.ppm ?? '', s.recentPpm ?? '', s.priorPpm ?? '', s.trend ? TREND[s.trend] : '', STATUS[s.status][0], [...s.reasons, s.defects[0] ? `Top defect: ${s.defects[0].name} (${Math.round(s.defects[0].share * 100)}%)` : ''].filter(Boolean).join('; ')]),
+      rowStyle: (row) => ({ 'Above target': 'bad', Watch: 'warn', 'Within target': 'good' })[row[7]], highlightCols: [7] },
+    { text: "PPM = rejected ÷ received × 1,000,000, weighted by quantity. Unusual months: Laney p' chart (Laney 2002), limits p̄ ± 3·σp·σz." },
+  ] });
+  const matrix = dataSheet({ name: 'PPM by month', columns: [{ header: 'Supplier', width: 28 }, ...a.months.map((m) => ({ header: monthLabel(m), fmt: 'int', width: 10 })), { header: `Last ${a.window} mo`, fmt: 'int', width: 11 }],
+    rows: [...a.suppliers.map((s) => [s.name, ...s.monthly.map((m) => m.ppm ?? ''), s.recentPpm ?? '']), ['All suppliers', ...a.monthly.map((m) => m.ppm ?? ''), a.total.recentPpm ?? '']] });
+  const defects = dataSheet({ name: 'Defects', columns: [{ header: 'Supplier', width: 28 }, { header: 'Defect', width: 24 }, { header: 'Rejected', fmt: 'int' }, { header: 'Share of supplier', fmt: 'pct' }],
+    rows: [...a.suppliers.flatMap((s) => s.defects.map((d) => [s.name, d.name, d.qty, d.share])), ...a.defects.map((d) => ['All suppliers', d.name, d.qty, d.share])] });
+  const data = dataSheet({ name: 'Receipts', columns: [{ header: 'Supplier', width: 28 }, { header: 'Month', width: 10 }, { header: 'Received', fmt: 'int' }, { header: 'Rejected', fmt: 'int' }, { header: 'Defect', width: 20 }, { header: 'Part', width: 22 }],
+    rows: p.rows.map((r) => [r.supplier, r.month, r.received, r.rejected, r.defect, r.part]) });
+  download(writeXlsx([summary, matrix, defects, data], { title: 'Supplier PPM dashboard' }), `supplier-ppm-${today()}.xlsx`, XLSX_MIME);
+}
+
+$('form').addEventListener('input', run);
+$('form').addEventListener('change', run);
+$('example').addEventListener('click', () => { $('data').value = exampleReceipts(); $('target').value = EXAMPLE_TARGET; $('window').value = '3'; run(); });
+$('reset').addEventListener('click', () => { $('data').value = ''; run(); $('data').focus(); });
+$('xlsx').addEventListener('click', excel);
+$('print').addEventListener('click', () => window.print());
+$('save').addEventListener('click', () => {
+  if (!last) return;
+  const { a } = last;
+  const res = createWorkspace().addEntry({ tool: 'supplierppm', charId: null, title: `Supplier PPM, ${a.suppliers.length} suppliers, to ${monthLabel(a.months.at(-1))}`,
+    summary: { suppliers: a.suppliers.length, alarm: a.alarm, watch: a.watch, recentPpm: a.total.recentPpm }, inputs: { data: $('data').value.slice(0, 200000), target: $('target').value, window: $('window').value } });
+  $('saved').textContent = res.ok ? `Saved to your workspace at ${new Date().toLocaleTimeString()}.` : 'Your browser blocked saving (private mode or storage full).';
+});
+const study = new URLSearchParams(location.search).get('study');
+const saved = study && createWorkspace().history({ tool: 'supplierppm' }).find((e) => e.id === study);
+if (saved) { $('data').value = saved.inputs?.data || ''; $('target').value = saved.inputs?.target || '500'; $('window').value = saved.inputs?.window || '3'; run(); }
+else $('example').click();
+</script>
+</body>
+</html>
