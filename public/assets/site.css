@@ -316,3 +316,16 @@ ul.sources{font-size:.92rem}
 @media(max-width:900px){.fmea-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fmea-grid label,.fmea-grid label.f-action{grid-column:span 2}.fmea-grid label.f-num,.fmea-grid label.f-owner,.fmea-grid label.f-due{grid-column:span 1}.quick-ap{grid-template-columns:repeat(3,minmax(0,1fr))}.quick-out{grid-column:1/-1}}
 label.check{display:flex;align-items:center;gap:8px;font-weight:500;margin-top:28px;cursor:pointer}
 label.check input{width:18px;height:18px;accent-color:var(--accent)}
+/* Calibration tracker */
+.cal-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 14px}
+.cal-form .span2{grid-column:span 2}
+.int-wrap{display:flex;gap:6px}.int-wrap input{width:80px;flex:none}.int-wrap select{flex:1}
+.mode.four{grid-template-columns:repeat(4,1fr)}
+.seg-row{display:flex;gap:10px;align-items:center;margin:14px 0 8px;flex-wrap:wrap}
+.seg-row .mode{margin:0;flex:1;min-width:280px}
+.seg-row input{flex:1;min-width:180px}
+.chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.78rem;font-weight:600;white-space:nowrap;background:#ececf4;color:var(--muted)}
+.chip.bad{background:#fde7e5;color:#b42318}.chip.warn{background:#fff3d6;color:#8a5a00}.chip.good{background:#e3f6ea;color:#1c7a43}
+.nowrap{white-space:nowrap}
+@media(max-width:900px){.cal-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.tool.vertical .seg-row,td .btn{display:none!important}}

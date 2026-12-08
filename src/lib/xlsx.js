@@ -248,6 +248,7 @@ export function toneStyle(tone, fmt = 'text') {
   const t = TONE_NAMES.indexOf(tone), f = Math.max(0, TONE_KEYS.indexOf(fmt === 'wrap' ? 'text' : fmt));
   return t < 0 ? (FORMAT[fmt] ?? S.text) : 20 + t * TONE_FORMATS.length + f;
 }
+const DATE_TONES = TONE_NAMES.map((t) => toneStyle(t, 'date'));
 const BRAND = { navy: '12103A', accent: '4F46E5', soft: 'EEEDFF', ink: '171531', muted: '6B6A85', line: 'D6D5E3' };
 
 const STYLES_XML = (() => {
@@ -326,7 +327,7 @@ function sheetXml(sh, hasDrawing) {
         v = v.v;
         if (v === '') return s ? `<c r="${ref}"${sa}/>` : '';
       }
-      if (s === S.date && typeof v === 'string') { const n = isoToSerial(v); if (n !== null) v = n; }
+      if ((s === S.date || DATE_TONES.includes(s)) && typeof v === 'string') { const n = isoToSerial(v); if (n !== null) v = n; }
       if (typeof v === 'number' && Number.isFinite(v)) return `<c r="${ref}"${sa}><v>${v}</v></c>`;
       return `<c r="${ref}" t="inlineStr"${sa}><is><t xml:space="preserve">${xmlEscape(v)}</t></is></c>`;
     }).join('');
