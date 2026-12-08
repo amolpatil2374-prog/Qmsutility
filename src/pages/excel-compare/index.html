@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare Two Excel or CSV Files and Find Duplicates</title>
+<meta name="description" content="Compare two Excel or CSV files by key column: see added, removed and changed rows, or find duplicate rows. Free, and files never leave your browser.">
+<link rel="canonical" href="https://qmstools.flow360.tech/excel-compare/">
+<meta property="og:title" content="Compare Two Excel or CSV Files and Find Duplicates">
+<meta property="og:description" content="Added, removed and changed rows between two files, or duplicate rows in one. Files never leave your browser.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Excel and CSV Compare and De-duplicate","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"url":"https://qmstools.flow360.tech/excel-compare/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / Excel and data</div>
+  <h1>Compare Excel or CSV files and find duplicates</h1>
+  <p class="lead">Check what changed between two versions of a part list, BOM, gauge register or supplier list, or find duplicate rows in one file. Files are read by your browser and never uploaded.</p>
+</div></div>
+
+<main class="container">
+<div class="card tool overlap" data-tool="compare">
+  <form class="inputs" id="form" novalidate autocomplete="off">
+    <div class="mode" role="group" aria-label="What do you want to do?">
+      <button type="button" data-mode="compare" aria-pressed="true">Compare two files</button>
+      <button type="button" data-mode="dupes" aria-pressed="false">Find duplicates</button>
+    </div>
+    <p class="panel-title">1. Choose your files</p>
+    <div class="field">
+      <label for="file-a" id="label-a">File A (old or reference)</label>
+      <div class="drop" data-side="a">
+        <input id="file-a" type="file" accept=".xlsx,.csv,.tsv,.txt,text/csv">
+        <div class="file-meta" id="meta-a">Excel .xlsx or CSV. You can also drag the file here.</div>
+        <select class="select" id="sheet-a" hidden aria-label="Sheet in file A" style="margin-top:8px"></select>
+        <details style="margin-top:8px"><summary style="font-size:.88rem;cursor:pointer">Or paste cells from Excel</summary><textarea id="paste-a" class="short" spellcheck="false" placeholder="Copy cells including the header row, then paste here"></textarea></details>
+      </div>
+    </div>
+    <div class="field" id="field-b">
+      <label for="file-b">File B (new)</label>
+      <div class="drop" data-side="b">
+        <input id="file-b" type="file" accept=".xlsx,.csv,.tsv,.txt,text/csv">
+        <div class="file-meta" id="meta-b">Excel .xlsx or CSV. You can also drag the file here.</div>
+        <select class="select" id="sheet-b" hidden aria-label="Sheet in file B" style="margin-top:8px"></select>
+        <details style="margin-top:8px"><summary style="font-size:.88rem;cursor:pointer">Or paste cells from Excel</summary><textarea id="paste-b" class="short" spellcheck="false" placeholder="Copy cells including the header row, then paste here"></textarea></details>
+      </div>
+    </div>
+    <p class="panel-title">2. Choose how to match rows</p>
+    <div class="field">
+      <label id="keys-label">Key columns</label>
+      <div class="checks" id="keys" aria-labelledby="keys-label"><span class="hint" style="margin:0">Load a file to see its columns.</span></div>
+      <span class="hint" id="keys-hint">Tick the column that identifies a row, such as part number. Leave all unticked to compare whole rows.</span>
+    </div>
+    <div class="checks" style="margin-bottom:14px">
+      <label><input type="checkbox" id="trim" checked>Ignore extra spaces</label>
+      <label><input type="checkbox" id="icase">Ignore upper / lower case</label>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" id="example">Load example</button>
+      <button type="button" class="btn" id="reset"><!--ICON:reset-->Clear</button>
+    </div>
+  </form>
+
+  <div class="outputs" aria-live="polite">
+    <p class="panel-title">3. Results</p>
+    <div class="result-hero"><div><div class="label" id="hero-label">Rows that differ</div><div class="value" id="r-hero">–</div></div><div class="label" id="r-sub" style="text-align:right"></div></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="scroll" id="view"></div>
+    <p class="hint" id="view-note" style="font-size:.83rem;color:var(--muted);margin-top:6px"></p>
+    <div class="alert" id="msg" role="status"></div>
+    <div class="actions" style="margin-top:14px">
+      <button type="button" class="btn primary" id="dl-xlsx"><!--ICON:table-->Download Excel report</button>
+      <button type="button" class="btn" id="dl-csv"><!--ICON:copy-->Download this tab as CSV</button>
+    </div>
+  </div>
+</div>
+
+<section class="block guide">
+  <div class="prose">
+    <h2>How to compare two files</h2>
+    <ol class="steps">
+      <li><strong>Pick the mode.</strong> <em>Compare two files</em> shows what was added, removed or changed between an old and a new version. <em>Find duplicates</em> checks a single file.</li>
+      <li><strong>Choose the files.</strong> Use Excel .xlsx or CSV files with one header row. If a workbook has several sheets, pick the sheet from the list that appears. You can also paste cells copied from Excel.</li>
+      <li><strong>Tick the key column.</strong> This is the column that identifies each row, such as part number, gauge ID or supplier code. Tick two columns if only the pair is unique, such as part number plus revision.</li>
+      <li><strong>Set the options.</strong> <em>Ignore extra spaces</em> treats "M8 bolt" and "M8&nbsp;&nbsp;bolt " as the same. <em>Ignore upper / lower case</em> treats "Bolt" and "BOLT" as the same.</li>
+      <li><strong>Read the tabs.</strong> Rows only in A were removed, rows only in B were added, and changed rows show the old value struck through next to the new value.</li>
+      <li><strong>Download the report.</strong> The Excel report has one sheet per result. The CSV button saves the tab you are looking at, for example the unique rows after removing duplicates.</li>
+    </ol>
+
+    <h2 data-section="formula">How rows are matched</h2>
+    <ul>
+      <li><strong>Columns are matched by header name</strong>, not position, so it does not matter if columns were reordered. Columns found in only one file are listed and left out of the comparison.</li>
+      <li><strong>With key columns ticked</strong>, a row in A and a row in B are the same record when all their key values match. Every other shared column is then compared cell by cell. If a key appears more than once, rows are paired in file order and a warning is shown.</li>
+      <li><strong>With no key columns</strong>, whole rows are compared. A row counts as unchanged if an identical row exists in the other file; otherwise it is only in A or only in B.</li>
+      <li><strong>Duplicates</strong> are rows with the same values in the ticked columns (all columns if none are ticked). The first row of each group is kept in the unique rows.</li>
+      <li><strong>Values are compared as text</strong>, exactly as stored in the file. In Excel files, dates are read as year-month-day. "10" and "10.0" are different values.</li>
+    </ul>
+
+    <h2 data-section="example">Worked example</h2>
+    <p>A supplier part list changed between two revisions. Part number is the key column, and <em>Ignore extra spaces</em> is on.</p>
+    <div class="row2">
+      <table class="data"><thead><tr><th>Part</th><th>Description</th><th class="num">Price</th></tr></thead><tbody>
+        <tr><td>P-100</td><td>Bracket</td><td class="num">42.50</td></tr><tr><td>P-101</td><td>Washer M8</td><td class="num">1.20</td></tr>
+        <tr><td>P-102</td><td>Bush</td><td class="num">8.00</td></tr><tr><td>P-103</td><td>Pin 6 mm</td><td class="num">3.10</td></tr></tbody></table>
+      <table class="data"><thead><tr><th>Part</th><th>Description</th><th class="num">Price</th></tr></thead><tbody>
+        <tr><td>P-100</td><td>Bracket</td><td class="num">42.50</td></tr><tr><td>P-101</td><td>Washer M8</td><td class="num">1.35</td></tr>
+        <tr><td>P-103</td><td>Pin 6 mm</td><td class="num">3.10</td></tr><tr><td>P-104</td><td>Clip</td><td class="num">0.90</td></tr></tbody></table>
+    </div>
+    <p>Result: P-102 is only in A (removed), P-104 is only in B (added), P-101 changed (price 1.20 → 1.35), and P-100 and P-103 are unchanged. That is 3 rows that differ. The same result is checked in this tool's automated tests.</p>
+    <p class="callout">Press <em>Load example</em> above to load these two lists. In <em>Find duplicates</em> mode, the same button loads a small gauge register with repeated gauge IDs.</p>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><strong>Header row not in row 1.</strong> The first non-empty row is used as the header. Delete title rows above the table, or the column names will be wrong.</li>
+      <li><strong>No key column ticked for lists that were edited.</strong> Without a key, a changed price shows as one removed row and one added row. Tick the part number to see it as a change.</li>
+      <li><strong>Numbers stored differently.</strong> "0012" and "12", or "10" and "10.0", are different text. Format the column the same way in both files first.</li>
+      <li><strong>Different column names.</strong> "Part No" and "Part number" are treated as different columns. Rename one so they match.</li>
+      <li><strong>Old .xls files.</strong> Only .xlsx and CSV are read. Open an .xls in Excel and save it as .xlsx or CSV.</li>
+    </ul>
+
+    <h2 data-section="sources">Sources</h2>
+    <ul class="sources">
+      <li>CSV reading and writing follows <a href="https://www.rfc-editor.org/rfc/rfc4180#section-2" rel="nofollow">RFC 4180, "Common Format and MIME Type for CSV Files"</a>, section 2. Semicolon and tab separated files are also detected.</li>
+      <li>Excel files are read and written using the Office Open XML SpreadsheetML format, <a href="https://ecma-international.org/publications-and-standards/standards/ecma-376/" rel="nofollow">ECMA-376</a>, entirely in your browser.</li>
+    </ul>
+  </div>
+  <aside class="side">
+    <div class="card">
+      <h3>Private by design</h3>
+      <p style="font-size:.92rem;margin:0">Your files are opened by this page on your own device. They are not uploaded, stored or logged. Large files (over about 100,000 rows) may be slow on older computers.</p>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Related tools</h3>
+      <ul><li><a href="/8d-report-builder/">8D report builder</a></li><li><a href="/ppm-sigma-calculator/">PPM and sigma calculator</a></li><li><a href="/cpk-calculator/">Cp / Cpk calculator</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+<script type="module">
+import { parseCsv, toCsv, toTable, compareTables, findDuplicates } from '/assets/js/lib/table.js';
+import { readXlsx, writeXlsx, XLSX_MIME } from '/assets/js/lib/xlsx.js';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const fmt = (n) => n.toLocaleString('en-IN');
+const SHOW = 500;
+const EX_A = 'Part,Description,Price\nP-100,Bracket,42.50\nP-101,Washer M8,1.20\nP-102,Bush,8.00\nP-103,Pin 6 mm,3.10\n';
+const EX_DUP = 'Gauge ID,Description,Location\nG-001,Vernier 150 mm,Machining\nG-002,Micrometer 0-25,Machining\nG-001,Vernier 150 mm,Machining\nG-003,Bore gauge,Assembly\ng-002,Micrometer 0-25 ,Machining\n';
+const EX_B = 'Part,Description,Price\nP-100,Bracket ,42.50\nP-101,Washer M8,1.35\nP-103,Pin 6 mm,3.10\nP-104,Clip,0.90\n';
+
+let mode = 'compare';
+const src = { a: null, b: null };      // { name, sheets: [{ name, rows }] }
+let keys = [];
+let result = null, tab = null;
+
+function msg(text, cls = '') { $('msg').className = 'alert ' + cls; $('msg').textContent = text; }
+
+async function readFile(file) {
+  if (/\.xls$/i.test(file.name)) throw new Error('Old .xls files cannot be read. Open the file in Excel and save it as .xlsx or CSV.');
+  const buf = await file.arrayBuffer();
+  const head = new Uint8Array(buf.slice(0, 4));
+  if (head[0] === 0x50 && head[1] === 0x4b) {
+    if (typeof DecompressionStream === 'undefined') throw new Error('This browser cannot open .xlsx files. Update it, or save the file as CSV.');
+    return { name: file.name, ...(await readXlsx(buf)) };
+  }
+  let text = new TextDecoder('utf-8').decode(buf);
+  if (text.includes('�')) text = new TextDecoder('windows-1252').decode(buf);
+  return { name: file.name, sheets: [{ name: 'CSV', rows: parseCsv(text).rows }] };
+}
+
+function table(side) {
+  const s = src[side];
+  if (!s) return null;
+  const sel = $('sheet-' + side);
+  return toTable(s.sheets[Math.max(0, sel.selectedIndex)].rows);
+}
+
+function setSource(side, s, label) {
+  src[side] = s;
+  const sel = $('sheet-' + side);
+  if (s && s.sheets.length > 1) {
+    sel.innerHTML = s.sheets.map((sh, i) => `<option value="${i}">${esc(sh.name)}</option>`).join('');
+    sel.hidden = false;
+  } else { sel.hidden = true; sel.innerHTML = ''; }
+  const t = table(side);
+  $('meta-' + side).textContent = s ? `${label}: ${t ? fmt(t.rows.length) : 0} rows, ${t ? t.headers.length : 0} columns` : 'Excel .xlsx or CSV. You can also drag the file here.';
+}
+
+function renderKeys() {
+  const A = table('a'), B = mode === 'compare' ? table('b') : null;
+  let cols = A ? A.headers : [];
+  if (B) cols = cols.filter((h) => B.headers.includes(h));
+  keys = keys.filter((k) => cols.includes(k));
+  $('keys').innerHTML = cols.length
+    ? cols.map((h, i) => `<label><input type="checkbox" data-key="${i}"${keys.includes(h) ? ' checked' : ''}>${esc(h)}</label>`).join('')
+    : `<span class="hint" style="margin:0">${A && B ? 'The files have no column names in common.' : 'Load a file to see its columns.'}</span>`;
+  $('keys').dataset.cols = JSON.stringify(cols);
+}
+
+function kpis(list) {
+  $('kpis').className = 'kpis';
+  $('kpis').innerHTML = list.map(([v, l]) => `<div class="kpi"><div class="value">${v}</div><div class="label">${l}</div></div>`).join('');
+}
+
+function clearOut(text, cls) {
+  result = null; tab = null;
+  $('r-hero').textContent = '–'; $('r-sub').textContent = ''; $('kpis').innerHTML = ''; $('tabs').innerHTML = ''; $('view').innerHTML = ''; $('view-note').textContent = '';
+  msg(text || '', cls);
+}
+
+function run() {
+  renderKeys();
+  const A = table('a'), B = table('b');
+  const opts = { keys, trim: $('trim').checked, ignoreCase: $('icase').checked };
+  try {
+    if (mode === 'compare') {
+      if (!A || !B) return clearOut('Choose file A and file B, or press Load example.', 'warn');
+      const r = compareTables(A, B, opts);
+      const differ = r.onlyA.length + r.onlyB.length + r.changed.length;
+      $('hero-label').textContent = 'Rows that differ';
+      $('r-hero').textContent = fmt(differ);
+      $('r-sub').textContent = `${fmt(A.rows.length)} rows in A · ${fmt(B.rows.length)} in B`;
+      kpis([[fmt(r.onlyA.length), 'Only in A (removed)'], [fmt(r.onlyB.length), 'Only in B (added)'], [r.keyed ? fmt(r.changed.length) : 'n/a', 'Changed'], [fmt(r.same), 'Unchanged']]);
+      $('kpis').className = 'kpis two';
+      const sheets = [
+        { id: 'changed', label: `Changed (${fmt(r.changed.length)})`, headers: [...r.keys.map((k) => k), 'Column', 'Value in A', 'Value in B', 'Row in A', 'Row in B'],
+          rows: r.changed.flatMap((c) => c.diffs.map((d) => [...c.key, d.column, d.a, d.b, c.a.n, c.b.n])), hidden: !r.keyed },
+        { id: 'onlyA', label: `Only in A (${fmt(r.onlyA.length)})`, headers: ['Row in A', ...A.headers], rows: r.onlyA.map((x) => [x.n, ...x.cells]) },
+        { id: 'onlyB', label: `Only in B (${fmt(r.onlyB.length)})`, headers: ['Row in B', ...B.headers], rows: r.onlyB.map((x) => [x.n, ...x.cells]) },
+      ].filter((s) => !s.hidden);
+      result = { kind: 'compare', r, sheets, A, B };
+      const notes = [];
+      if (r.onlyInAColumns.length) notes.push(`Columns only in A, not compared: ${r.onlyInAColumns.join(', ')}.`);
+      if (r.onlyInBColumns.length) notes.push(`Columns only in B, not compared: ${r.onlyInBColumns.join(', ')}.`);
+      if (r.keyed && (r.duplicateKeysA || r.duplicateKeysB)) notes.push(`Some key values repeat (${r.duplicateKeysA} in A, ${r.duplicateKeysB} in B), so those rows were paired in file order. Add another key column if that is not right.`);
+      if (!r.keyed) notes.push('No key column ticked, so whole rows are compared. Tick a key column to see changed cells.');
+      msg(notes.join(' '), notes.length ? 'warn' : '');
+      tab = tab && sheets.some((s) => s.id === tab) ? tab : sheets[0].id;
+    } else {
+      if (!A) return clearOut('Choose a file, or press Load example.', 'warn');
+      const r = findDuplicates(A, opts);
+      $('hero-label').textContent = 'Duplicate rows to remove';
+      $('r-hero').textContent = fmt(r.duplicateRows);
+      $('r-sub').textContent = `${fmt(A.rows.length)} rows checked`;
+      kpis([[fmt(r.groups.length), 'Duplicate groups'], [fmt(r.rowsInDuplicateGroups), 'Rows in groups'], [fmt(r.unique.length), 'Unique rows']]);
+      const sheets = [
+        { id: 'groups', label: `Duplicate groups (${fmt(r.groups.length)})`, headers: ['Group', 'Row', ...A.headers], rows: r.groups.flatMap((g, i) => g.map((x) => [i + 1, x.n, ...x.cells])) },
+        { id: 'unique', label: `Unique rows (${fmt(r.unique.length)})`, headers: A.headers, rows: r.unique.map((x) => x.cells), plain: true },
+      ];
+      result = { kind: 'dupes', r, sheets, A };
+      msg(keys.length ? `Rows are duplicates when ${keys.join(' + ')} match.` : 'No column ticked, so rows are duplicates only when every column matches.', '');
+      tab = tab && sheets.some((s) => s.id === tab) ? tab : sheets[0].id;
+    }
+    renderTabs();
+  } catch (e) { clearOut(e.message, 'err'); }
+}
+
+function renderTabs() {
+  const sheets = result.sheets;
+  $('tabs').innerHTML = sheets.map((s) => `<button type="button" role="tab" data-tab="${s.id}" aria-selected="${s.id === tab}">${esc(s.label)}</button>`).join('');
+  const s = sheets.find((x) => x.id === tab);
+  if (!s.rows.length) { $('view').innerHTML = '<p style="padding:14px;margin:0;color:var(--muted)">Nothing here.</p>'; $('view-note').textContent = ''; return; }
+  const isChanged = s.id === 'changed';
+  const nKey = isChanged ? result.r.keys.length : 0;
+  const body = s.rows.slice(0, SHOW).map((row) => `<tr>${row.map((v, i) => {
+    if (isChanged && i === nKey + 1) return `<td class="diff"><del>${esc(v) || '(empty)'}</del></td>`;
+    if (isChanged && i === nKey + 2) return `<td class="diff"><ins>${esc(v) || '(empty)'}</ins></td>`;
+    return `<td>${esc(v)}</td>`;
+  }).join('')}</tr>`).join('');
+  $('view').innerHTML = `<table class="data"><thead><tr>${s.headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+  $('view-note').textContent = s.rows.length > SHOW ? `Showing the first ${fmt(SHOW)} of ${fmt(s.rows.length)} rows. The downloads include all rows.` : '';
+}
+
+async function loadFile(side, file) {
+  try { msg('Reading ' + file.name + '…'); setSource(side, await readFile(file), file.name); $('paste-' + side).value = ''; tab = null; run(); }
+  catch (e) { setSource(side, null); clearOut(e.message || 'Could not read that file.', 'err'); }
+}
+function loadPaste(side) {
+  const text = $('paste-' + side).value;
+  if (!text.trim()) { setSource(side, null); run(); return; }
+  $('file-' + side).value = '';
+  setSource(side, { name: 'Pasted', sheets: [{ name: 'Pasted', rows: parseCsv(text).rows }] }, 'Pasted');
+  run();
+}
+
+for (const side of ['a', 'b']) {
+  $('file-' + side).addEventListener('change', (e) => e.target.files[0] && loadFile(side, e.target.files[0]));
+  $('sheet-' + side).addEventListener('change', () => { setSource(side, src[side], src[side].name); tab = null; run(); });
+  $('paste-' + side).addEventListener('input', () => loadPaste(side));
+  const drop = document.querySelector(`.drop[data-side="${side}"]`);
+  drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) loadFile(side, f); });
+}
+$('keys').addEventListener('change', (e) => {
+  const cols = JSON.parse($('keys').dataset.cols || '[]');
+  keys = [...$('keys').querySelectorAll('[data-key]:checked')].map((el) => cols[+el.dataset.key]);
+  run();
+});
+$('trim').addEventListener('change', run);
+$('icase').addEventListener('change', run);
+document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => {
+  mode = b.dataset.mode; tab = null;
+  document.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  $('field-b').hidden = mode !== 'compare';
+  $('label-a').textContent = mode === 'compare' ? 'File A (old or reference)' : 'File to check';
+  $('keys-hint').textContent = mode === 'compare'
+    ? 'Tick the column that identifies a row, such as part number. Leave all unticked to compare whole rows.'
+    : 'Tick the columns that must match for rows to count as duplicates. Leave all unticked to match on every column.';
+  run();
+}));
+$('tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; renderTabs(); } });
+
+function stamp() { return new Date().toISOString().slice(0, 10); }
+function download(data, name, type) {
+  const url = URL.createObjectURL(new Blob([data], { type }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+$('dl-xlsx').addEventListener('click', () => {
+  if (!result) return;
+  const summary = result.kind === 'compare'
+    ? [['Item', 'Value'], ['File A', src.a.name], ['File B', src.b.name], ['Key columns', result.r.keyed ? result.r.keys.join(' + ') : '(whole rows)'],
+       ['Ignore extra spaces', $('trim').checked ? 'Yes' : 'No'], ['Ignore case', $('icase').checked ? 'Yes' : 'No'],
+       ['Rows in A', result.A.rows.length], ['Rows in B', result.B.rows.length], ['Only in A', result.r.onlyA.length], ['Only in B', result.r.onlyB.length],
+       ['Changed', result.r.keyed ? result.r.changed.length : 'n/a'], ['Unchanged', result.r.same], ['Columns only in A', result.r.onlyInAColumns.join(', ')], ['Columns only in B', result.r.onlyInBColumns.join(', ')], ['Created', stamp()]]
+    : [['Item', 'Value'], ['File', src.a.name], ['Match on', result.r.keys.join(' + ')], ['Ignore extra spaces', $('trim').checked ? 'Yes' : 'No'], ['Ignore case', $('icase').checked ? 'Yes' : 'No'],
+       ['Rows checked', result.A.rows.length], ['Duplicate groups', result.r.groups.length], ['Duplicate rows to remove', result.r.duplicateRows], ['Unique rows', result.r.unique.length], ['Created', stamp()]];
+  const sheets = [{ name: 'Summary', header: true, rows: summary }, ...result.sheets.map((s) => ({ name: s.label.replace(/\s*\(.*\)$/, ''), header: true, rows: [s.headers, ...s.rows] }))];
+  download(writeXlsx(sheets), `${result.kind === 'compare' ? 'compare' : 'duplicates'}-report-${stamp()}.xlsx`, XLSX_MIME);
+});
+$('dl-csv').addEventListener('click', () => {
+  if (!result) return;
+  const s = result.sheets.find((x) => x.id === tab);
+  download('﻿' + toCsv([s.headers, ...s.rows]), `${s.id}-${stamp()}.csv`, 'text/csv;charset=utf-8');
+});
+$('example').addEventListener('click', () => {
+  $('file-a').value = ''; $('file-b').value = '';
+  if (mode === 'dupes') {
+    $('paste-a').value = EX_DUP;
+    setSource('a', { name: 'Example gauge register', sheets: [{ name: 'A', rows: parseCsv(EX_DUP).rows }] }, 'Example gauge register');
+    keys = ['Gauge ID']; $('icase').checked = true;
+  } else {
+    $('paste-a').value = EX_A; $('paste-b').value = EX_B;
+    setSource('a', { name: 'Example A', sheets: [{ name: 'A', rows: parseCsv(EX_A).rows }] }, 'Example part list, revision A');
+    setSource('b', { name: 'Example B', sheets: [{ name: 'B', rows: parseCsv(EX_B).rows }] }, 'Example part list, revision B');
+    keys = ['Part']; $('icase').checked = false;
+  }
+  $('trim').checked = true; tab = null; run();
+});
+$('reset').addEventListener('click', () => {
+  for (const side of ['a', 'b']) { $('file-' + side).value = ''; $('paste-' + side).value = ''; setSource(side, null); }
+  keys = []; tab = null; renderKeys(); clearOut('Choose your files to start.', '');
+});
+$('example').click();
+</script>
+</body>
+</html>
