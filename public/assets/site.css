@@ -287,3 +287,30 @@ ul.sources{font-size:.92rem}
 .fishbone-wrap{border:1px solid var(--line);border-radius:10px;background:#fff;margin-top:14px;overflow-x:auto}
 .fishbone-wrap svg{min-width:720px;display:block}
 @media print{.tool.vertical .inputs{display:none}.fishbone-wrap svg{min-width:0}}
+/* FMEA worksheet */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.bad-text{color:#b42318;font-weight:600}
+.quick-ap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(150px,1.2fr);gap:12px;align-items:end}
+.quick-ap .field{margin:0}
+.quick-out{display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);min-height:46px}
+.ap-badge{display:inline-grid;place-items:center;min-width:28px;height:24px;padding:0 6px;border-radius:6px;font-weight:700;font-size:.85rem;background:#ececf4;color:var(--muted)}
+.quick-out .ap-badge{min-width:40px;height:32px;font-size:1.05rem}
+.ap-badge.ap-H{background:#fde7e5;color:#b42318}
+.ap-badge.ap-M{background:#fff3d6;color:#8a5a00}
+.ap-badge.ap-L{background:#e3f6ea;color:#1c7a43}
+.paste-box{border:1px dashed #d6d5e3;border-radius:10px;padding:10px 14px;margin:6px 0 14px}
+.paste-box summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.paste-box textarea{min-height:110px}
+.fmea-rows{display:flex;flex-direction:column;gap:12px;margin-bottom:6px}
+.fmea-row{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+.fmea-row.is-h{border-left-color:#d92d20}
+.fmea-row-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:.88rem}
+.fmea-n{font-weight:700;color:var(--ink)}
+.fmea-score{flex:1;display:flex;align-items:center;gap:8px;color:var(--muted)}
+.fmea-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.fmea-grid label{display:flex;flex-direction:column;gap:3px;font-size:.76rem;color:var(--muted);grid-column:span 2}
+.fmea-grid label.f-num{grid-column:span 1}
+.fmea-grid label.f-action{grid-column:span 3}
+.fmea-grid input{padding:7px 9px;font-size:.9rem}
+.fmea-grid label.f-owner,.fmea-grid label.f-due{grid-column:span 1}
+@media(max-width:900px){.fmea-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fmea-grid label,.fmea-grid label.f-action{grid-column:span 2}.fmea-grid label.f-num,.fmea-grid label.f-owner,.fmea-grid label.f-due{grid-column:span 1}.quick-ap{grid-template-columns:repeat(3,minmax(0,1fr))}.quick-out{grid-column:1/-1}}
