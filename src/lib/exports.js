@@ -3,7 +3,7 @@
 // as documentation in the code.
 import { writeXlsx, reportSheetWithRefs, reportSheet, dataSheet, colName, toneStyle } from './xlsx.js';
 import { dpmoFromSigma } from './sigma.js';
-import { DISCIPLINES, META_FIELDS, W2H, TABLES, progress } from './eightd.js';
+import { DISCIPLINES, META_FIELDS, W2H, TABLES, progress, sectionLabel, sectionIncluded, customFields } from './eightd.js';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const wideLabels = (sheet) => { sheet.widths[0] = 46; return sheet; };
@@ -108,7 +108,7 @@ export function ppmWorkbook(v, r, shift) {
 }
 
 // ---------- 8D report ----------
-export function eightdWorkbook(rep) {
+export function eightdWorkbook(rep, layout = null) {
   const p = progress(rep);
   const filled = (x) => Object.values(x).some((v) => String(v ?? '').trim() !== '');
   const tbl = (name) => {
@@ -116,27 +116,34 @@ export function eightdWorkbook(rep) {
     return { columns: def.cols.map(([k, l]) => ({ header: l, fmt: /due|done/.test(k) ? 'text' : 'wrap', width: k === 'action' || k === 'verification' || k === 'result' ? 40 : 16 })),
       rows: rep[name].filter(filled).map((x) => def.cols.map(([k]) => x[k])) };
   };
+  const ids = DISCIPLINES.map((d) => d.id).filter((id) => sectionIncluded(layout, id));
+  const done = ids.filter((id) => p.steps[id]).length;
+  const head = (id) => sectionLabel(layout, id, DISCIPLINES.find((d) => d.id === id).title);
+  const body = {
+    d0: () => [{ heading: head('d0'), kv: [['Emergency response actions', rep.d0.emergency], ['Why an 8D is needed', rep.d0.need]] }],
+    d1: () => [{ heading: head('d1'), ...tbl('team') }],
+    d2: () => [{ heading: head('d2'), kv: [...W2H.map(([k, l]) => [l, rep.d2[k]]), ['Problem statement', rep.d2.statement]] }],
+    d3: () => [{ heading: head('d3'), ...tbl('containment') }, { kv: [['How containment was verified', rep.d3.verification]] }],
+    d4: () => [{ heading: head('d4'), kv: [['Root cause: why it occurred', rep.d4.occurrence], ['Escape point: why it was not detected', rep.d4.escape],
+      ...rep.d4.whys.map((w, i) => [`Why ${i + 1}`, w]).filter(([, w]) => String(w).trim()), ['How the root cause was verified', rep.d4.verification]] }],
+    d5: () => [{ heading: head('d5'), ...tbl('actions') }, { kv: [['How the actions were verified before full use', rep.d5.verification]] }],
+    d6: () => [{ heading: head('d6'), kv: [['Validation results', rep.d6.validation], ['Containment removed on', rep.d6.containmentRemoved]] }],
+    d7: () => [{ heading: head('d7'), kv: [['Systemic actions', rep.d7.actions], ['Documents updated', rep.d7.docs.join(', ')]] }],
+    d8: () => [{ heading: head('d8'), kv: [['Team recognition', rep.d8.recognition], ['Closed on', rep.d8.closedDate], ['Approved by', rep.d8.approvedBy]] }],
+  };
   const blocks = [
-    { heading: 'Report details', kv: [...META_FIELDS.map(([k, l]) => [l, rep.meta[k]]), ['Completed disciplines', `${p.done} of ${p.total}`, 'text', toneStyle(p.done === p.total ? 'good' : 'warn')]] },
-    { heading: DISCIPLINES[0].title, kv: [['Emergency response actions', rep.d0.emergency], ['Why an 8D is needed', rep.d0.need]] },
-    { heading: DISCIPLINES[1].title, ...tbl('team') },
-    { heading: DISCIPLINES[2].title, kv: [...W2H.map(([k, l]) => [l, rep.d2[k]]), ['Problem statement', rep.d2.statement]] },
-    { heading: DISCIPLINES[3].title, ...tbl('containment') },
-    { kv: [['How containment was verified', rep.d3.verification]] },
-    { heading: DISCIPLINES[4].title, kv: [['Root cause: why it occurred', rep.d4.occurrence], ['Escape point: why it was not detected', rep.d4.escape],
-      ...rep.d4.whys.map((w, i) => [`Why ${i + 1}`, w]).filter(([, w]) => String(w).trim()), ['How the root cause was verified', rep.d4.verification]] },
-    { heading: DISCIPLINES[5].title, ...tbl('actions') },
-    { kv: [['How the actions were verified before full use', rep.d5.verification]] },
-    { heading: DISCIPLINES[6].title, kv: [['Validation results', rep.d6.validation], ['Containment removed on', rep.d6.containmentRemoved]] },
-    { heading: DISCIPLINES[7].title, kv: [['Systemic actions', rep.d7.actions], ['Documents updated', rep.d7.docs.join(', ')]] },
-    { heading: DISCIPLINES[8].title, kv: [['Team recognition', rep.d8.recognition], ['Closed on', rep.d8.closedDate], ['Approved by', rep.d8.approvedBy]] },
+    { heading: sectionLabel(layout, 'meta', 'Report details'), kv: [...(layout?.customer ? [['Customer layout', layout.customer]] : []), ...META_FIELDS.map(([k, l]) => [l, rep.meta[k]]),
+      ...customFields(rep, layout), ['Completed disciplines', `${done} of ${ids.length}`, 'text', toneStyle(done === ids.length ? 'good' : 'warn')]] },
+    ...ids.flatMap((id) => body[id]()),
   ];
-  if (p.missing.length) blocks.push({ text: `Not yet complete: ${p.missing.join('; ')}.` });
-  const sheet = reportSheet({ name: '8D report', title: `8D report${rep.meta.reportNo ? ' ' + rep.meta.reportNo : ''}${rep.meta.title ? ': ' + rep.meta.title : ''}`, width: 6, landscape: false, blocks });
+  const missing = ids.filter((id) => !p.steps[id]).map(head);
+  if (missing.length) blocks.push({ text: `Not yet complete: ${missing.join('; ')}.` });
+  const docTitle = layout?.docTitle || '8D report';
+  const sheet = reportSheet({ name: docTitle.replace(/[\[\]:*?/\\]/g, ' ').trim().slice(0, 31) || '8D report', title: `${docTitle}${rep.meta.reportNo ? ' ' + rep.meta.reportNo : ''}${rep.meta.title ? ': ' + rep.meta.title : ''}`, width: 6, landscape: false, blocks });
   // Long free-text answers: give their rows room to wrap.
   sheet.rows.forEach((row, i) => { const t = String(row?.[1] ?? ''); if (t.length > 60 && !sheet.rowHeights[i]) sheet.rowHeights[i] = Math.min(120, 15 * Math.ceil(t.length / 90)); });
   sheet.widths = [32, 24, 16, 14, 14, 36];
-  return writeXlsx([sheet], { title: '8D report' });
+  return writeXlsx([sheet], { title: docTitle });
 }
 
 // ---------- Compare / duplicates ----------

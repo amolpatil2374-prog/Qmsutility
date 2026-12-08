@@ -69,7 +69,9 @@ import { createWorkspace, label } from '/assets/js/lib/workspace.js';
 import { download, today, esc } from '/assets/js/lib/ui.js';
 const $ = (id) => document.getElementById(id);
 const f = (x, d = 2) => (Number.isFinite(x) ? x.toFixed(d) : '–');
-const TOOLS = { cpk: ['Cp / Cpk', '/cpk-calculator/'], pareto: ['Pareto chart', '/pareto-chart/'], fishbone: ['Fishbone diagram', '/fishbone-diagram/'], fmea: ['FMEA', '/fmea-rpn-calculator/'], grr: ['Gauge R&R', '/gauge-rr-calculator/'], calibration: ['Calibration', '/calibration-due-date-tracker/'] };
+const TOOLS = { cpk: ['Cp / Cpk', '/cpk-calculator/'], pareto: ['Pareto chart', '/pareto-chart/'], fishbone: ['Fishbone diagram', '/fishbone-diagram/'], fmea: ['FMEA', '/fmea-rpn-calculator/'], grr: ['Gauge R&R', '/gauge-rr-calculator/'], calibration: ['Calibration', '/calibration-due-date-tracker/'],
+  attribute: ['Attribute agreement', '/attribute-agreement-analysis/'], controlplan: ['Control plan', '/control-plan-builder/'], spcdash: ['SPC dashboard', '/spc-dashboard/'],
+  ppap: ['PPAP pack', '/ppap-pack/'], supplierppm: ['Supplier PPM dashboard', '/supplier-ppm-dashboard/'] };
 const ws = createWorkspace();
 const note = (text, cls = '') => { $('msg').className = 'alert ' + cls; $('msg').textContent = text; };
 
@@ -82,6 +84,11 @@ function keyResult(e) {
   if (e.tool === 'fmea') return `${s.lines} lines: ${s.high} High, ${s.medium} Medium, ${s.low} Low; max RPN ${s.maxRpn ?? '–'}`;
   if (e.tool === 'grr') return `%GRR ${p(s.pctGrr)}${Number.isFinite(s.pctTol) ? ', %tol ' + p(s.pctTol) : ''}, ndc ${s.ndc ?? '–'}`;
   if (e.tool === 'calibration') return `${s.overdue} overdue, ${s.dueSoon} due soon of ${s.instruments}`;
+  if (e.tool === 'ppap') return `${s.complete} of ${s.required} elements complete; ${s.dimsNg} dimension(s) NOT OK; ${s.ready ? 'ready' : 'not ready'}`;
+  if (e.tool === 'controlplan') return `${s.lines} lines, ${s.special} special; ${s.gaps} gap(s)`;
+  if (e.tool === 'attribute') return `Agreement ${p(s.allVsStandard ?? s.between)}, kappa ${f(s.kappa)}`;
+  if (e.tool === 'spcdash') return `${s.alarm} act now, ${s.watch} watch of ${s.characteristics} characteristics`;
+  if (e.tool === 'supplierppm') return `${s.alarm} above target, ${s.watch} watch of ${s.suppliers} suppliers; PPM ${f(s.recentPpm, 0)}`;
   return Object.entries(s).slice(0, 3).map(([k, v]) => `${k} ${typeof v === 'number' ? f(v) : v}`).join(', ');
 }
 
@@ -99,7 +106,7 @@ function render() {
   }).join('');
   $('history').innerHTML = hist.slice(0, 100).map((e) => {
     const [name, url] = TOOLS[e.tool] || [e.tool, null];
-    const open = url && ['cpk', 'fmea', 'grr', 'pareto', 'fishbone'].includes(e.tool) ? `<a class="btn small" href="${url}?study=${encodeURIComponent(e.id)}">Open</a>` : '';
+    const open = url && ['cpk', 'fmea', 'grr', 'pareto', 'fishbone', 'attribute', 'controlplan', 'spcdash', 'ppap', 'supplierppm'].includes(e.tool) ? `<a class="btn small" href="${url}?study=${encodeURIComponent(e.id)}">Open</a>` : '';
     return `<tr><td>${esc(e.at.slice(0, 10))}</td><td>${esc(name)}</td><td>${esc(e.title)}</td><td>${esc(keyResult(e))}</td>
       <td class="num">${open} <button type="button" class="btn small link" data-del="${esc(e.id)}" aria-label="Delete this result">✕</button></td></tr>`;
   }).join('');

@@ -24,7 +24,32 @@
 <main class="container">
 <div class="card tool wide overlap print-hide" data-tool="8d">
   <h2 class="sr-only">Your 8D report</h2>
-  <form class="inputs" id="form" novalidate autocomplete="off"><p class="panel-title">Loading the form…</p></form>
+  <div class="inputs">
+    <details class="layout-panel" id="layout-panel">
+      <summary><span class="pro-badge">Pro</span> Customer layout: <strong id="layout-name">Full 8D (D0 to D8)</strong></summary>
+      <div class="pro-note inline" data-pro-gate hidden></div>
+      <fieldset id="layout-box" data-pro-only>
+        <legend class="sr-only">Customer layout</legend>
+        <div class="row2">
+          <div class="field"><label for="l-pick">Start from</label><select id="l-pick" class="select"></select></div>
+          <div class="field"><label for="l-name">Layout name</label><input id="l-name" type="text" maxlength="60"></div>
+          <div class="field"><label for="l-customer">Customer</label><input id="l-customer" type="text" maxlength="60" placeholder="Who asks for this layout"></div>
+          <div class="field"><label for="l-title">Document title</label><input id="l-title" type="text" maxlength="80"></div>
+        </div>
+        <div class="field"><label for="l-fields">Extra header fields, one per line</label><textarea id="l-fields" class="short" rows="3" placeholder="Supplier code&#10;Customer 8D number&#10;Plant"></textarea>
+          <span class="hint">These appear under Report details in the form and in the Excel and PDF header.</span></div>
+        <table class="grid-edit layout-sections"><thead><tr><th style="width:70px">Include</th><th>Heading in the report</th></tr></thead><tbody id="l-sections"></tbody></table>
+        <div class="actions">
+          <button type="button" class="btn small primary" id="l-save">Save layout in this browser</button>
+          <button type="button" class="btn small" id="l-export">Save layout file</button>
+          <label class="btn small" for="l-import">Open layout file</label><input id="l-import" type="file" accept=".json,application/json" class="sr-only">
+          <button type="button" class="btn small link" id="l-delete">Delete saved layout</button>
+        </div>
+        <p class="hint" style="margin:0">Use your customer's own headings and fields. Share a layout with colleagues as a file; the form keeps your answers when you switch layouts.</p>
+      </fieldset>
+    </details>
+  <form id="form" novalidate autocomplete="off"><p class="panel-title">Loading the form…</p></form>
+  </div>
   <div class="outputs">
     <div class="sticky">
       <p class="panel-title">Report progress</p>
@@ -58,6 +83,7 @@
       <li><strong>Work down the disciplines in order.</strong> Each section has short guidance. The list on the right turns green as each discipline has the information an auditor looks for first.</li>
       <li><strong>Add rows as you need them.</strong> Use <em>Add row</em> under the team, containment and corrective action tables. Empty rows are left out of the report.</li>
       <li><strong>Keep working later.</strong> The draft is saved in this browser automatically. To move it to another computer or send it to a colleague, use <em>Save draft file</em> and <em>Open draft file</em>.</li>
+      <li><strong>Use your customer's layout (Pro).</strong> Open <em>Customer layout</em> at the top of the form. Start from the full 8D, the classic D1 to D8, a D1 to D3 initial response or a D1 to D5 interim report, then rename headings to your customer's wording and add the header fields they ask for, such as supplier code or their 8D number. Save it in the browser or as a file to share with your team. Your answers stay in the form when you switch layouts.</li>
       <li><strong>Download the report.</strong> <em>Download Excel</em> gives a formatted .xlsx you can edit further or attach to a customer portal. <em>Print / save PDF</em> gives a clean printable version.</li>
     </ol>
 
@@ -122,12 +148,19 @@ import { DISCIPLINES, META_FIELDS, W2H, SYSTEM_DOCS, TABLES, emptyReport, normal
 import { EXAMPLE_8D } from '/assets/js/lib/eightd-example.js';
 import { XLSX_MIME } from '/assets/js/lib/xlsx.js';
 import { eightdWorkbook } from '/assets/js/lib/exports.js';
+import { ready as proReady } from '/assets/js/lib/pro-boot.js';
+import { PRESETS, makeLayout, normalizeLayout, isDefaultLayout, labelOf, included, layoutProgress } from '/assets/js/lib/eightd-layouts.js';
 
 const KEY = 'qmstools.8d.v1';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 let report = emptyReport();
 try { const s = localStorage.getItem(KEY); if (s) report = normalizeReport(JSON.parse(s)); } catch { /* storage blocked or damaged draft */ }
+const LKEY = 'qmstools.8d.layout.v1', LIB = 'qmstools.8d-layouts.v1';
+let layout = makeLayout('full');
+try { const s = localStorage.getItem(LKEY); if (s) layout = normalizeLayout(JSON.parse(s)); } catch { /* keep default */ }
+const readLib = () => { try { return (JSON.parse(localStorage.getItem(LIB) || '[]') || []).map(normalizeLayout); } catch { return []; } };
+const activeLayout = () => (isDefaultLayout(layout) ? null : layout);
 
 const GUIDE = {
   d0: 'What did you do immediately to protect the customer? Why does this problem need a full 8D?',
@@ -152,7 +185,7 @@ const sec = (i, body) => `<section class="d-sec" id="sec-${DISCIPLINES[i].id}"><
 function buildForm() {
   const metaFields = META_FIELDS.map(([k, l]) => field('meta.' + k, l, { type: k === 'dateOpened' ? 'date' : 'text' }));
   $('form').innerHTML = `
-  <section class="d-sec" id="sec-meta"><p class="panel-title">Report details</p><div class="row2">${metaFields.join('')}</div></section>
+  <section class="d-sec" id="sec-meta"><p class="panel-title">Report details</p><div class="row2">${metaFields.join('')}</div><div class="row2" id="custom-fields"></div></section>
   ${sec(0, field('d0.emergency', 'Emergency response actions', { area: true }) + field('d0.need', 'Why an 8D is needed', { area: true }))}
   ${sec(1, grid('team'))}
   ${sec(2, `<div class="row2">${W2H.map(([k, l]) => field('d2.' + k, l)).join('')}</div>` + field('d2.statement', 'Problem statement', { area: true }))}
@@ -183,13 +216,14 @@ function fill() {
   document.querySelectorAll('[data-path]').forEach((el) => { el.value = getPath(el.dataset.path) ?? ''; });
   document.querySelectorAll('[data-doc]').forEach((el) => { el.checked = report.d7.docs.includes(el.dataset.doc); });
   Object.keys(TABLES).forEach(renderGrid);
+  applyLayout();
   update(false);
 }
 let timer;
 function update(save = true) {
-  const p = progress(report);
+  const p = layoutProgress(report, layout);
   $('r-done').textContent = `${p.done} / ${p.total}`;
-  $('progress').innerHTML = DISCIPLINES.map((d) => `<li><span class="dot${p.steps[d.id] ? ' done' : ''}" aria-hidden="true"></span><a href="#sec-${d.id}">${esc(d.title)}</a><span class="sr-only">${p.steps[d.id] ? 'complete' : 'not complete'}</span></li>`).join('');
+  $('progress').innerHTML = p.ids.map((id) => `<li><span class="dot${p.steps[id] ? ' done' : ''}" aria-hidden="true"></span><a href="#sec-${id}">${esc(labelOf(layout, id))}</a><span class="sr-only">${p.steps[id] ? 'complete' : 'not complete'}</span></li>`).join('');
   if (!save) return;
   clearTimeout(timer);
   timer = setTimeout(() => {
@@ -209,7 +243,7 @@ function download(data, name, type) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function printView() {
-  const { rows, styles } = toSheetRows(report);
+  const { rows, styles } = toSheetRows(report, activeLayout());
   let html = '', table = null, kind = null;
   const flush = () => { if (table) { html += `<table class="data" style="margin-bottom:8px">${table}</table>`; table = null; kind = null; } };
   rows.forEach((r, i) => {
@@ -233,11 +267,79 @@ function printView() {
   $('print-view').innerHTML = html;
 }
 
-buildForm(); fill();
+// ---------- Customer layout ----------
+function applyLayout() {
+  for (const sec of layout.sections) {
+    const el = $('sec-' + sec.id);
+    if (!el) continue;
+    el.hidden = !sec.include;
+    const h = el.querySelector('h3, .panel-title');
+    if (h) h.textContent = sec.label;
+  }
+  const box = $('custom-fields');
+  box.innerHTML = layout.fields.map((f, i) => `<div class="field"><label for="cf-${i}">${esc(f)}</label><input type="text" id="cf-${i}" data-custom="${esc(f)}" value="${esc(report.custom[f] ?? '')}"></div>`).join('');
+  $('layout-name').textContent = layout.name + (layout.customer ? ` · ${layout.customer}` : '');
+}
+function layoutForm() {
+  const lib = readLib();
+  $('l-pick').innerHTML = `<optgroup label="Starting points">${Object.entries(PRESETS).map(([k, p]) => `<option value="p:${k}">${esc(p.name)}</option>`).join('')}</optgroup>`
+    + (lib.length ? `<optgroup label="Saved in this browser">${lib.map((l, i) => `<option value="s:${i}">${esc(l.name)}${l.customer ? ' · ' + esc(l.customer) : ''}</option>`).join('')}</optgroup>` : '');
+  const savedAt = lib.findIndex((l) => l.name === layout.name);
+  $('l-pick').value = savedAt >= 0 ? `s:${savedAt}` : `p:${layout.preset}`;
+  $('l-name').value = layout.name; $('l-customer').value = layout.customer; $('l-title').value = layout.docTitle;
+  $('l-fields').value = layout.fields.join('\n');
+  $('l-sections').innerHTML = layout.sections.map((s, i) => `<tr><td><input type="checkbox" data-li="${i}" aria-label="Include ${esc(s.label)}"${s.include ? ' checked' : ''}${s.id === 'meta' ? ' disabled' : ''}></td>
+    <td><input type="text" data-ll="${i}" maxlength="80" value="${esc(s.label)}" aria-label="Heading for ${esc(s.id.toUpperCase())}"></td></tr>`).join('');
+}
+function setLayout(l, { form = true } = {}) {
+  layout = l;
+  try { localStorage.setItem(LKEY, JSON.stringify(layout)); } catch { /* not saved */ }
+  if (form) layoutForm();
+  applyLayout(); update(false);
+}
+function readLayoutForm() {
+  setLayout(normalizeLayout({ ...layout, name: $('l-name').value, customer: $('l-customer').value, docTitle: $('l-title').value, fields: $('l-fields').value.split(/\r?\n/),
+    sections: layout.sections.map((s, i) => ({ id: s.id, include: document.querySelector(`[data-li="${i}"]`).checked, label: document.querySelector(`[data-ll="${i}"]`).value })) }), { form: false });
+}
+$('layout-box').addEventListener('input', (e) => { if (e.target.id !== 'l-pick' && e.target.id !== 'l-import') readLayoutForm(); });
+$('layout-box').addEventListener('change', (e) => {
+  if (e.target.id === 'l-pick') {
+    const [kind, k] = e.target.value.split(':');
+    setLayout(kind === 'p' ? makeLayout(k) : readLib()[+k] || makeLayout('full'));
+  } else if (e.target.dataset.li !== undefined) readLayoutForm();
+});
+$('l-save').addEventListener('click', () => {
+  const lib = readLib().filter((l) => l.name !== layout.name);
+  try { localStorage.setItem(LIB, JSON.stringify([...lib, layout].slice(-30))); msg(`Saved layout "${layout.name}" in this browser.`, 'ok'); }
+  catch { msg('This browser blocks local saving. Use Save layout file instead.', 'warn'); }
+  layoutForm();
+});
+$('l-delete').addEventListener('click', () => {
+  const lib = readLib(), left = lib.filter((l) => l.name !== layout.name);
+  if (left.length === lib.length) return msg('This layout is not saved in this browser.', 'warn');
+  try { localStorage.setItem(LIB, JSON.stringify(left)); } catch { /* ignore */ }
+  msg(`Deleted saved layout "${layout.name}". The form keeps using it until you pick another.`, 'ok'); layoutForm();
+});
+$('l-export').addEventListener('click', () => download(JSON.stringify({ format: 'qmstools-8d-layout', version: 1, layout }, null, 2),
+  `8D-layout-${(layout.customer || layout.name).replace(/[^\w.-]+/g, '-').slice(0, 40)}.json`, 'application/json'));
+$('l-import').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (data.format !== 'qmstools-8d-layout') throw new Error('not a layout');
+    setLayout(normalizeLayout(data.layout)); msg(`Opened layout "${layout.name}". Press Save layout to keep it in this browser.`, 'ok');
+  } catch { msg('That file is not a layout saved by this tool.', 'err'); }
+});
+
+buildForm(); layoutForm(); fill();
+// Without Pro, reports use the standard layout; a saved customer layout stays stored for later.
+proReady.then((st) => { if (!st.active && !isDefaultLayout(layout)) { layout = makeLayout('full'); layoutForm(); applyLayout(); update(false); } });
 $('form').addEventListener('input', (e) => {
   const t = e.target;
   if (t.dataset.path) setPath(t.dataset.path, t.value);
   else if (t.dataset.g) report[t.dataset.g][+t.dataset.r][t.dataset.c] = t.value;
+  else if (t.dataset.custom !== undefined) report.custom[t.dataset.custom] = t.value;
   else if (t.dataset.doc) report.d7.docs = SYSTEM_DOCS.filter((d) => document.querySelector(`[data-doc="${CSS.escape(d)}"]`).checked);
   update();
 });
@@ -256,20 +358,20 @@ $('form').addEventListener('click', (e) => {
   }
 });
 $('xlsx').addEventListener('click', () => {
-  download(eightdWorkbook(report), fileName('xlsx'), XLSX_MIME);
-  const p = progress(report);
+  download(eightdWorkbook(report, activeLayout()), fileName('xlsx'), XLSX_MIME);
+  const p = layoutProgress(report, layout);
   msg(p.missing.length ? `Downloaded. Still incomplete: ${p.missing.join('; ')}.` : 'Downloaded the complete report.', p.missing.length ? 'warn' : 'ok');
 });
 $('print').addEventListener('click', () => { printView(); window.print(); });
 window.addEventListener('beforeprint', printView);
-$('save').addEventListener('click', () => download(JSON.stringify({ format: 'qmstools-8d', version: 1, report }, null, 2), fileName('json'), 'application/json'));
+$('save').addEventListener('click', () => download(JSON.stringify({ format: 'qmstools-8d', version: 1, report, layout: activeLayout() }, null, 2), fileName('json'), 'application/json'));
 $('open').addEventListener('change', async (e) => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
   try {
     const data = JSON.parse(await f.text());
     if (data.format !== 'qmstools-8d') throw new Error('not an 8D draft');
-    report = normalizeReport(data.report); fill(); update(); msg(`Opened ${f.name}.`, 'ok');
+    report = normalizeReport(data.report); if (data.layout) setLayout(normalizeLayout(data.layout)); fill(); update(); msg(`Opened ${f.name}${data.layout ? ' with its layout' : ''}.`, 'ok');
   } catch { msg('That file is not a draft saved by this tool.', 'err'); }
 });
 const armed = {};

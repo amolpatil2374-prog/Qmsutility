@@ -381,3 +381,12 @@ input.cp-warn,td.cp-warn{background:#fff6df!important}
 .ppap-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 12px}
 @media(max-width:900px){.ppap-meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .el-table input[type=text]{padding:6px 8px;font-size:.88rem;min-width:110px}
+/* 8D customer layout */
+.layout-panel{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:18px;background:#fbfbff}
+.layout-panel summary{cursor:pointer;font-size:.95rem}
+.layout-panel[open] summary{margin-bottom:10px}
+.layout-panel fieldset{border:0;margin:0;padding:0;min-width:0}
+.pro-note.inline{margin:0 0 10px;position:static}
+.layout-sections input[type=text]{width:100%;padding:5px 8px;font-size:.88rem}
+.layout-sections td{padding:3px 4px}
+.layout-sections th:last-child,.layout-sections td:last-child{width:auto}.layout-sections th:first-child,.layout-sections td:first-child{width:70px}
