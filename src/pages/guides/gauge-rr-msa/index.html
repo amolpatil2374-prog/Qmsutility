@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gauge R&amp;R and MSA Explained: %GRR, ndc, ANOVA</title>
+<meta name="description" content="What measurement system analysis checks, how to run a gauge R&amp;R study, ANOVA vs average and range, and how to read %GRR, %tolerance and ndc.">
+<link rel="canonical" href="https://qmstools.flow360.tech/guides/gauge-rr-msa/">
+<meta property="og:title" content="Gauge R&amp;R and MSA Explained: %GRR, ndc, ANOVA">
+<meta property="og:description" content="How to plan a gauge R&amp;R study and read %GRR, %tolerance and the number of distinct categories.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Gauge R&R and MSA explained", "author": {"@type": "Organization", "name": "Flow360"}, "publisher": {"@type": "Organization", "name": "Flow360"}, "datePublished": "2026-12-08", "mainEntityOfPage": "https://qmstools.flow360.tech/guides/gauge-rr-msa/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head short"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / <a href="/guides/">Guides</a> / Measurement systems</div>
+  <h1>Gauge R&amp;R and MSA explained</h1>
+  <p class="lead">Every decision about a part depends on a measurement. Measurement system analysis (MSA) checks whether the measurement can be trusted. Here is how to plan a gauge R&amp;R study and read the results. Analyse your own study with the <a href="/gauge-rr-calculator/">gauge R&amp;R calculator</a>.</p>
+</div></div>
+
+<main class="container">
+<section class="block guide article">
+  <article class="prose">
+    <nav class="toc" aria-label="On this page"><strong>On this page</strong>
+      <a href="#why">Why measurement matters</a><a href="#parts">Parts of measurement error</a><a href="#plan">Planning a study</a><a href="#methods">ANOVA or average and range?</a><a href="#read">Reading the results</a><a href="#example">Worked example</a><a href="#fail">When the gauge fails</a><a href="#faq">Questions</a>
+    </nav>
+
+    <h2 id="why">Why measurement matters</h2>
+    <p>The spread you see in your data is the spread of the parts plus the spread of the measurement. If the gauge adds a lot of its own variation, good parts get rejected, bad parts get accepted, and control charts and Cpk figures mislead. MSA checks the measurement before you trust it.</p>
+
+    <h2 id="parts">Parts of measurement error</h2>
+    <ul>
+      <li><strong>Bias:</strong> the average difference between the measurement and a reference value. Checked by calibration.</li>
+      <li><strong>Stability:</strong> whether bias changes over time.</li>
+      <li><strong>Linearity:</strong> whether bias changes across the gauge's range.</li>
+      <li><strong>Repeatability (EV, equipment variation):</strong> the spread when one person measures the same part several times with the same gauge.</li>
+      <li><strong>Reproducibility (AV, appraiser variation):</strong> the extra spread when different people measure the same parts.</li>
+    </ul>
+    <p>A gauge R&amp;R study measures the last two. Calibration handles bias. See our <a href="/guides/calibration-management/">calibration guide</a>.</p>
+
+    <h2 id="plan">Planning a study</h2>
+    <ul>
+      <li><strong>10 parts</strong> that cover the real process spread. Parts that are all nearly the same make any gauge look bad.</li>
+      <li><strong>2 or 3 operators</strong> who normally use the gauge.</li>
+      <li><strong>2 or 3 trials</strong> per operator per part, in random order. Operators should not see the part numbers or their earlier readings.</li>
+      <li>Read the gauge to its full resolution. The resolution should be no more than a tenth of the tolerance or the process spread.</li>
+    </ul>
+    <p>That gives 10 × 3 × 3 = 90 readings in a typical study. The study is called <em>crossed</em> because every operator measures every part. Destructive tests need a different, nested design.</p>
+
+    <h2 id="methods">ANOVA or average and range?</h2>
+    <p>The <strong>average and range</strong> method uses ranges and constants. It is easy to do by hand. The <strong>ANOVA</strong> method splits the total variation with an analysis of variance. It is more accurate, and it also estimates the part × operator interaction: whether operators measure some parts differently from others. Use ANOVA when you can. The <a href="/gauge-rr-calculator/">calculator</a> does both.</p>
+    <pre class="formula">GRR = √(EV² + AV²)        PV = part-to-part variation        TV = √(GRR² + PV²)
+%GRR = GRR ÷ TV           %Tolerance = 6 × GRR ÷ (USL − LSL)       ndc = ⌊1.41 × PV ÷ GRR⌋</pre>
+
+    <h2 id="read">Reading the results</h2>
+    <table class="data">
+      <thead><tr><th>%GRR</th><th>Common guidance</th></tr></thead>
+      <tbody>
+        <tr><td>Under 10%</td><td>Generally acceptable</td></tr>
+        <tr><td>10% to 30%</td><td>May be acceptable, depending on how important the measurement is, the cost of the gauge and the cost of repairs</td></tr>
+        <tr><td>Over 30%</td><td>Not acceptable: improve the measurement system</td></tr>
+      </tbody>
+    </table>
+    <p>Judge %GRR against <strong>total variation</strong> when the gauge is used to control the process, and against <strong>tolerance</strong> when it is used to accept or reject parts. Also check the <strong>number of distinct categories (ndc)</strong>: how many groups of parts the gauge can tell apart. It should be 5 or more.</p>
+    <p>%Contribution uses variances instead of standard deviations, so its figures add up to 100%. It looks smaller than %GRR for the same study, so always say which one you report.</p>
+
+    <h2 id="example">Worked example</h2>
+    <p>The SAS/QC gasket example has 3 operators measure 10 gaskets twice. By ANOVA, with results as 5.15σ spreads, repeatability is 0.185, operator 0.156, part × operator 0.243 and part-to-part 0.993. So GRR = √(0.185² + 0.156² + 0.243²) = 0.343, and %GRR = 0.343 ÷ 1.050 = 32.7%, with ndc = 4. The gauge needs improvement. The biggest single source is the interaction, so operators are measuring some gaskets differently. The first step is to agree on exactly where and how to measure. Load this example in the <a href="/gauge-rr-calculator/">calculator</a> to see each step.</p>
+
+    <h2 id="fail">When the gauge fails</h2>
+    <ul>
+      <li><strong>Repeatability is larger:</strong> look at the gauge itself, such as wear, fixturing, resolution, cleanliness and part location.</li>
+      <li><strong>Reproducibility is larger:</strong> look at the method and training. Do operators measure at the same place, with the same force, after the same settling time?</li>
+      <li><strong>Large interaction:</strong> some parts are harder to measure, for example because of form error or burrs. Define the measuring point.</li>
+      <li><strong>Low ndc but good %tolerance:</strong> the gauge is fine for sorting, but too coarse for SPC on a capable process.</li>
+    </ul>
+
+    <h2 id="faq">Questions</h2>
+    <h3>How often should a gauge R&amp;R be repeated?</h3>
+    <p>When the gauge, method or operators change, after a repair, and at the interval your control plan or customer sets, often once a year for key characteristics.</p>
+    <h3>Why do different programs give different %GRR for the same data?</h3>
+    <p>They may use 6σ or 5.15σ, pool or not pool the interaction, or use the average and range method. The ratios are the same whichever multiplier you use, but pooling and the method change the result. Report which settings you used.</p>
+    <h3>Can I do an R&amp;R on attribute (go/no-go) gauges?</h3>
+    <p>Not with this method. Attribute gauges need an attribute agreement study, which compares each operator's decisions with each other and with a reference.</p>
+
+    <h2 id="sources">Sources</h2>
+    <ul class="sources">
+      <li>Worked example: <a href="https://support.sas.com/documentation/cdl/en/qcug/68161/HTML/default/qcug_grr_sect011.htm" rel="nofollow">SAS/QC 14.1 User’s Guide, "Gauge R&amp;R for Gasket Thickness"</a>.</li>
+      <li>Methods: <a href="https://www.itl.nist.gov/div898/handbook/mpc/section4/mpc4.htm" rel="nofollow">NIST/SEMATECH e-Handbook of Statistical Methods, section 2.4, "Gauge R &amp; R studies"</a>.</li>
+      <li>Acceptance guidance and ndc: AIAG, <em>Measurement Systems Analysis</em>, 4th edition (2010).</li>
+    </ul>
+  </article>
+  <aside class="side">
+    <div class="card tool-cta">
+      <h3>Analyse your study</h3>
+      <p>Paste your readings to get %GRR, %tolerance, ndc and the ANOVA table.</p>
+      <a class="btn primary" href="/gauge-rr-calculator/">Open the gauge R&amp;R calculator</a>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>More guides</h3>
+      <ul><li><a href="/guides/pareto-and-fishbone/">Pareto and fishbone diagrams</a></li><li><a href="/guides/fmea/">FMEA explained</a></li><li><a href="/guides/calibration-management/">Calibration management</a></li><li><a href="/guides/8d-problem-solving/">8D problem solving explained</a></li><li><a href="/guides/control-charts/">Control charts explained</a></li><li><a href="/guides/">All guides</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+</body>
+</html>

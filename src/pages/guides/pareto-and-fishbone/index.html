@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pareto Chart and Fishbone Diagram: How to Use Them</title>
+<meta name="description" content="How to build and read a Pareto chart, find the vital few, then use a fishbone (Ishikawa) diagram to list causes, with worked examples and common mistakes.">
+<link rel="canonical" href="https://qmstools.flow360.tech/guides/pareto-and-fishbone/">
+<meta property="og:title" content="Pareto Chart and Fishbone Diagram: How to Use Them">
+<meta property="og:description" content="Find the vital few with a Pareto chart, then list possible causes with a fishbone diagram.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Pareto and fishbone diagrams explained", "author": {"@type": "Organization", "name": "Flow360"}, "publisher": {"@type": "Organization", "name": "Flow360"}, "datePublished": "2026-12-08", "mainEntityOfPage": "https://qmstools.flow360.tech/guides/pareto-and-fishbone/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head short"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / <a href="/guides/">Guides</a> / Problem solving</div>
+  <h1>Pareto and fishbone diagrams explained</h1>
+  <p class="lead">A Pareto chart shows which few problems matter most. A fishbone diagram helps a team list what might cause one of them. Used together, they take you from a pile of defect data to a short list of causes to check. Try them with our <a href="/pareto-chart/">Pareto chart maker</a> and <a href="/fishbone-diagram/">fishbone diagram maker</a>.</p>
+</div></div>
+
+<main class="container">
+<section class="block guide article">
+  <article class="prose">
+    <nav class="toc" aria-label="On this page"><strong>On this page</strong>
+      <a href="#pareto">What a Pareto chart shows</a><a href="#build">Building a Pareto chart</a><a href="#example">Worked example</a><a href="#cost">Count or cost?</a><a href="#fishbone">The fishbone diagram</a><a href="#together">From Pareto to root cause</a><a href="#mistakes">Common mistakes</a><a href="#faq">Questions</a>
+    </nav>
+
+    <h2 id="pareto">What a Pareto chart shows</h2>
+    <p>A Pareto chart is a bar chart of problem categories, sorted largest first, with a line showing the running total as a percentage. It is named after the economist Vilfredo Pareto. Joseph Juran applied the idea to quality and called it the "vital few and the useful many": in most processes, a few categories account for most of the defects, cost or downtime.</p>
+    <p>The chart answers one question: <strong>where should we start?</strong> Fixing the biggest bar usually gives far more improvement than spreading effort over every category.</p>
+
+    <h2 id="build">Building a Pareto chart</h2>
+    <ol>
+      <li>Choose the problem and one measure: number of defects, cost, or minutes of downtime.</li>
+      <li>Choose the period and scope, for example one line for one month. Mixing lines or months can hide the real pattern.</li>
+      <li>Count each category, using a check sheet or your rejection register.</li>
+      <li>Sort the categories from largest to smallest. Put small ones together as "Other" and draw it last.</li>
+      <li>Work out each category's share of the total and the cumulative share.</li>
+      <li>Draw the bars and the cumulative line. The categories needed to reach about 80% are the vital few.</li>
+    </ol>
+    <pre class="formula">Share of category i      = count(i) ÷ total
+Cumulative share up to i = sum of counts of categories 1 … i ÷ total   (sorted largest first)</pre>
+
+    <h2 id="example">Worked example</h2>
+    <p>Oregon State University Extension's SPC series counts 473 nonconformities found on wood parts:</p>
+    <table class="data">
+      <thead><tr><th>Nonconformity</th><th class="num">Count</th><th class="num">%</th><th class="num">Cum. %</th></tr></thead>
+      <tbody>
+        <tr><td>Size out of specification</td><td class="num">194</td><td class="num">41</td><td class="num">41</td></tr>
+        <tr><td>Fuzzy grain</td><td class="num">105</td><td class="num">22</td><td class="num">63</td></tr>
+        <tr><td>Machine tear-out</td><td class="num">61</td><td class="num">13</td><td class="num">76</td></tr>
+        <tr><td>Burn marks</td><td class="num">44</td><td class="num">9</td><td class="num">85</td></tr>
+        <tr><td>Stain/rot</td><td class="num">31</td><td class="num">7</td><td class="num">92</td></tr>
+        <tr><td>Loose knots</td><td class="num">18</td><td class="num">4</td><td class="num">96</td></tr>
+        <tr><td>Splits, raised grain, dents, oil/grease</td><td class="num">20</td><td class="num">4</td><td class="num">100</td></tr>
+      </tbody>
+    </table>
+    <p>Size out of specification alone is 41% of all nonconformities, and the top four types make up 85%. A team that fixes the sizing problem removes four in ten defects with one project.</p>
+
+    <h2 id="cost">Count or cost?</h2>
+    <p>Frequency is not the same as importance. The same publication weights each type by its cost of scrap and rework. Size out of specification stays first, but machine tear-out moves ahead of fuzzy grain, because each tear-out costs more to fix. Before you pick a project, look at the Pareto by count and by cost, and by safety or customer impact where that matters.</p>
+
+    <h2 id="fishbone">The fishbone diagram</h2>
+    <p>Once you know which problem to work on, the next question is why it happens. Kaoru Ishikawa's cause-and-effect diagram, called a fishbone because of its shape, puts the problem at the head and the possible causes along the bones. Each bone is a category. In manufacturing the usual set is the 6M:</p>
+    <ul>
+      <li><strong>Man (people):</strong> training, experience, fatigue, shift handover.</li>
+      <li><strong>Machine:</strong> wear, settings, maintenance, tooling.</li>
+      <li><strong>Method:</strong> work instructions, sequence, parameters.</li>
+      <li><strong>Material:</strong> supplier, batch, properties, storage.</li>
+      <li><strong>Measurement:</strong> gauge, calibration, method of measuring.</li>
+      <li><strong>Mother Nature (environment):</strong> temperature, humidity, dust, lighting.</li>
+    </ul>
+    <p>Service processes often use the 4S (surroundings, suppliers, systems, skills). The categories only prompt the team's thinking: change them if they don't fit.</p>
+    <p>For each cause, ask "why does this happen?" and write the answer as a sub-cause. Stop when you reach something you can check and act on. A fishbone lists possibilities: every cause still has to be confirmed with data before you act on it.</p>
+
+    <h2 id="together">From Pareto to root cause</h2>
+    <ol>
+      <li><strong>Pareto</strong> the defect data to choose the problem (the biggest bar by count or cost).</li>
+      <li><strong>Fishbone</strong> that one problem with the people who know the process.</li>
+      <li><strong>Pick the likely causes</strong> and test them: compare good and bad parts, run a trial, or check the gauge with a <a href="/gauge-rr-calculator/">gauge R&amp;R study</a>.</li>
+      <li><strong>Fix and verify</strong>, then draw the Pareto again for a later period to see the bar shrink. For customer complaints, record the work in an <a href="/8d-report-builder/">8D report</a>.</li>
+    </ol>
+
+    <h2 id="mistakes">Common mistakes</h2>
+    <ul>
+      <li><strong>An "Other" bar that is one of the biggest.</strong> Split it into real categories.</li>
+      <li><strong>Categories that overlap,</strong> so one defect is counted twice. Each defect needs exactly one category.</li>
+      <li><strong>Treating the fishbone as proof.</strong> The team's opinions are a starting point. Data decides.</li>
+      <li><strong>Writing solutions or blame on the fishbone,</strong> such as "need training" or "careless operator". Write the condition instead, such as "no work instruction for offset change".</li>
+    </ul>
+
+    <h2 id="faq">Questions</h2>
+    <h3>Does the 80/20 rule always hold?</h3>
+    <p>No. It is a rule of thumb. If your chart is flat, with no category much bigger than the others, the problem is spread across the system, and fixing one category won't help much. That is useful to know too.</p>
+    <h3>How many categories should a Pareto chart have?</h3>
+    <p>Usually between 5 and 10. Fewer hides detail, and more makes the chart hard to read. Group the smallest ones as "Other".</p>
+    <h3>Is a fishbone the same as 5 whys?</h3>
+    <p>They work well together. The fishbone spreads the search across all categories, and 5 whys goes deep on one cause. The sub-causes on a fishbone are the first few "whys".</p>
+
+    <h2 id="sources">Sources</h2>
+    <ul class="sources">
+      <li>Worked example and cost weighting: <a href="https://extension.oregonstate.edu/catalog/pub/em8771" rel="nofollow">Leavengood, S. and Reeb, J. E. (2002), "Statistical Process Control: Part 3, Pareto Analysis and Check Sheets", Oregon State University Extension EM 8771</a>.</li>
+      <li>Pareto method: <a href="https://asq.org/quality-resources/pareto" rel="nofollow">ASQ, "What is a Pareto chart?"</a></li>
+      <li>Fishbone method: <a href="https://asq.org/quality-resources/fishbone" rel="nofollow">ASQ, "What is a fishbone diagram?"</a></li>
+      <li>Ishikawa, K. (1976), <em>Guide to Quality Control</em>, Asian Productivity Organization.</li>
+    </ul>
+  </article>
+  <aside class="side">
+    <div class="card tool-cta">
+      <h3>Try it on your data</h3>
+      <p>Paste your defect counts to get a Pareto chart and the vital few, then build the fishbone for the top problem.</p>
+      <a class="btn primary" href="/pareto-chart/">Open the Pareto chart maker</a>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>More guides</h3>
+      <ul><li><a href="/guides/fmea/">FMEA explained</a></li><li><a href="/guides/gauge-rr-msa/">Gauge R&amp;R and MSA</a></li><li><a href="/guides/calibration-management/">Calibration management</a></li><li><a href="/guides/8d-problem-solving/">8D problem solving explained</a></li><li><a href="/guides/control-charts/">Control charts explained</a></li><li><a href="/guides/">All guides</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+</body>
+</html>

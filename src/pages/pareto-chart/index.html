@@ -213,7 +213,10 @@ $('save').addEventListener('click', () => {
     inputs: { data: $('data').value.slice(0, 100000), unit, cutoff: +$('cutoff').value, other: +$('other').value } });
   $('saved').textContent = res.ok ? `Saved to your workspace at ${new Date().toLocaleTimeString()}.` : 'Your browser blocked saving (private mode or storage full).';
 });
-$('example').click();
+const study = new URLSearchParams(location.search).get('study');
+const saved = study && createWorkspace().history({ tool: 'pareto' }).find((e) => e.id === study);
+if (saved) { const i = saved.inputs || {}; $('title').value = saved.title; $('data').value = i.data || ''; $('unit').value = i.unit || ''; $('cutoff').value = i.cutoff || 80; $('other').value = i.other || 0; run(); }
+else $('example').click();
 </script>
 </body>
 </html>

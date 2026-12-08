@@ -214,7 +214,10 @@ $('save').addEventListener('click', () => {
     inputs: { effect: last.effect, bones: [...box.querySelectorAll('.bone')].map((d) => ({ name: d.querySelector('.bone-name').value, causes: d.querySelector('.bone-causes').value.slice(0, 5000) })) } });
   $('saved').textContent = res.ok ? `Saved to your workspace at ${new Date().toLocaleTimeString()}.` : 'Your browser blocked saving (private mode or storage full).';
 });
-$('example').click();
+const study = new URLSearchParams(location.search).get('study');
+const saved = study && createWorkspace().history({ tool: 'fishbone' }).find((e) => e.id === study);
+if (saved) { const i = saved.inputs || {}; $('effect').value = i.effect || ''; box.innerHTML = ''; (i.bones || []).forEach((b) => addBone(b.name, b.causes)); $('preset').value = 'custom'; run(); }
+else $('example').click();
 </script>
 </body>
 </html>
