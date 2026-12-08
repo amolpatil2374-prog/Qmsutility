@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>8D Report Builder: Free Online 8D Template to Excel</title>
+<meta name="description" content="Fill in an 8D corrective action report step by step, D0 to D8, and download it as Excel or PDF. Free, no sign-up, and your report stays in your browser.">
+<link rel="canonical" href="https://qmstools.flow360.tech/8d-report-builder/">
+<meta property="og:title" content="8D Report Builder: Free Online 8D Template to Excel">
+<meta property="og:description" content="Fill in an 8D report step by step and download it as Excel or PDF. Your report stays in your browser.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"8D Report Builder","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"url":"https://qmstools.flow360.tech/8d-report-builder/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head print-hide"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / Problem solving</div>
+  <h1>8D report builder</h1>
+  <p class="lead">Work through the eight disciplines for a customer complaint or internal problem, then download a finished 8D report as Excel or PDF. Your draft is saved in this browser as you type.</p>
+</div></div>
+
+<main class="container">
+<div class="card tool wide overlap print-hide" data-tool="8d">
+  <form class="inputs" id="form" novalidate autocomplete="off"><p class="panel-title">Loading the form…</p></form>
+  <div class="outputs">
+    <div class="sticky">
+      <p class="panel-title">Report progress</p>
+      <div class="result-hero"><div><div class="label">Disciplines complete</div><div class="value" id="r-done">0 / 9</div></div></div>
+      <ul class="progress-list" id="progress"></ul>
+      <div class="actions">
+        <button type="button" class="btn primary" id="xlsx"><!--ICON:table-->Download Excel</button>
+        <button type="button" class="btn" id="print"><!--ICON:print-->Print / save PDF</button>
+      </div>
+      <div class="actions" style="position:relative">
+        <button type="button" class="btn small" id="save">Save draft file</button>
+        <label class="btn small" for="open">Open draft file</label>
+        <input id="open" type="file" accept=".json,application/json" class="sr-only">
+      </div>
+      <div class="actions">
+        <button type="button" class="btn small" id="example">Load example</button>
+        <button type="button" class="btn small" id="reset"><!--ICON:reset-->Clear form</button>
+      </div>
+      <p class="saved" id="saved">Saved in this browser only.</p>
+      <div class="alert" id="msg" role="status"></div>
+    </div>
+  </div>
+</div>
+<div class="print-only" id="print-view"></div>
+
+<section class="block guide print-hide">
+  <div class="prose">
+    <h2>How to use the 8D report builder</h2>
+    <ol class="steps">
+      <li><strong>Fill in the report details</strong> at the top: 8D number, part, customer complaint reference and champion. These go into the header of the Excel file.</li>
+      <li><strong>Work down the disciplines in order.</strong> Each section has short guidance. The list on the right turns green as each discipline has the information an auditor looks for first.</li>
+      <li><strong>Add rows as you need them.</strong> Use <em>Add row</em> under the team, containment and corrective action tables. Empty rows are left out of the report.</li>
+      <li><strong>Keep working later.</strong> The draft is saved in this browser automatically. To move it to another computer or send it to a colleague, use <em>Save draft file</em> and <em>Open draft file</em>.</li>
+      <li><strong>Download the report.</strong> <em>Download Excel</em> gives a formatted .xlsx you can edit further or attach to a customer portal. <em>Print / save PDF</em> gives a clean printable version.</li>
+    </ol>
+
+    <h2 data-section="formula">The eight disciplines</h2>
+    <table class="data">
+      <thead><tr><th>Step</th><th>What it should show</th></tr></thead>
+      <tbody>
+        <tr><td>D0 Plan</td><td>Emergency response to protect the customer, and why a full 8D is needed</td></tr>
+        <tr><td>D1 Team</td><td>People with product and process knowledge, with a champion and a leader</td></tr>
+        <tr><td>D2 Problem</td><td>The problem in measurable terms, using what, where, when, who, why, how and how many (5W2H)</td></tr>
+        <tr><td>D3 Containment</td><td>Actions that isolate the problem from the customer until the fix is in place, and proof they worked</td></tr>
+        <tr><td>D4 Root cause</td><td>The verified cause of the problem and the escape point: why it was not caught</td></tr>
+        <tr><td>D5 Permanent actions</td><td>Corrective actions chosen for both causes, verified before full use</td></tr>
+        <tr><td>D6 Implement and validate</td><td>Actions in place, results over time, containment removed</td></tr>
+        <tr><td>D7 Prevent recurrence</td><td>Changes to systems, FMEA, control plans and similar parts so the problem cannot return</td></tr>
+        <tr><td>D8 Recognise the team</td><td>Formal closure and recognition of the team's work</td></tr>
+      </tbody>
+    </table>
+    <p>A discipline is marked complete when its key fields are filled: for example D4 needs both the occurrence root cause and the escape point, and D6 needs a done date on every corrective action plus the validation results.</p>
+
+    <h2 data-section="example">Worked example</h2>
+    <p>The example is a fictional complaint: a burr on the bore edge of a machined bracket, found by the customer in 38 of 1,200 parts. It shows a measurable problem statement, two containment actions with quantities, a five-why chain that ends at a missing tool-life limit, separate actions for the occurrence and the escape, and validation over six weeks of production.</p>
+    <p class="callout">Press <em>Load example</em> to load it into the form. It replaces what is in the form, so save a draft file first if you need to keep your own work.</p>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><strong>A vague problem statement.</strong> "Parts not OK" cannot be verified. State the part, the defect, the requirement and how many were affected.</li>
+      <li><strong>Treating containment as the fix.</strong> 100% inspection protects the customer but does not remove the cause. Keep it in D3 and remove it only after D6.</li>
+      <li><strong>Only one root cause.</strong> Every 8D needs two answers: why the defect was made, and why your controls let it escape.</li>
+      <li><strong>"Operator error" as the root cause.</strong> Ask why the process allowed the error. The answer is usually a missing standard, poka-yoke or check.</li>
+      <li><strong>Closing without evidence.</strong> D6 needs data over a fair period, such as weeks of production with no repeat, not just "action done".</li>
+      <li><strong>Skipping D7.</strong> Update the PFMEA, control plan and work instructions, and check similar parts and processes.</li>
+    </ul>
+
+    <h2 data-section="sources">Sources</h2>
+    <ul class="sources">
+      <li>Structure and content of D0 to D8: <a href="https://asq.org/quality-resources/eight-disciplines-8d" rel="nofollow">ASQ, "What is 8D?"</a>.</li>
+      <li>Background and origin (Ford, Team Oriented Problem Solving, 1987): <a href="https://en.wikipedia.org/wiki/Eight_disciplines_problem_solving" rel="nofollow">Wikipedia, "Eight disciplines problem solving"</a>.</li>
+      <li>Check your customer's own 8D requirements too: many automotive customers specify their own format and deadlines.</li>
+    </ul>
+  </div>
+  <aside class="side">
+    <div class="card">
+      <h3>Your data stays here</h3>
+      <p style="font-size:.92rem;margin:0">The report is kept in this browser's local storage on your device. Nothing is uploaded. Clearing the form or your browser data deletes it.</p>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Related tools</h3>
+      <ul><li><a href="/ppm-sigma-calculator/">PPM and sigma calculator</a></li><li><a href="/cpk-calculator/">Cp / Cpk calculator</a></li><li><a href="/excel-compare/">Excel / CSV compare</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+<script type="module">
+import { DISCIPLINES, META_FIELDS, W2H, SYSTEM_DOCS, TABLES, emptyReport, normalizeReport, progress, toSheetRows } from '/assets/js/lib/eightd.js';
+import { EXAMPLE_8D } from '/assets/js/lib/eightd-example.js';
+import { writeXlsx, XLSX_MIME } from '/assets/js/lib/xlsx.js';
+
+const KEY = 'qmstools.8d.v1';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+let report = emptyReport();
+try { const s = localStorage.getItem(KEY); if (s) report = normalizeReport(JSON.parse(s)); } catch { /* storage blocked or damaged draft */ }
+
+const GUIDE = {
+  d0: 'What did you do immediately to protect the customer? Why does this problem need a full 8D?',
+  d1: 'At least a champion and a team leader, plus people who know the product and the process.',
+  d2: 'Describe the problem with facts and numbers. Answer as many of the 5W2H questions as you can, then write one problem statement.',
+  d3: 'Actions that stop more bad parts reaching the customer while you find the cause: quarantine, sorting, extra inspection.',
+  d4: 'Two root causes: why the defect was made (occurrence) and why it was not detected (escape). Use the five whys and say how you verified the cause.',
+  d5: 'Corrective actions for each root cause. Say how you proved they work before using them in full production.',
+  d6: 'Record when each action was done and the results over time. Remove containment only when the results show the fix works.',
+  d7: 'What changes in your systems stop this and similar problems coming back? Tick the documents you updated.',
+  d8: 'Close the report and recognise the team.',
+};
+const field = (path, label, { area = false, type = 'text' } = {}) => {
+  const id = 'f-' + path.replace(/\./g, '-');
+  const ctl = area ? `<textarea class="short" id="${id}" data-path="${path}"></textarea>` : `<input type="${type}" id="${id}" data-path="${path}">`;
+  return `<div class="field"><label for="${id}">${esc(label)}</label>${ctl}</div>`;
+};
+const grid = (name) => `<table class="grid-edit" data-grid="${name}"><thead><tr>${TABLES[name].cols.map(([, l]) => `<th>${esc(l)}</th>`).join('')}<th></th></tr></thead><tbody></tbody></table>
+  <button type="button" class="btn small" data-add="${name}">+ Add row</button>`;
+const sec = (i, body) => `<section class="d-sec" id="sec-${DISCIPLINES[i].id}"><h3>${esc(DISCIPLINES[i].title)}</h3><p class="d-hint">${esc(GUIDE[DISCIPLINES[i].id])}</p>${body}</section>`;
+
+function buildForm() {
+  const metaFields = META_FIELDS.map(([k, l]) => field('meta.' + k, l, { type: k === 'dateOpened' ? 'date' : 'text' }));
+  $('form').innerHTML = `
+  <section class="d-sec" id="sec-meta"><p class="panel-title">Report details</p><div class="row2">${metaFields.join('')}</div></section>
+  ${sec(0, field('d0.emergency', 'Emergency response actions', { area: true }) + field('d0.need', 'Why an 8D is needed', { area: true }))}
+  ${sec(1, grid('team'))}
+  ${sec(2, `<div class="row2">${W2H.map(([k, l]) => field('d2.' + k, l)).join('')}</div>` + field('d2.statement', 'Problem statement', { area: true }))}
+  ${sec(3, grid('containment') + field('d3.verification', 'How containment was verified', { area: true }))}
+  ${sec(4, field('d4.occurrence', 'Root cause: why it occurred', { area: true }) + field('d4.escape', 'Escape point: why it was not detected', { area: true }) +
+    '<p class="panel-title" style="margin-top:6px">Five whys</p>' + [0, 1, 2, 3, 4].map((i) => field('d4.whys.' + i, `Why ${i + 1}`)).join('') +
+    field('d4.verification', 'How the root cause was verified', { area: true }))}
+  ${sec(5, grid('actions') + field('d5.verification', 'How the actions were verified before full use', { area: true }))}
+  ${sec(6, field('d6.validation', 'Validation results', { area: true }) + field('d6.containmentRemoved', 'Containment removed on', { type: 'date' }) +
+    '<p class="d-hint">Enter the done date for each action in the D5 table above.</p>')}
+  ${sec(7, field('d7.actions', 'Systemic actions', { area: true }) +
+    `<div class="field"><label>Documents updated</label><div class="checks">${SYSTEM_DOCS.map((d, i) => `<label><input type="checkbox" data-doc="${esc(d)}" id="doc-${i}">${esc(d)}</label>`).join('')}</div></div>`)}
+  ${sec(8, field('d8.recognition', 'Team recognition', { area: true }) + `<div class="row2">${field('d8.closedDate', 'Closed on', { type: 'date' })}${field('d8.approvedBy', 'Approved by')}</div>`)}`;
+}
+
+const getPath = (path) => path.split('.').reduce((o, k) => o?.[k], report);
+function setPath(path, value) {
+  const keys = path.split('.'); const last = keys.pop();
+  keys.reduce((o, k) => o[k], report)[last] = value;
+}
+function renderGrid(name) {
+  const def = TABLES[name];
+  document.querySelector(`[data-grid="${name}"] tbody`).innerHTML = report[name].map((row, r) =>
+    `<tr>${def.cols.map(([k, l]) => `<td><input aria-label="${esc(l)} row ${r + 1}" data-g="${name}" data-r="${r}" data-c="${k}" value="${esc(row[k])}"></td>`).join('')}
+    <td><button type="button" class="btn small link" data-del="${name}" data-r="${r}" aria-label="Remove row ${r + 1}">✕</button></td></tr>`).join('');
+}
+function fill() {
+  document.querySelectorAll('[data-path]').forEach((el) => { el.value = getPath(el.dataset.path) ?? ''; });
+  document.querySelectorAll('[data-doc]').forEach((el) => { el.checked = report.d7.docs.includes(el.dataset.doc); });
+  Object.keys(TABLES).forEach(renderGrid);
+  update(false);
+}
+let timer;
+function update(save = true) {
+  const p = progress(report);
+  $('r-done').textContent = `${p.done} / ${p.total}`;
+  $('progress').innerHTML = DISCIPLINES.map((d) => `<li><span class="dot${p.steps[d.id] ? ' done' : ''}" aria-hidden="true"></span><a href="#sec-${d.id}">${esc(d.title)}</a><span class="sr-only">${p.steps[d.id] ? 'complete' : 'not complete'}</span></li>`).join('');
+  if (!save) return;
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    try { localStorage.setItem(KEY, JSON.stringify(report)); $('saved').textContent = 'Saved in this browser at ' + new Date().toLocaleTimeString(); }
+    catch { $('saved').textContent = 'This browser blocks local saving. Use Save draft file to keep your work.'; }
+  }, 400);
+}
+function msg(text, cls = '') { $('msg').className = 'alert ' + cls; $('msg').textContent = text; }
+function fileName(ext) {
+  const base = (report.meta.reportNo || report.meta.title || '8D-report').replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || '8D-report';
+  return `${base}.${ext}`;
+}
+function download(data, name, type) {
+  const url = URL.createObjectURL(new Blob([data], { type }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function printView() {
+  const { rows, styles } = toSheetRows(report);
+  let html = '', table = null, kind = null;
+  const flush = () => { if (table) { html += `<table class="data" style="margin-bottom:8px">${table}</table>`; table = null; kind = null; } };
+  rows.forEach((r, i) => {
+    const s = styles[i];
+    if (!r.length) { flush(); return; }
+    if (s[0] === 3) { flush(); html += `<h2 style="margin-top:1em${i === 0 ? ';font-size:1.6rem' : ''}">${esc(r[0])}</h2>`; return; }
+    const isKv = r.length === 2 && s[0] === 1 && s[1] === 2;
+    const isHead = !isKv && s.every((x) => x === 1);
+    const k = isKv ? 'kv' : 'grid';
+    if (kind && kind !== k) flush();
+    kind = k;
+    const cells = r.map((v, j) => {
+      const t = esc(v).replace(/\n/g, '<br>');
+      if (isHead) return `<th>${t}</th>`;
+      if (isKv && j === 0) return `<td style="width:34%;font-weight:600;color:var(--ink)">${t}</td>`;
+      return `<td>${t}</td>`;
+    }).join('');
+    table = (table || '') + `<tr>${cells}</tr>`;
+  });
+  flush();
+  $('print-view').innerHTML = html;
+}
+
+buildForm(); fill();
+$('form').addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.dataset.path) setPath(t.dataset.path, t.value);
+  else if (t.dataset.g) report[t.dataset.g][+t.dataset.r][t.dataset.c] = t.value;
+  else if (t.dataset.doc) report.d7.docs = SYSTEM_DOCS.filter((d) => document.querySelector(`[data-doc="${CSS.escape(d)}"]`).checked);
+  update();
+});
+$('form').addEventListener('click', (e) => {
+  const add = e.target.closest('[data-add]'), del = e.target.closest('[data-del]');
+  if (add) {
+    const name = add.dataset.add;
+    report[name].push(Object.fromEntries(TABLES[name].cols.map(([k]) => [k, ''])));
+    renderGrid(name); update();
+    document.querySelector(`[data-g="${name}"][data-r="${report[name].length - 1}"]`)?.focus();
+  } else if (del) {
+    const name = del.dataset.del;
+    report[name].splice(+del.dataset.r, 1);
+    if (!report[name].length) report[name].push(Object.fromEntries(TABLES[name].cols.map(([k]) => [k, ''])));
+    renderGrid(name); update();
+  }
+});
+$('xlsx').addEventListener('click', () => {
+  const sheet = toSheetRows(report);
+  download(writeXlsx([{ name: '8D report', ...sheet }]), fileName('xlsx'), XLSX_MIME);
+  const p = progress(report);
+  msg(p.missing.length ? `Downloaded. Still incomplete: ${p.missing.join('; ')}.` : 'Downloaded the complete report.', p.missing.length ? 'warn' : 'ok');
+});
+$('print').addEventListener('click', () => { printView(); window.print(); });
+window.addEventListener('beforeprint', printView);
+$('save').addEventListener('click', () => download(JSON.stringify({ format: 'qmstools-8d', version: 1, report }, null, 2), fileName('json'), 'application/json'));
+$('open').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (data.format !== 'qmstools-8d') throw new Error('not an 8D draft');
+    report = normalizeReport(data.report); fill(); update(); msg(`Opened ${f.name}.`, 'ok');
+  } catch { msg('That file is not a draft saved by this tool.', 'err'); }
+});
+const armed = {};
+function confirmClick(btn, label, fn) {
+  const hasWork = JSON.stringify(report) !== JSON.stringify(emptyReport());
+  if (!hasWork || armed[btn.id]) { armed[btn.id] = false; btn.lastChild.textContent = label; fn(); return; }
+  armed[btn.id] = true; btn.lastChild.textContent = 'Click again to confirm';
+  msg('This replaces the report in the form. Save a draft file first if you need it.', 'warn');
+  setTimeout(() => { armed[btn.id] = false; btn.lastChild.textContent = label; }, 4000);
+}
+$('example').addEventListener('click', (e) => confirmClick(e.currentTarget, 'Load example', () => {
+  const hasWork = progress(report).done > 0 || report.meta.title;
+  report = normalizeReport(structuredClone(EXAMPLE_8D)); fill(); update();
+  msg(hasWork ? 'Example loaded. Your previous draft was replaced.' : 'Example loaded. It is fictional, for illustration.', hasWork ? 'warn' : 'ok');
+}));
+$('reset').addEventListener('click', (e) => confirmClick(e.currentTarget, 'Clear form', () => {
+  report = emptyReport(); fill(); update(); msg('Form cleared.');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}));
+</script>
+</body>
+</html>

@@ -6,6 +6,12 @@ Separate from the Flow360 marketing site; nothing here touches www.flow360.tech.
 ## Tools
 - `/oee-calculator/` — availability, performance, quality, OEE and loss breakdown
 - `/cpk-calculator/` — Cp, Cpk, Pp, Ppk from raw measurements, with histogram
+- `/ppm-sigma-calculator/` — rejection PPM, DPU, DPMO, first pass yield, sigma level
+- `/8d-report-builder/` — D0–D8 form with local draft saving, Excel (.xlsx) and PDF output
+- `/excel-compare/` — compare two .xlsx/CSV files by key column, or find duplicate rows
+
+`src/lib/xlsx.js` is a small built-in .xlsx reader/writer (no third-party library), so files
+are parsed in the browser. Reading .xlsx needs `DecompressionStream` (current Chrome, Edge, Firefox, Safari 16.4+).
 
 ## Develop
 ```

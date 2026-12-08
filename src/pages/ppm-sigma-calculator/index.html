@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PPM, DPMO and Sigma Level Calculator (Rejection PPM)</title>
+<meta name="description" content="Free rejection PPM and sigma calculator. Enter units inspected and rejects to get PPM, DPU, DPMO, first pass yield and sigma level, with the formula shown.">
+<link rel="canonical" href="https://qmstools.flow360.tech/ppm-sigma-calculator/">
+<meta property="og:title" content="PPM, DPMO and Sigma Level Calculator (Rejection PPM)">
+<meta property="og:description" content="Rejection PPM, DPU, DPMO, yield and sigma level for in-house and supplier quality. Free, and your data stays in your browser.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PPM, DPMO and Sigma Level Calculator","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"url":"https://qmstools.flow360.tech/ppm-sigma-calculator/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / Defect rates</div>
+  <h1>Rejection PPM and sigma level calculator</h1>
+  <p class="lead">Turn inspection counts into PPM, defects per unit, DPMO, first pass yield and sigma level. Works for in-house rejections and for supplier PPM. Results update as you type.</p>
+</div></div>
+
+<main class="container">
+<div class="card tool overlap" data-tool="ppm">
+  <form class="inputs" id="ppm-form" novalidate autocomplete="off">
+    <p class="panel-title">1. Enter your inspection data</p>
+    <div class="field">
+      <label for="units">Units inspected or received</label>
+      <div class="input-wrap"><input id="units" type="number" min="0" step="1" inputmode="numeric"><span class="unit">pcs</span></div>
+      <span class="hint">For supplier PPM, the quantity received from the supplier in the period.</span>
+    </div>
+    <div class="field">
+      <label for="rejected">Rejected units</label>
+      <div class="input-wrap"><input id="rejected" type="number" min="0" step="1" inputmode="numeric"><span class="unit">pcs</span></div>
+      <span class="hint">Units with at least one defect. A part with three defects still counts once here.</span>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="defects">Total defects <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+        <div class="input-wrap"><input id="defects" type="number" min="0" step="1" inputmode="numeric"><span class="unit">no.</span></div>
+        <span class="hint">Every defect counted. Leave empty to use rejected units.</span>
+      </div>
+      <div class="field">
+        <label for="opps">Opportunities per unit</label>
+        <div class="input-wrap"><input id="opps" type="number" min="1" step="1" inputmode="numeric"><span class="unit">per pc</span></div>
+        <span class="hint">Checked characteristics that could each be a defect. Use 1 if unsure.</span>
+      </div>
+    </div>
+    <div class="field">
+      <label for="shift">Sigma shift</label>
+      <select id="shift" class="select">
+        <option value="1.5">1.5 (standard Six Sigma tables, long-term data)</option>
+        <option value="0">0 (no shift, short-term Z value)</option>
+      </select>
+      <span class="hint">Keep 1.5 to match the sigma tables used by most customers and textbooks.</span>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" id="example">Load example</button>
+      <button type="button" class="btn" id="reset"><!--ICON:reset-->Clear</button>
+    </div>
+  </form>
+
+  <div class="outputs" aria-live="polite">
+    <p class="panel-title">2. Your results</p>
+    <div class="result-hero"><div><div class="label">Sigma level</div><div class="value" id="r-sigma">–</div></div><div style="text-align:right"><div class="label">Rejection PPM</div><div class="value" style="font-size:1.6rem" id="r-ppm">–</div></div></div>
+    <div class="kpis">
+      <div class="kpi"><div class="value" id="r-dpmo">–</div><div class="label">DPMO</div></div>
+      <div class="kpi"><div class="value" id="r-yield">–</div><div class="label">First pass yield</div></div>
+      <div class="kpi"><div class="value" id="r-dpu">–</div><div class="label">Defects per unit</div></div>
+    </div>
+    <p class="panel-title">Where you are on the sigma scale</p>
+    <table class="data"><thead><tr><th>Sigma level</th><th class="num">DPMO</th><th class="num">Yield</th></tr></thead><tbody id="scale"></tbody></table>
+    <div class="alert" id="msg" role="status"></div>
+    <div class="actions" style="margin-top:14px">
+      <button type="button" class="btn primary" id="copy"><!--ICON:copy-->Copy results</button>
+      <button type="button" class="btn" id="print"><!--ICON:print-->Print / save PDF</button>
+    </div>
+  </div>
+</div>
+
+<section class="block guide">
+  <div class="prose">
+    <h2>How to use this calculator</h2>
+    <ol class="steps">
+      <li><strong>Pick the period and the scope.</strong> For example one month of one product line, or one supplier's deliveries in a quarter. Keep the scope the same each time so the trend means something.</li>
+      <li><strong>Enter units inspected.</strong> For in-house PPM, use the quantity produced or inspected. For supplier PPM, use the quantity received.</li>
+      <li><strong>Enter rejected units</strong> from the rejection register or the supplier's NCRs. This gives rejection PPM and first pass yield.</li>
+      <li><strong>Optional: enter total defects and opportunities.</strong> If one part can fail on several characteristics, count every defect and the number of characteristics checked per part. This gives DPU and DPMO.</li>
+      <li><strong>Read the sigma level.</strong> It is worked out from DPMO. The scale table shows where you sit between the usual 2 to 6 sigma levels.</li>
+      <li><strong>Save it.</strong> Use <em>Copy results</em> to paste into your monthly quality report, or <em>Print / save PDF</em>.</li>
+    </ol>
+
+    <h2>PPM, DPU and DPMO: which one to report</h2>
+    <table class="data">
+      <thead><tr><th>Measure</th><th>Counts</th><th>Typical use</th></tr></thead>
+      <tbody>
+        <tr><td>Rejection PPM</td><td>Rejected units per million units</td><td>Customer and supplier scorecards</td></tr>
+        <tr><td>DPU</td><td>Defects per unit</td><td>Assembly lines where one unit can have several defects</td></tr>
+        <tr><td>DPMO</td><td>Defects per million opportunities</td><td>Comparing processes of different complexity; sigma level</td></tr>
+      </tbody>
+    </table>
+
+    <h2 data-section="formula">Formula</h2>
+    <pre class="formula">Rejection PPM     = Rejected units ÷ Units inspected × 1,000,000
+First pass yield  = 1 − Rejected units ÷ Units inspected
+DPU               = Total defects ÷ Units inspected
+DPO               = Total defects ÷ (Units inspected × Opportunities per unit)
+DPMO              = DPO × 1,000,000
+Sigma level       = NORMSINV(1 − DPO) + 1.5</pre>
+    <p>NORMSINV is the inverse of the standard normal distribution, the same function as in Excel. The 1.5 is the conventional allowance for the process drifting over the long term. Without it, the result is the plain Z value. When rejected units and defects are the same and there is one opportunity per unit, PPM and DPMO are equal.</p>
+
+    <h2 data-section="example">Worked example</h2>
+    <p>iSixSigma's published example: 100 opportunities with 7 defects (here, 100 parts checked for one characteristic, 7 rejected).</p>
+    <table class="data">
+      <thead><tr><th>Measure</th><th>Calculation</th><th class="num">Result</th></tr></thead>
+      <tbody>
+        <tr><td>DPMO and PPM</td><td>7 ÷ 100 × 1,000,000</td><td class="num">70,000</td></tr>
+        <tr><td>Yield</td><td>1 − 7 ÷ 100</td><td class="num">93.0%</td></tr>
+        <tr><td>Z value (no shift)</td><td>NORMSINV(0.93)</td><td class="num">1.48</td></tr>
+        <tr><td><strong>Sigma level</strong></td><td>1.48 + 1.5</td><td class="num"><strong>2.98</strong></td></tr>
+      </tbody>
+    </table>
+    <p>The same source gives a second check: 3 defects in 1,000 opportunities is 99.7% yield and a sigma level of 4.25. Both are in this calculator's tests, together with the standard table (3 sigma = 66,807 DPMO, 4 sigma = 6,210, 5 sigma = 233, 6 sigma = 3.4).</p>
+    <p class="callout">Press <em>Load example</em> above to load these numbers into the calculator.</p>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><strong>Calling DPMO "PPM".</strong> They match only with one opportunity per unit. A customer asking for PPM almost always means rejected parts per million parts delivered.</li>
+      <li><strong>Inflating opportunities.</strong> Counting every dimension on the drawing as an opportunity makes DPMO look small and the sigma level look high. Count only characteristics that are actually checked.</li>
+      <li><strong>Claiming a sigma level from zero defects.</strong> Zero rejects in 200 parts does not prove 6 sigma. You need enough units to have a fair chance of seeing a defect.</li>
+      <li><strong>Mixing the 1.5 shift conventions.</strong> State whether your figure includes the shift, and use the same setting when you compare.</li>
+      <li><strong>Counting reworked parts as good.</strong> For first pass yield, a part that needed rework was not right first time.</li>
+    </ul>
+
+    <h2 data-section="sources">Sources</h2>
+    <ul class="sources">
+      <li>DPMO, yield and process sigma formulas and both worked examples: <a href="https://www.isixsigma.com/process-sigma-calculator/process-sigma-calculator-assumptions/" rel="nofollow">iSixSigma, "Process Sigma Calculator Assumptions"</a>.</li>
+      <li>Sigma level to DPMO table with the 1.5 sigma shift: <a href="https://en.wikipedia.org/wiki/Six_Sigma" rel="nofollow">Wikipedia, "Six Sigma"</a>.</li>
+    </ul>
+  </div>
+  <aside class="side">
+    <div class="card">
+      <h3>What you need</h3>
+      <ul class="checklist"><li>Quantity inspected or received</li><li>Rejection register or supplier NCRs</li><li>Optional: defect count and characteristics checked</li></ul>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Related tools</h3>
+      <ul><li><a href="/cpk-calculator/">Cp / Cpk calculator</a></li><li><a href="/8d-report-builder/">8D report builder</a></li><li><a href="/oee-calculator/">OEE calculator</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+<script type="module">
+import { calculateSigma, dpmoFromSigma } from '/assets/js/lib/sigma.js';
+const $ = (id) => document.getElementById(id);
+const ids = ['units', 'rejected', 'defects', 'opps'];
+const EXAMPLE = { units: 100, rejected: 7, defects: '', opps: 1 };
+const fmt = (x, d = 0) => x.toLocaleString('en-IN', { maximumFractionDigits: d, minimumFractionDigits: 0 });
+const pct = (x) => (x * 100).toFixed(x > 0.999 && x < 1 ? 3 : 1) + '%';
+let last = null;
+function scale(sigma, shift) {
+  $('scale').innerHTML = [2, 3, 4, 5, 6].map((s) => {
+    const d = dpmoFromSigma(s, shift);
+    const here = sigma !== null && sigma >= s && sigma < s + 1;
+    return `<tr${here ? ' style="background:var(--accent-soft);font-weight:600"' : ''}><td>${s} sigma${here ? ` · yours (${sigma.toFixed(2)}) is between ${s} and ${s + 1}` : ''}</td><td class="num">${fmt(d, d < 10 ? 1 : 0)}</td><td class="num">${(100 - d / 1e4).toFixed(d < 10 ? 5 : 2)}%</td></tr>`;
+  }).join('');
+}
+function clearOut(text, cls) {
+  ['r-sigma', 'r-ppm', 'r-dpmo', 'r-yield', 'r-dpu'].forEach((id) => ($(id).textContent = '–'));
+  scale(null, +$('shift').value);
+  $('msg').className = 'alert ' + (cls || ''); $('msg').textContent = text || ''; last = null;
+}
+function run() {
+  const v = Object.fromEntries(ids.map((id) => [id, $(id).value.trim()]));
+  if (v.units === '' && v.rejected === '') return clearOut('Enter your numbers, or press Load example.', 'warn');
+  if (v.units === '' || v.rejected === '') return clearOut('Enter units inspected and rejected units to see the results.', 'warn');
+  const shift = +$('shift').value;
+  const r = calculateSigma({ units: +v.units, defectiveUnits: +v.rejected, defects: v.defects === '' ? null : +v.defects, opportunities: v.opps === '' ? 1 : +v.opps, shift });
+  if (!r.ok) return clearOut(r.errors.join('. ') + '.', 'err');
+  $('r-sigma').textContent = r.sigma === null ? 'n/a' : r.sigma.toFixed(2);
+  $('r-ppm').textContent = fmt(r.ppm, r.ppm < 10 ? 2 : 0);
+  $('r-dpmo').textContent = fmt(r.dpmo, r.dpmo < 10 ? 2 : 0);
+  $('r-yield').textContent = pct(r.firstPassYield);
+  $('r-dpu').textContent = r.dpu.toFixed(r.dpu < 0.01 ? 5 : 3);
+  scale(r.sigma, shift);
+  $('msg').className = 'alert ' + (r.warnings.length ? 'warn' : ''); $('msg').textContent = r.warnings.join(' ');
+  last = { r, v, shift };
+}
+$('ppm-form').addEventListener('input', run);
+$('shift').addEventListener('change', run);
+$('example').addEventListener('click', () => { ids.forEach((id) => ($(id).value = EXAMPLE[id])); $('shift').value = '1.5'; run(); });
+$('reset').addEventListener('click', () => { ids.forEach((id) => ($(id).value = '')); $('opps').value = 1; run(); $('units').focus(); });
+$('print').addEventListener('click', () => window.print());
+$('copy').addEventListener('click', async () => {
+  if (!last) return;
+  const { r, v, shift } = last;
+  const lines = [['Units inspected', v.units], ['Rejected units', v.rejected], ['Total defects', r.defects], ['Opportunities per unit', v.opps || 1], ['Sigma shift', shift],
+    ['Rejection PPM', fmt(r.ppm, 2)], ['First pass yield', pct(r.firstPassYield)], ['DPU', r.dpu.toFixed(5)], ['DPMO', fmt(r.dpmo, 2)], ['Sigma level', r.sigma === null ? 'n/a' : r.sigma.toFixed(2)]];
+  try { await navigator.clipboard.writeText(lines.map((x) => x.join('\t')).join('\n')); $('copy').lastChild.textContent = 'Copied'; setTimeout(() => ($('copy').lastChild.textContent = 'Copy results'), 1500); }
+  catch { $('msg').className = 'alert warn'; $('msg').textContent = 'Your browser blocked copying. Select the results and copy them instead.'; }
+});
+ids.forEach((id) => ($(id).value = EXAMPLE[id])); run();
+</script>
+</body>
+</html>
