@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Supplier On-Time Delivery (OTD) and OTIF Calculator</title>
-<meta name="description" content="Work out supplier OTD %, OTIF, early and late deliveries and a supplier scorecard from your delivery list. Excel export with live formulas. Free.">
+<meta name="description" content="Work out supplier OTD %, OTIF, early and late deliveries and a supplier scorecard from your delivery list. Formatted Excel export. Free.">
 <link rel="canonical" href="https://qmstools.flow360.tech/supplier-otd-calculator/">
 <meta property="og:title" content="Supplier On-Time Delivery (OTD) and OTIF Calculator">
-<meta property="og:description" content="Supplier OTD %, OTIF and a scorecard from your delivery list, with an Excel export that keeps the formulas.">
+<meta property="og:description" content="Supplier OTD %, OTIF and a scorecard from your delivery list, with a formatted Excel export.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#12103a">
 <link rel="stylesheet" href="/assets/site.css">
@@ -18,7 +18,7 @@
 <div class="page-head"><div class="container">
   <div class="crumbs"><a href="/">All tools</a> / Supplier quality</div>
   <h1>Supplier on-time delivery (OTD) calculator</h1>
-  <p class="lead">Turn a list of deliveries into OTD %, OTIF, early and late counts and a ranked supplier scorecard, with your own delivery window. Download it as a formatted Excel workbook whose formulas recalculate.</p>
+  <p class="lead">Turn a list of deliveries into OTD %, OTIF, early and late counts and a ranked supplier scorecard, with your own delivery window. Download it as a formatted Excel workbook.</p>
 </div></div>
 
 <main class="container">
@@ -100,7 +100,7 @@
       <li><strong>Load the file or paste the cells.</strong> Excel .xlsx and CSV files are read in your browser. The column boxes fill in from your header names; correct any that are wrong.</li>
       <li><strong>Set the delivery window</strong> you agreed with suppliers. For example 2 days early and 0 days late means a delivery due on the 10th is on time from the 8th to the 10th.</li>
       <li><strong>Read the results.</strong> OTD counts delivery lines inside the window. OTIF also needs the full quantity. The scorecard lists suppliers from worst to best OTD.</li>
-      <li><strong>Download Excel.</strong> The workbook has a formatted summary and scorecard, and a Data sheet where each status is a formula. Change a date or the window in Excel and every figure updates.</li>
+      <li><strong>Download Excel.</strong> The workbook has a formatted summary, the ranked scorecard and a Data sheet with the status of every delivery line.</li>
     </ol>
     <p>Only have the totals? Switch to <em>From totals</em> and enter the number of deliveries and how many were on time.</p>
 
@@ -269,7 +269,7 @@ function excel() {
   if (last.kind === 'totals') {
     const t = last.t;
     const rep = reportSheet({ name: 'OTD summary', title: 'Supplier on-time delivery', width: 3, blocks: [
-      { heading: 'Inputs (change the blue cells)', kv: [['Deliveries in period', t.lines, 'int'], ['Delivered on time', t.onTime, 'int'], ['Delivered on time and in full', t.otif === null ? null : Math.round(t.otif * t.lines), 'int']] },
+      { heading: 'Inputs', kv: [['Deliveries in period', t.lines, 'int'], ['Delivered on time', t.onTime, 'int'], ['Delivered on time and in full', t.otif === null ? null : Math.round(t.otif * t.lines), 'int']] },
       { heading: 'Results', kv: [['OTD %', { f: 'IFERROR(B6/B5,"")', v: t.otd }, 'pct'], ['OTIF %', { f: 'IF(B7="","",IFERROR(B7/B5,""))', v: t.otif ?? '' }, 'pct']] },
     ] });
     return download(writeXlsx([rep], { title: 'Supplier OTD' }), `supplier-otd-${today()}.xlsx`, XLSX_MIME);
@@ -308,7 +308,7 @@ function excel() {
   const lastRow = first + sup.length - 1;
   const t = s.total;
   const rep = reportSheet({ name: 'OTD summary', title: 'Supplier on-time delivery scorecard', width: 8, blocks: [
-    { heading: 'Delivery window (change to recalculate)', kv: [['Early allowed (days)', opts.earlyDays, 'int'], ['Late allowed (days)', opts.lateDays, 'int']] },
+    { heading: 'Delivery window', kv: [['Early allowed (days)', opts.earlyDays, 'int'], ['Late allowed (days)', opts.lateDays, 'int']] },
     { heading: 'All suppliers', kv: [
       ['Delivery lines', { f: `COUNTA(${R('A')})`, v: t.lines }, 'int'],
       ['OTD %', { f: `IFERROR(COUNTIF(${R('I')},"On time")/B9,"")`, v: t.otd }, 'pct'],
@@ -316,7 +316,7 @@ function excel() {
     { heading: 'Scorecard (worst OTD first)', columns: [{ header: 'Supplier', width: 26 }, { header: 'Lines', fmt: 'int' }, { header: 'On time', fmt: 'int' }, { header: 'OTD %', fmt: 'pct' },
       { header: 'Early', fmt: 'int' }, { header: 'Late', fmt: 'int' }, { header: 'OTIF %', fmt: 'pct' }, { header: 'PPM', fmt: 'int' }], rows: scoreRows,
       rowStyle: (r, i) => (sup[i].otd < 0.85 ? 'bad' : sup[i].otd >= 0.95 ? 'good' : 'warn'), highlightCols: [3] },
-    { text: `OTD counts delivery lines whose received date is within the window. Status, In full and OTIF on the Data sheet are formulas, so edits there update this summary. Scorecard rows ${first}–${lastRow}.` },
+    { text: `OTD counts delivery lines whose received date is within the window. The Data sheet shows the status of each line.` },
   ] });
   download(writeXlsx([rep, data], { title: 'Supplier OTD scorecard' }), `supplier-otd-${today()}.xlsx`, XLSX_MIME);
 }

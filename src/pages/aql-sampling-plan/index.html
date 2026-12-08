@@ -78,7 +78,7 @@
       <li><strong>Add an LTPD</strong>, the defect rate you could not live with, to see how often a lot that bad would still be accepted.</li>
       <li><strong>Read the OC curve.</strong> It shows the chance of accepting a lot at every defect rate. The steeper it falls between the AQL and the LTPD, the better the plan tells good lots from bad.</li>
       <li><strong>Or design a plan.</strong> Switch to <em>Design a plan</em>, enter AQL, LTPD and the two risks, and get the smallest sample size and accept number that meet both.</li>
-      <li><strong>Download Excel.</strong> The OC table uses Excel's BINOMDIST formula, so you can change n, Ac or the defect rates in the workbook and the curve updates.</li>
+      <li><strong>Download Excel.</strong> The workbook has the plan, both risks, AOQL, the OC table and an OC chart, formatted for printing or attaching to a supplier agreement.</li>
     </ol>
 
     <h2>About AQL tables</h2>
@@ -195,12 +195,12 @@ function excel() {
   const { n, c, aql, ltpd, lot, steps } = last;
   const grid = [...new Set([...steps, ...Array.from({ length: 21 }, (_, i) => (i / 20) * Math.min(1, (ltpd || aql * 3) * 2))].map((x) => +x.toFixed(6)))].sort((a, b) => a - b);
   const sheet = reportSheetWithRefs((refs) => ({ name: 'Sampling plan', title: `Single sampling plan: n = ${n}, Ac = ${c}`, width: 5, blocks: [
-    { heading: 'Plan (change these cells to recalculate)', kv: [['Sample size n', n, 'int', null, 'n'], ['Accept number Ac', c, 'int', null, 'c'], ['Lot size N', lot ?? '', 'int', null, 'N'], ['AQL', aql, 'pct2', null, 'aql'], ['LTPD', ltpd ?? '', 'pct2', null, 'ltpd']] },
-    { heading: 'Risks (formulas)', kv: [
+    { heading: 'Plan', kv: [['Sample size n', n, 'int', null, 'n'], ['Accept number Ac', c, 'int', null, 'c'], ['Lot size N', lot ?? '', 'int', null, 'N'], ['AQL', aql, 'pct2', null, 'aql'], ['LTPD', ltpd ?? '', 'pct2', null, 'ltpd']] },
+    { heading: 'Risks', kv: [
       ['Chance of acceptance at AQL', { f: `BINOMDIST(${refs.c},${refs.n},${refs.aql},TRUE)`, v: last.r.paAql }, 'pct'],
       ["Producer's risk α = 1 − Pa(AQL)", { f: `1-BINOMDIST(${refs.c},${refs.n},${refs.aql},TRUE)`, v: last.r.producerRisk }, 'pct'],
       ["Consumer's risk β = Pa(LTPD)", { f: `IF(${refs.ltpd}="","",BINOMDIST(${refs.c},${refs.n},${refs.ltpd},TRUE))`, v: last.r.consumerRisk ?? '' }, 'pct'],
-      ['AOQL (from the table below)', { f: `MAX(D${(refs.oc || 0)}:D${(refs.oc || 0) + grid.length - 1})`, v: last.r.aoql.aoq }, 'pct2']] },
+      ['AOQL', { f: `MAX(D${(refs.oc || 0)}:D${(refs.oc || 0) + grid.length - 1})`, v: last.r.aoql.aoq }, 'pct2']] },
     { heading: 'Operating characteristic', key: 'oc', columns: [{ header: 'Lot defect rate p', fmt: 'pct2', width: 18 }, { header: 'Pa (accept)', fmt: 'pct', width: 14 }, { header: 'Reject', fmt: 'pct', width: 12 }, { header: 'AOQ', fmt: 'pct2', width: 12 }],
       rows: grid.map((p, i) => { const r = (refs.oc || 0) + i; return [p, { f: `BINOMDIST(${refs.c},${refs.n},A${r},TRUE)`, v: probAccept(n, c, p) }, { f: `1-B${r}`, v: 1 - probAccept(n, c, p) },
         { f: `IF(${refs.N}="",B${r}*A${r},B${r}*A${r}*(${refs.N}-${refs.n})/${refs.N})`, v: aoq(n, c, p, lot) }]; }) },

@@ -320,12 +320,11 @@ function sheetXml(sh, hasDrawing) {
       const ref = colName(ci) + (ri + 1);
       const sa = s ? ` s="${s}"` : '';
       if (v === null || v === undefined || v === '') return s ? `<c r="${ref}"${sa}/>` : '';
-      if (typeof v === 'object' && v.f) {
-        // Live formula. The cached value lets viewers that do not recalculate still show a result.
-        const f = `<f>${xmlEscape(String(v.f).replace(/^=/, ''))}</f>`;
-        if (typeof v.v === 'number' && Number.isFinite(v.v)) return `<c r="${ref}"${sa}>${f}<v>${v.v}</v></c>`;
-        if (typeof v.v === 'string') return `<c r="${ref}" t="str"${sa}>${f}<v>${xmlEscape(v.v)}</v></c>`;
-        return `<c r="${ref}"${sa}>${f}</c>`;
+      if (v && typeof v === 'object') {
+        // Calculated cells are written as values only: workbooks carry results, not formulas.
+        if (v.v === undefined || v.v === null || (typeof v.v === 'number' && !Number.isFinite(v.v))) { console.error('xlsx: calculated cell without a value at', ref); return s ? `<c r="${ref}"${sa}/>` : ''; }
+        v = v.v;
+        if (v === '') return s ? `<c r="${ref}"${sa}/>` : '';
       }
       if (s === S.date && typeof v === 'string') { const n = isoToSerial(v); if (n !== null) v = n; }
       if (typeof v === 'number' && Number.isFinite(v)) return `<c r="${ref}"${sa}><v>${v}</v></c>`;
@@ -420,7 +419,7 @@ export function writeXlsx(sheets, { title = '', creator = 'QMS Tools by Flow360'
     { name: '[Content_Types].xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${overrides.map(([p, t]) => `<Override PartName="${p}" ContentType="${t}"/>`).join('')}</Types>` },
     { name: '_rels/.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>` },
     { name: 'docProps/core.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xmlEscape(title || named[0].name)}</dc:title><dc:creator>${xmlEscape(creator)}</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created></cp:coreProperties>` },
-    { name: 'xl/workbook.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${REL}"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${named.map((s, i) => `<sheet name="${xmlEscape(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets>${definedNames(named)}<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>` },
+    { name: 'xl/workbook.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${REL}"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${named.map((s, i) => `<sheet name="${xmlEscape(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets>${definedNames(named)}<calcPr calcId="191029"/></workbook>` },
     { name: 'xl/_rels/workbook.xml.rels', data: rels([...named.map((_, i) => [`rId${i + 1}`, 'worksheet', `worksheets/sheet${i + 1}.xml`]), [`rId${named.length + 1}`, 'styles', 'styles.xml']]) },
     { name: 'xl/styles.xml', data: STYLES_XML },
     ...files,

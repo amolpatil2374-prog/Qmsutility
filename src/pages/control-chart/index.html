@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control Chart Maker: X-bar R, I-MR and p Chart</title>
-<meta name="description" content="Paste data from Excel to draw X-bar and R, individuals (I-MR) or p control charts with limits and run-rule signals. Excel export with live formulas.">
+<meta name="description" content="Paste data from Excel to draw X-bar and R, individuals (I-MR) or p control charts with limits and run-rule signals. Formatted Excel export with charts.">
 <link rel="canonical" href="https://qmstools.flow360.tech/control-chart/">
 <meta property="og:title" content="Control Chart Maker: X-bar R, I-MR and p Chart">
-<meta property="og:description" content="X-bar and R, I-MR and p charts from pasted data, with run rules and an Excel export that keeps the formulas and charts.">
+<meta property="og:description" content="X-bar and R, I-MR and p charts from pasted data, with run rules and a formatted Excel export with charts.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#12103a">
 <link rel="stylesheet" href="/assets/site.css">
@@ -69,7 +69,7 @@
       <li><strong>Copy the data from Excel</strong> in time order and paste it. For X-bar and R, one subgroup per row with the measurements across the columns. For I-MR, one column of values. For a p chart, two columns: defectives and sample size.</li>
       <li><strong>Read the status.</strong> "In control" means no point breaks the run rules. Red points show where to look for a special cause, such as a tool change, a new material lot or a different operator.</li>
       <li><strong>Check the range chart first.</strong> If the R or MR chart is out of control, the limits on the X-bar or individuals chart are not reliable yet.</li>
-      <li><strong>Download Excel.</strong> The workbook has your data, the means, ranges and limits as formulas, and native Excel charts. Add new rows in Excel to keep the chart going.</li>
+      <li><strong>Download Excel.</strong> The workbook has your data, the means, ranges and limits, and native Excel charts, ready to print or share.</li>
     </ol>
 
     <h2 data-section="formula">Formula</h2>
@@ -253,7 +253,7 @@ function excel() {
       const sr = (c) => `$${colName(n + c)}$2:$${colName(n + c)}$${N + 1}`;
       return { name: 'Summary', title: `X-bar and R chart: ${name}`, width: 8, blocks: [
         { heading: 'Constants (NIST e-Handbook 6.3.2.1)', kv: [['Subgroup size n', n, 'int', null, 'n'], ['A2', r.constants.A2, 'dec3', null, 'a2'], ['D3', r.constants.D3, 'dec3', null, 'd3'], ['D4', r.constants.D4, 'dec3', null, 'd4']] },
-        { heading: 'Control limits (formulas)', kv: [
+        { heading: 'Control limits', kv: [
           ['Grand mean X̿', { f: `AVERAGE(${M})`, v: r.x.center }, 'dec4', null, 'xbb'], ['Average range R̄', { f: `AVERAGE(${RG})`, v: r.r.center }, 'dec4', null, 'rbar'],
           ['UCL X̄ = X̿ + A2·R̄', { f: `${refs.xbb}+${refs.a2}*${refs.rbar}`, v: r.x.ucl }, 'dec4', null, 'uclx'], ['LCL X̄ = X̿ − A2·R̄', { f: `${refs.xbb}-${refs.a2}*${refs.rbar}`, v: r.x.lcl }, 'dec4', null, 'lclx'],
           ['UCL R = D4·R̄', { f: `${refs.d4}*${refs.rbar}`, v: r.r.ucl }, 'dec4', null, 'uclr'], ['LCL R = D3·R̄', { f: `${refs.d3}*${refs.rbar}`, v: r.r.lcl }, 'dec4', null, 'lclr'],
@@ -271,7 +271,7 @@ function excel() {
         rows: rows.map((g, i) => [i + 1, g[0], i ? { f: `ABS(B${i + 2}-B${i + 1})`, v: r.mr[i - 1] } : null, { f: S('xbar'), v: r.x.center }, { f: S('uclx'), v: r.x.ucl }, { f: S('lclx'), v: r.x.lcl }, { f: S('mrbar'), v: r.r.center }, { f: S('uclr'), v: r.r.ucl }]) });
       return { name: 'Summary', title: `Individuals and moving range chart: ${name}`, width: 8, blocks: [
         { heading: 'Constants', kv: [['d2 (n = 2)', 1.128, 'dec3', null, 'd2'], ['D4 (n = 2)', 3.267, 'dec3', null, 'd4']] },
-        { heading: 'Control limits (formulas)', kv: [
+        { heading: 'Control limits', kv: [
           ['Mean X̄', { f: `AVERAGE(Data!$B$2:$B$${N + 1})`, v: r.x.center }, 'dec4', null, 'xbar'], ['Average moving range MR̄', { f: `AVERAGE(Data!$C$3:$C$${N + 1})`, v: r.r.center }, 'dec4', null, 'mrbar'],
           ['Sigma = MR̄ ÷ d2', { f: `${refs.mrbar}/${refs.d2}`, v: r.sigma }, 'dec4', null, 'sig'],
           ['UCL X = X̄ + 3σ', { f: `${refs.xbar}+3*${refs.sig}`, v: r.x.ucl }, 'dec4', null, 'uclx'], ['LCL X = X̄ − 3σ', { f: `${refs.xbar}-3*${refs.sig}`, v: r.x.lcl }, 'dec4', null, 'lclx'],
@@ -288,7 +288,7 @@ function excel() {
         rows: rows.map((g, i) => { const k = i + 2; const pt = r.points[i]; return [i + 1, g[0], g[1], { f: `B${k}/C${k}`, v: pt.p }, { f: `Summary!${refs.pbar}`, v: r.pBar },
           { f: `MIN(1,E${k}+3*SQRT(E${k}*(1-E${k})/C${k}))`, v: pt.ucl }, { f: `MAX(0,E${k}-3*SQRT(E${k}*(1-E${k})/C${k}))`, v: pt.lcl }]; }) });
       return { name: 'Summary', title: `p chart: ${name}`, width: 7, blocks: [
-        { heading: 'Centre line (formula)', kv: [['Total defectives', { f: `SUM(Data!$B$2:$B$${N + 1})`, v: rows.reduce((a, g) => a + g[0], 0) }, 'int', null, 'td'], ['Total inspected', { f: `SUM(Data!$C$2:$C$${N + 1})`, v: rows.reduce((a, g) => a + g[1], 0) }, 'int', null, 'tn'], ['p̄ = Σd ÷ Σn', { f: `${refs.td}/${refs.tn}`, v: r.pBar }, 'dec4', null, 'pbar']] },
+        { heading: 'Centre line', kv: [['Total defectives', { f: `SUM(Data!$B$2:$B$${N + 1})`, v: rows.reduce((a, g) => a + g[0], 0) }, 'int', null, 'td'], ['Total inspected', { f: `SUM(Data!$C$2:$C$${N + 1})`, v: rows.reduce((a, g) => a + g[1], 0) }, 'int', null, 'tn'], ['p̄ = Σd ÷ Σn', { f: `${refs.td}/${refs.tn}`, v: r.pBar }, 'dec4', null, 'pbar']] },
         { text: 'UCL and LCL on the Data sheet use p̄ ± 3·√(p̄(1 − p̄) ÷ n) for each sample, so they follow the sample size.' },
         { chart: { title: 'p chart', xRange: `$A$2:$A$${N + 1}`, xTitle: 'Sample', sheetRef: 'Data', yFmt: '0.00', series: [
           { name: 'p', range: `$D$2:$D$${N + 1}`, marker: true }, { name: 'UCL', range: `$F$2:$F$${N + 1}`, color: 'C0362C', dash: true }, { name: 'CL', range: `$E$2:$E$${N + 1}`, color: '0F8A5F' }, { name: 'LCL', range: `$G$2:$G$${N + 1}`, color: 'C0362C', dash: true }] } },
