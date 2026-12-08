@@ -9,100 +9,136 @@
 <meta property="og:title" content="Cp Cpk Calculator from Raw Data (with Pp, Ppk)">
 <meta property="og:description" content="Paste measurements from Excel and get Cp, Cpk, Pp, Ppk and a histogram. Free, and your data stays in your browser.">
 <meta property="og:type" content="website">
+<meta name="theme-color" content="#12103a">
 <link rel="stylesheet" href="/assets/site.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Cp Cpk Calculator","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"url":"https://qmstools.flow360.tech/cpk-calculator/"}</script>
 </head>
 <body>
 <!--HEADER-->
-<main class="wrap">
-<h1>Cp / Cpk calculator from raw data</h1>
-<p class="lead">Paste a column of measurements, in the order they were taken, and enter your specification limits. Leave one limit empty for a one-sided spec.</p>
+<div class="page-head"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / Process capability</div>
+  <h1>Cp / Cpk calculator from raw data</h1>
+  <p class="lead">Paste your measurements straight from Excel and get short-term (Cp, Cpk) and overall (Pp, Ppk) capability, with a histogram against your specification limits.</p>
+</div></div>
 
-<section class="tool" data-tool="cpk">
-  <form id="cpk-form" novalidate>
-    <label for="data">Measurements <small>(paste from Excel: one per line, or separated by spaces/commas)</small></label>
-    <textarea id="data" spellcheck="false">10.02
-9.98
-10.05
-10.01
-9.97
-10.03
-10.00
-9.99
-10.04
-10.02
-9.96
-10.01
-10.03
-9.98
-10.00
-10.02
-9.99
-10.01
-10.04
-9.97
-10.00
-10.02
-10.01
-9.98
-10.03
-10.00
-9.99
-10.02
-10.01
-10.00</textarea>
+<main class="container">
+<div class="card tool overlap" data-tool="cpk">
+  <form class="inputs" id="cpk-form" novalidate autocomplete="off">
+    <p class="panel-title">1. Enter your data</p>
+    <div class="field">
+      <label for="data">Measurements</label>
+      <textarea id="data" spellcheck="false" placeholder="Paste a column from Excel, e.g.&#10;10.02&#10;9.98&#10;10.05"></textarea>
+      <span class="hint">One value per line, or separated by spaces, commas or tabs. Keep them in the order they were measured. <span id="count"></span></span>
+    </div>
     <div class="row2">
-      <div><label for="lsl">Lower spec limit (LSL)</label><input id="lsl" type="number" step="any" value="9.90"></div>
-      <div><label for="usl">Upper spec limit (USL)</label><input id="usl" type="number" step="any" value="10.10"></div>
+      <div class="field">
+        <label for="lsl">Lower spec limit (LSL)</label>
+        <input id="lsl" type="number" step="any" inputmode="decimal">
+        <span class="hint">Leave empty if there is no lower limit.</span>
+      </div>
+      <div class="field">
+        <label for="usl">Upper spec limit (USL)</label>
+        <input id="usl" type="number" step="any" inputmode="decimal">
+        <span class="hint">Leave empty if there is no upper limit.</span>
+      </div>
     </div>
-    <button type="button" class="secondary no-print" id="print">Print / save as PDF</button>
+    <div class="actions">
+      <button type="button" class="btn" id="example">Load example</button>
+      <button type="button" class="btn" id="reset"><!--ICON:reset-->Clear</button>
+    </div>
   </form>
-  <div aria-live="polite">
+
+  <div class="outputs" aria-live="polite">
+    <p class="panel-title">2. Your results</p>
+    <div class="result-hero"><div><div class="label">Cpk (short-term)</div><div class="value" id="r-cpk">–</div></div><div style="text-align:right"><div class="label">Ppk (overall)</div><div class="value" style="font-size:1.6rem" id="r-ppk">–</div></div></div>
     <div class="kpis">
-      <div class="kpi"><div class="v" id="r-cp">–</div><div class="l">Cp (within)</div></div>
-      <div class="kpi"><div class="v" id="r-cpk">–</div><div class="l">Cpk (within)</div></div>
-      <div class="kpi"><div class="v" id="r-pp">–</div><div class="l">Pp (overall)</div></div>
-      <div class="kpi"><div class="v" id="r-ppk">–</div><div class="l">Ppk (overall)</div></div>
+      <div class="kpi"><div class="value" id="r-cp">–</div><div class="label">Cp</div></div>
+      <div class="kpi"><div class="value" id="r-pp">–</div><div class="label">Pp</div></div>
+      <div class="kpi"><div class="value" id="r-n">–</div><div class="label">Values (n)</div></div>
     </div>
-    <table style="margin-top:10px"><tbody id="stats"></tbody></table>
-    <div id="hist" style="margin-top:10px"></div>
-    <div id="msg" class="msg"></div>
+    <table class="data"><tbody id="stats"></tbody></table>
+    <div class="chart" id="hist" aria-label="Histogram"></div>
+    <div class="alert" id="msg" role="status"></div>
+    <div class="actions" style="margin-top:14px">
+      <button type="button" class="btn primary" id="copy"><!--ICON:copy-->Copy results</button>
+      <button type="button" class="btn" id="print"><!--ICON:print-->Print / save PDF</button>
+    </div>
   </div>
-</section>
+</div>
 
-<h2>How to read the results</h2>
-<ul>
-  <li><strong>Cp / Pp</strong> compare the width of your tolerance with the spread of the process. They ignore where the process is centred.</li>
-  <li><strong>Cpk / Ppk</strong> take centring into account: they use the distance from the mean to the nearer limit.</li>
-  <li><strong>Within</strong> (Cp, Cpk) uses short-term variation from consecutive measurements. <strong>Overall</strong> (Pp, Ppk) uses the standard deviation of all values. A large gap between them suggests the process drifted during the period.</li>
-  <li>The indices assume the data is roughly normal and the process is stable. Check a control chart before relying on them. Customer requirements for the minimum Cpk vary, so use the figure in your customer's quality manual.</li>
-</ul>
+<section class="block guide">
+  <div class="prose">
+    <h2>How to use this calculator</h2>
+    <ol class="steps">
+      <li><strong>Collect the measurements.</strong> Use one characteristic from one process, measured in production order. About 30 or more values give a far more reliable estimate than a handful.</li>
+      <li><strong>Copy the column from Excel.</strong> Select the cells with the values only (no header), press Ctrl+C, then click in the Measurements box and press Ctrl+V. Text such as a header row is ignored and reported below the results.</li>
+      <li><strong>Enter the specification limits</strong> from the drawing or control plan. For a one-sided tolerance, such as a maximum only, leave the other limit empty.</li>
+      <li><strong>Read Cpk first.</strong> It shows how well the process fits inside the nearer limit. Compare it with the minimum your customer requires.</li>
+      <li><strong>Compare Cpk with Ppk.</strong> If Ppk is much lower than Cpk, the process shifted or drifted during the period, so look for special causes.</li>
+      <li><strong>Check the histogram.</strong> Values should form one hump, well inside the red limit lines. Two humps or a cut-off edge mean the indices may mislead.</li>
+      <li><strong>Save it.</strong> Use <em>Copy results</em> to paste into Excel, or <em>Print / save PDF</em> for a PPAP or audit file.</li>
+    </ol>
 
-<h2 data-section="formula">Formula</h2>
-<pre class="formula">Cp  = (USL − LSL) ÷ (6σ)
+    <h2>What the results mean</h2>
+    <table class="data">
+      <thead><tr><th>Index</th><th>What it tells you</th></tr></thead>
+      <tbody>
+        <tr><td>Cp, Pp</td><td>Whether the spread of the process would fit in the tolerance if it were perfectly centred. They ignore where the mean is.</td></tr>
+        <tr><td>Cpk, Ppk</td><td>How the process fits against the nearer limit, so they account for centring. Cpk can never be higher than Cp.</td></tr>
+        <tr><td>Within σ</td><td>Short-term variation, from differences between consecutive measurements. Used for Cp and Cpk.</td></tr>
+        <tr><td>Overall σ</td><td>Total variation of all values, including drift and shifts. Used for Pp and Ppk.</td></tr>
+      </tbody>
+    </table>
+    <p class="callout">The indices assume roughly normal data from a stable process. Minimum acceptable values differ between customers, so use the figure in your customer's quality manual or PPAP requirements.</p>
+
+    <h2 data-section="formula">Formula</h2>
+    <pre class="formula">Cp  = (USL − LSL) ÷ (6σ)
 Cpu = (USL − mean) ÷ (3σ)
 Cpl = (mean − LSL) ÷ (3σ)
 Cpk = min(Cpu, Cpl)
 
-Within σ  (for Cp, Cpk) = average moving range ÷ 1.128
-Overall σ (for Pp, Ppk) = sample standard deviation (n − 1)</pre>
+Within σ  (Cp, Cpk) = average moving range ÷ 1.128
+Overall σ (Pp, Ppk) = sample standard deviation (n − 1)</pre>
 
-<h2 data-section="example">Worked example</h2>
-<p>A characteristic has USL = 20 and LSL = 8. The process mean is 16 and σ is 2.</p>
-<table>
-  <tr><th>Index</th><th>Calculation</th><th>Result</th></tr>
-  <tr><td>Cp</td><td>(20 − 8) ÷ (6 × 2)</td><td>1.00</td></tr>
-  <tr><td>Cpu</td><td>(20 − 16) ÷ (3 × 2)</td><td>0.67</td></tr>
-  <tr><td>Cpl</td><td>(16 − 8) ÷ (3 × 2)</td><td>1.33</td></tr>
-  <tr><td>Cpk</td><td>min(0.67, 1.33)</td><td>0.67</td></tr>
-</table>
-<p>The spread would just fit the tolerance (Cp = 1.00), but the process sits close to the upper limit, so Cpk is only 0.67. Centring the process would raise Cpk towards Cp.</p>
+    <h2 data-section="example">Worked example</h2>
+    <p>A characteristic has USL = 20 and LSL = 8. The process mean is 16 and σ is 2.</p>
+    <table class="data">
+      <thead><tr><th>Index</th><th>Calculation</th><th class="num">Result</th></tr></thead>
+      <tbody>
+        <tr><td>Cp</td><td>(20 − 8) ÷ (6 × 2)</td><td class="num">1.00</td></tr>
+        <tr><td>Cpu</td><td>(20 − 16) ÷ (3 × 2)</td><td class="num">0.67</td></tr>
+        <tr><td>Cpl</td><td>(16 − 8) ÷ (3 × 2)</td><td class="num">1.33</td></tr>
+        <tr><td><strong>Cpk</strong></td><td>min(0.67, 1.33)</td><td class="num"><strong>0.67</strong></td></tr>
+      </tbody>
+    </table>
+    <p>The spread would just fit the tolerance (Cp = 1.00), but the process sits close to the upper limit, so Cpk is only 0.67. Centring the process would raise Cpk towards Cp.</p>
 
-<h2 data-section="sources">Sources</h2>
-<ul>
-  <li>Cp, Cpk, Cpu, Cpl formulas and the worked example: <a href="https://itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm">NIST/SEMATECH e-Handbook of Statistical Methods, 6.1.6 Process capability</a>.</li>
-  <li>Moving range ÷ 1.128 (d2 for n = 2): <a href="https://itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm">NIST/SEMATECH e-Handbook, 6.3.2.2 Individuals control charts</a>.</li>
-</ul>
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><strong>Sorting the data first.</strong> Within σ uses consecutive differences, so sorted values give a falsely high Cpk. Keep production order.</li>
+      <li><strong>Mixing cavities, machines or shifts.</strong> Each stream can behave differently. Study them separately first.</li>
+      <li><strong>Too few values.</strong> With fewer than about 30, the same process can show very different Cpk from one sample to the next.</li>
+      <li><strong>Using an unstable process.</strong> Capability only predicts future output when the process is in statistical control.</li>
+    </ul>
+
+    <h2 data-section="sources">Sources</h2>
+    <ul class="sources">
+      <li>Cp, Cpk, Cpu, Cpl formulas and the worked example: <a href="https://itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm">NIST/SEMATECH e-Handbook of Statistical Methods, 6.1.6 Process capability</a>.</li>
+      <li>Moving range ÷ 1.128 (d2 for n = 2): <a href="https://itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm">NIST/SEMATECH e-Handbook, 6.3.2.2 Individuals control charts</a>.</li>
+    </ul>
+  </div>
+  <aside class="side">
+    <div class="card">
+      <h3>What you need</h3>
+      <ul class="checklist"><li>30+ measurements in production order</li><li>Drawing or control plan limits</li><li>Excel or a CSV with the values</li></ul>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Related tools</h3>
+      <ul><li><a href="/oee-calculator/">OEE calculator</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
 </main>
 <!--FOOTER-->
 <script type="module">
@@ -110,42 +146,61 @@ import { parseValues, capability } from '/assets/js/lib/capability.js';
 const $ = (id) => document.getElementById(id);
 const f = (x, d = 2) => (x === null || x === undefined ? '–' : x.toFixed(d));
 const num = (id) => { const v = $(id).value.trim(); return v === '' ? null : Number(v); };
+const EXAMPLE = { data: '10.02 9.98 10.05 10.01 9.97 10.03 10.00 9.99 10.04 10.02 9.96 10.01 10.03 9.98 10.00 10.02 9.99 10.01 10.04 9.97 10.00 10.02 10.01 9.98 10.03 10.00 9.99 10.02 10.01 10.00'.split(' ').join('\n'), lsl: '9.90', usl: '10.10' };
+let last = null;
 function histogram(values, lsl, usl) {
-  const lo = Math.min(...values, lsl ?? Infinity), hi = Math.max(...values, usl ?? -Infinity);
-  const pad = (hi - lo) * 0.05 || 1, a = lo - pad, b = hi + pad;
+  const vmin = Math.min(...values), vmax = Math.max(...values);
+  const lo = Math.min(vmin, lsl ?? Infinity), hi = Math.max(vmax, usl ?? -Infinity);
+  const pad = (hi - lo) * 0.06 || 1, a = lo - pad, b = hi + pad;
   const bins = Math.max(5, Math.min(20, Math.round(Math.sqrt(values.length))));
-  const w = (Math.max(...values) - Math.min(...values)) / bins || 1, start = Math.min(...values);
+  const w = (vmax - vmin) / bins || 1;
   const counts = new Array(bins).fill(0);
-  values.forEach((v) => counts[Math.min(bins - 1, Math.floor((v - start) / w))]++);
-  const W = 420, H = 160, x = (v) => 10 + ((v - a) / (b - a)) * (W - 20), maxC = Math.max(...counts);
-  let s = `<svg viewBox="0 0 ${W} ${H + 20}" width="100%" role="img" aria-label="Histogram of measurements with specification limits">`;
-  counts.forEach((c, i) => { const x0 = x(start + i * w), x1 = x(start + (i + 1) * w), h = (c / maxC) * (H - 20);
-    s += `<rect x="${x0 + 1}" y="${H - h}" width="${Math.max(1, x1 - x0 - 2)}" height="${h}" fill="#2d5bd7" opacity=".75"><title>${c}</title></rect>`; });
-  for (const [v, name] of [[lsl, 'LSL'], [usl, 'USL']]) if (v !== null)
-    s += `<line x1="${x(v)}" x2="${x(v)}" y1="8" y2="${H}" stroke="#b3261e" stroke-width="2"/><text x="${name === 'USL' ? x(v) - 3 : x(v) + 3}" y="16" text-anchor="${name === 'USL' ? 'end' : 'start'}" style="fill:#b3261e">${name} ${v}</text>`;
-  s += `<line x1="10" x2="${W - 10}" y1="${H}" y2="${H}" stroke="#999"/></svg>`;
+  values.forEach((v) => counts[Math.min(bins - 1, Math.floor((v - vmin) / w))]++);
+  const W = 520, H = 170, x = (v) => 12 + ((v - a) / (b - a)) * (W - 24), maxC = Math.max(...counts);
+  let s = `<svg viewBox="0 0 ${W} ${H + 22}" width="100%" role="img" aria-label="Histogram of measurements with specification limits">`;
+  counts.forEach((c, i) => { const x0 = x(vmin + i * w), x1 = x(vmin + (i + 1) * w), h = (c / maxC) * (H - 30);
+    s += `<rect x="${x0 + 1}" y="${H - h}" width="${Math.max(1, x1 - x0 - 2)}" height="${h}" rx="2" fill="#4f46e5" opacity=".8"><title>${c} value(s)</title></rect>`; });
+  for (const [v, name] of [[lsl, 'LSL'], [usl, 'USL']]) if (v !== null) {
+    const end = name === 'USL';
+    s += `<line x1="${x(v)}" x2="${x(v)}" y1="14" y2="${H}" stroke="#c0362c" stroke-width="2" stroke-dasharray="4 3"/><text x="${end ? x(v) - 4 : x(v) + 4}" y="12" text-anchor="${end ? 'end' : 'start'}" style="fill:#c0362c;font-weight:600">${name} ${v}</text>`;
+  }
+  s += `<line x1="12" x2="${W - 12}" y1="${H}" y2="${H}" stroke="#c9c8d8"/><text x="12" y="${H + 16}">${f(a, 3)}</text><text x="${W - 12}" y="${H + 16}" text-anchor="end">${f(b, 3)}</text></svg>`;
   return s;
+}
+function clearOut(text, cls) {
+  ['r-cp', 'r-cpk', 'r-pp', 'r-ppk', 'r-n'].forEach((id) => ($(id).textContent = '–'));
+  $('stats').innerHTML = ''; $('hist').innerHTML = ''; $('hist').style.display = 'none';
+  $('msg').className = 'alert ' + (cls || ''); $('msg').textContent = text || ''; last = null;
 }
 function run() {
   const { values, rejected } = parseValues($('data').value);
-  const lsl = num('lsl'), usl = num('usl'), msg = $('msg');
+  $('count').textContent = values.length ? `${values.length} value${values.length === 1 ? '' : 's'} found.` : '';
+  const lsl = num('lsl'), usl = num('usl');
+  if (!values.length && lsl === null && usl === null) return clearOut('Paste your measurements and enter the limits, or press Load example.', 'warn');
   const r = capability(values, { usl, lsl });
-  if (!r.ok) {
-    ['r-cp','r-cpk','r-pp','r-ppk'].forEach((id) => $(id).textContent = '–');
-    $('stats').innerHTML = ''; $('hist').innerHTML = ''; msg.className = 'msg err'; msg.textContent = r.errors.join('. ') + '.'; return;
-  }
-  $('r-cp').textContent = f(r.cp); $('r-cpk').textContent = f(r.cpk); $('r-pp').textContent = f(r.pp); $('r-ppk').textContent = f(r.ppk);
+  if (!r.ok) return clearOut(r.errors.join('. ') + '.', 'err');
   const s = r.stats;
-  $('stats').innerHTML = [['Values (n)', s.n], ['Mean', f(s.mean, 4)], ['Within σ (MR̄ ÷ 1.128)', f(s.withinSigma, 4)], ['Overall σ', f(s.overallSigma, 4)],
-    ['Min / max', `${s.min} / ${s.max}`], ['Cpu / Cpl', `${f(r.cpu)} / ${f(r.cpl)}`]].map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
-  $('hist').innerHTML = histogram(values, lsl, usl);
+  $('r-cpk').textContent = f(r.cpk); $('r-ppk').textContent = f(r.ppk); $('r-cp').textContent = f(r.cp); $('r-pp').textContent = f(r.pp); $('r-n').textContent = s.n;
+  const rows = [['Mean', f(s.mean, 4)], ['Within σ (MR̄ ÷ 1.128)', f(s.withinSigma, 4)], ['Overall σ', f(s.overallSigma, 4)], ['Min / max', `${s.min} / ${s.max}`], ['Cpu / Cpl', `${f(r.cpu)} / ${f(r.cpl)}`], ['Ppu / Ppl', `${f(r.ppu)} / ${f(r.ppl)}`]];
+  $('stats').innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td class="num">${v}</td></tr>`).join('');
+  $('hist').style.display = ''; $('hist').innerHTML = histogram(values, lsl, usl);
   const notes = [...r.warnings];
   if (rejected.length) notes.push(`Ignored ${rejected.length} non-numeric entr${rejected.length === 1 ? 'y' : 'ies'}: ${rejected.slice(0, 5).join(', ')}.`);
-  msg.className = notes.length ? 'msg warn' : 'msg'; msg.textContent = notes.join(' ');
+  $('msg').className = 'alert ' + (notes.length ? 'warn' : ''); $('msg').textContent = notes.join(' ');
+  last = { r, rows, lsl, usl };
 }
 $('cpk-form').addEventListener('input', run);
+$('example').addEventListener('click', () => { $('data').value = EXAMPLE.data; $('lsl').value = EXAMPLE.lsl; $('usl').value = EXAMPLE.usl; run(); });
+$('reset').addEventListener('click', () => { $('data').value = ''; $('lsl').value = ''; $('usl').value = ''; run(); $('data').focus(); });
 $('print').addEventListener('click', () => window.print());
-run();
+$('copy').addEventListener('click', async () => {
+  if (!last) return;
+  const { r, rows, lsl, usl } = last;
+  const lines = [['LSL', lsl ?? ''], ['USL', usl ?? ''], ['n', r.stats.n], ['Cp', f(r.cp)], ['Cpk', f(r.cpk)], ['Pp', f(r.pp)], ['Ppk', f(r.ppk)], ...rows];
+  try { await navigator.clipboard.writeText(lines.map((x) => x.join('\t')).join('\n')); $('copy').lastChild.textContent = 'Copied'; setTimeout(() => ($('copy').lastChild.textContent = 'Copy results'), 1500); }
+  catch { $('msg').className = 'alert warn'; $('msg').textContent = 'Your browser blocked copying. Select the table and copy it instead.'; }
+});
+$('data').value = EXAMPLE.data; $('lsl').value = EXAMPLE.lsl; $('usl').value = EXAMPLE.usl; run();
 </script>
 </body>
 </html>

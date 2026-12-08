@@ -7,103 +7,193 @@
 <meta name="description" content="Free OEE calculator. Enter planned time, downtime, ideal cycle time and counts to get availability, performance, quality, OEE and time lost to each.">
 <link rel="canonical" href="https://qmstools.flow360.tech/oee-calculator/">
 <meta property="og:title" content="OEE Calculator: Availability, Performance, Quality">
-<meta property="og:description" content="Free OEE calculator. Enter planned time, downtime, ideal cycle time and counts to get availability, performance, quality, OEE and time lost to each.">
+<meta property="og:description" content="Free OEE calculator with availability, performance, quality and a breakdown of lost time.">
 <meta property="og:type" content="website">
+<meta name="theme-color" content="#12103a">
 <link rel="stylesheet" href="/assets/site.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"OEE Calculator","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"url":"https://qmstools.flow360.tech/oee-calculator/"}</script>
 </head>
 <body>
 <!--HEADER-->
-<main class="wrap">
-<h1>OEE calculator</h1>
-<p class="lead">Overall Equipment Effectiveness for a shift, a day or a month. Enter your numbers; results update as you type.</p>
+<div class="page-head"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / Production</div>
+  <h1>OEE calculator</h1>
+  <p class="lead">Work out Overall Equipment Effectiveness for one machine or line, and see exactly where the planned time went. Results update as you type.</p>
+</div></div>
 
-<section class="tool" data-tool="oee">
-  <form id="oee-form" novalidate>
-    <div class="row2">
-      <div><label for="planned">Planned production time <small>(minutes)</small></label><input id="planned" type="number" min="0" step="any" value="480"></div>
-      <div><label for="downtime">Downtime <small>(minutes)</small></label><input id="downtime" type="number" min="0" step="any" value="47"></div>
+<main class="container">
+<div class="card tool overlap" data-tool="oee">
+  <form class="inputs" id="oee-form" novalidate autocomplete="off">
+    <p class="panel-title">1. Enter your production data</p>
+    <div class="field">
+      <label for="planned">Planned production time</label>
+      <div class="input-wrap"><input id="planned" type="number" min="0" step="any" inputmode="decimal"><span class="unit">min</span></div>
+      <span class="hint">Shift length minus planned breaks and planned no-production time.</span>
     </div>
-    <label for="cycle">Ideal cycle time <small>(seconds per piece)</small></label><input id="cycle" type="number" min="0" step="any" value="1.0">
-    <div class="row2">
-      <div><label for="total">Total pieces <small>(including scrap and rework)</small></label><input id="total" type="number" min="0" step="1" value="19271"></div>
-      <div><label for="good">Good pieces</label><input id="good" type="number" min="0" step="1" value="18848"></div>
+    <div class="field">
+      <label for="downtime">Downtime</label>
+      <div class="input-wrap"><input id="downtime" type="number" min="0" step="any" inputmode="decimal"><span class="unit">min</span></div>
+      <span class="hint">All stops inside the planned time: breakdowns, changeovers, waiting for material or operators.</span>
     </div>
-    <button type="button" class="secondary no-print" id="print">Print / save as PDF</button>
+    <div class="field">
+      <label for="cycle">Ideal cycle time</label>
+      <div class="input-wrap"><input id="cycle" type="number" min="0" step="any" inputmode="decimal"><span class="unit">sec/pc</span></div>
+      <span class="hint">The fastest possible time for one piece: the machine's rated speed or the best rate it has sustained.</span>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="total">Total pieces</label>
+        <div class="input-wrap"><input id="total" type="number" min="0" step="1" inputmode="numeric"><span class="unit">pcs</span></div>
+        <span class="hint">Everything produced, including scrap and rework.</span>
+      </div>
+      <div class="field">
+        <label for="good">Good pieces</label>
+        <div class="input-wrap"><input id="good" type="number" min="0" step="1" inputmode="numeric"><span class="unit">pcs</span></div>
+        <span class="hint">Pieces that passed first time, without rework.</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" id="example">Load example</button>
+      <button type="button" class="btn" id="reset"><!--ICON:reset-->Clear</button>
+    </div>
   </form>
-  <div aria-live="polite">
+
+  <div class="outputs" aria-live="polite">
+    <p class="panel-title">2. Your results</p>
+    <div class="result-hero"><div><div class="label">Overall Equipment Effectiveness</div><div class="value" id="r-oee">–</div></div><div class="label" id="r-run">Run time –</div></div>
     <div class="kpis">
-      <div class="kpi main"><div class="v" id="r-oee">–</div><div class="l">OEE</div></div>
-      <div class="kpi"><div class="v" id="r-a">–</div><div class="l">Availability</div></div>
-      <div class="kpi"><div class="v" id="r-p">–</div><div class="l">Performance</div></div>
-      <div class="kpi"><div class="v" id="r-q">–</div><div class="l">Quality</div></div>
-      <div class="kpi"><div class="v" id="r-run">–</div><div class="l">Run time (min)</div></div>
+      <div class="kpi"><div class="value" id="r-a">–</div><div class="label">Availability</div><div class="bar"><span id="b-a"></span></div></div>
+      <div class="kpi"><div class="value" id="r-p">–</div><div class="label">Performance</div><div class="bar"><span id="b-p"></span></div></div>
+      <div class="kpi"><div class="value" id="r-q">–</div><div class="label">Quality</div><div class="bar"><span id="b-q"></span></div></div>
     </div>
-    <h2 style="margin-top:1em;font-size:1.05rem">Where the time went</h2>
-    <table><tbody id="losses"></tbody></table>
-    <div id="msg" class="msg"></div>
+    <p class="panel-title">Where the planned time went</p>
+    <div class="stack" id="stack"></div>
+    <div class="legend"><span><i style="background:#0f8a5f"></i>Productive</span><span><i style="background:#c0362c"></i>Downtime</span><span><i style="background:#e0a100"></i>Slow running</span><span><i style="background:#7c3aed"></i>Defects</span></div>
+    <table class="data" style="margin-top:12px"><thead><tr><th>Category</th><th class="num">Minutes</th><th class="num">Share</th></tr></thead><tbody id="losses"></tbody></table>
+    <div class="alert" id="msg" role="status"></div>
+    <div class="actions" style="margin-top:14px">
+      <button type="button" class="btn primary" id="copy"><!--ICON:copy-->Copy results</button>
+      <button type="button" class="btn" id="print"><!--ICON:print-->Print / save PDF</button>
+    </div>
   </div>
-</section>
+</div>
 
-<h2>How to use it</h2>
-<ol>
-  <li><strong>Planned production time</strong>: the time the machine was scheduled to run, after planned breaks.</li>
-  <li><strong>Downtime</strong>: all stops inside that time (breakdowns, changeovers, waiting for material).</li>
-  <li><strong>Ideal cycle time</strong>: the fastest possible time for one piece on this machine, from the machine rating or the best sustained rate you have seen.</li>
-  <li><strong>Total and good pieces</strong>: everything produced, and what passed first time without rework.</li>
-</ol>
+<section class="block guide">
+  <div class="prose">
+    <h2>How to use this calculator</h2>
+    <ol class="steps">
+      <li><strong>Pick the period and the machine.</strong> One shift on one machine is easiest to start with. Use the same machine or line for every number.</li>
+      <li><strong>Enter the planned production time.</strong> Start from the shift length and remove planned breaks, meetings and planned maintenance. For an 8-hour shift with two 15-minute breaks and a 30-minute lunch, enter 420.</li>
+      <li><strong>Add up all downtime.</strong> Take the stop durations from your downtime log or machine counter, including changeovers and short stops if you record them.</li>
+      <li><strong>Enter the ideal cycle time in seconds per piece.</strong> If you know the rated speed instead, convert it: 120 pieces per minute is 0.5 seconds per piece.</li>
+      <li><strong>Enter total and good pieces</strong> from your production report. Good pieces exclude anything scrapped or reworked.</li>
+      <li><strong>Read the results.</strong> The lowest of availability, performance and quality is usually your biggest improvement opportunity. The time breakdown shows it in minutes.</li>
+      <li><strong>Save it.</strong> Use <em>Copy results</em> to paste into Excel, or <em>Print / save PDF</em> for a one-page summary.</li>
+    </ol>
 
-<h2 data-section="formula">Formula</h2>
-<pre class="formula">Run time      = Planned production time − Downtime
+    <h2>Where to find each number</h2>
+    <table class="data">
+      <thead><tr><th>Input</th><th>Typical source on the shop floor</th></tr></thead>
+      <tbody>
+        <tr><td>Planned production time</td><td>Shift schedule or production plan</td></tr>
+        <tr><td>Downtime</td><td>Downtime or breakdown log, machine stop counter, maintenance register</td></tr>
+        <tr><td>Ideal cycle time</td><td>Machine manual, process sheet, or best sustained rate from production history</td></tr>
+        <tr><td>Total pieces</td><td>Machine counter or daily production report</td></tr>
+        <tr><td>Good pieces</td><td>Total pieces minus rejections and rework from the inspection report</td></tr>
+      </tbody>
+    </table>
+
+    <h2 data-section="formula">Formula</h2>
+    <pre class="formula">Run time      = Planned production time − Downtime
 Availability  = Run time ÷ Planned production time
 Performance   = (Ideal cycle time × Total pieces) ÷ Run time
 Quality       = Good pieces ÷ Total pieces
 OEE           = Availability × Performance × Quality</pre>
-<p>OEE also equals fully productive time (good pieces × ideal cycle time) divided by planned production time, so the four rows in "Where the time went" always add up to the planned time.</p>
+    <p>OEE also equals fully productive time (good pieces × ideal cycle time) divided by planned production time. That is why the four rows in the time breakdown always add up to the planned time.</p>
 
-<h2 data-section="example">Worked example</h2>
-<p>A machine is scheduled for 252 hours. It runs for 162.75 hours, so 89.25 hours are downtime. At an ideal 60 seconds per piece it could have made 9,765 pieces in that run time. It made 8,300, of which 8,000 were good.</p>
-<table>
-  <tr><th>Factor</th><th>Calculation</th><th>Result</th></tr>
-  <tr><td>Availability</td><td>162.75 ÷ 252</td><td>64.6%</td></tr>
-  <tr><td>Performance</td><td>(60 s × 8,300) ÷ (162.75 h × 3,600 s)</td><td>85.0%</td></tr>
-  <tr><td>Quality</td><td>8,000 ÷ 8,300</td><td>96.4%</td></tr>
-  <tr><td>OEE</td><td>0.646 × 0.850 × 0.964</td><td>52.9%</td></tr>
-</table>
-<p class="note">Enter 15120 planned minutes, 5355 downtime minutes, 60 s ideal cycle, 8300 total and 8000 good to reproduce it above.</p>
+    <h2 data-section="example">Worked example</h2>
+    <p>A machine is scheduled for 252 hours and runs for 162.75 hours, so 89.25 hours are downtime. At an ideal 60 seconds per piece it made 8,300 pieces, of which 8,000 were good.</p>
+    <table class="data">
+      <thead><tr><th>Factor</th><th>Calculation</th><th class="num">Result</th></tr></thead>
+      <tbody>
+        <tr><td>Availability</td><td>162.75 ÷ 252</td><td class="num">64.6%</td></tr>
+        <tr><td>Performance</td><td>(60 s × 8,300) ÷ (162.75 h × 3,600 s)</td><td class="num">85.0%</td></tr>
+        <tr><td>Quality</td><td>8,000 ÷ 8,300</td><td class="num">96.4%</td></tr>
+        <tr><td><strong>OEE</strong></td><td>0.646 × 0.850 × 0.964</td><td class="num"><strong>52.9%</strong></td></tr>
+      </tbody>
+    </table>
+    <p class="callout">Press <em>Load example</em> above to load these numbers into the calculator.</p>
 
-<h2 data-section="sources">Sources</h2>
-<ul>
-  <li>Formulas and the worked example inputs: <a href="https://evocon.com/kb/how-to-calculate-oee-formulas-examples" rel="nofollow">Evocon, "How to calculate OEE"</a>. The OEE result (52.9%) is our multiplication of the three factors shown there.</li>
-</ul>
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><strong>Performance above 100%.</strong> The ideal cycle time is too slow. Use the true fastest rate, not the standard time used for planning.</li>
+      <li><strong>Counting planned breaks as downtime.</strong> Remove them from planned production time instead, or availability will look worse than it is.</li>
+      <li><strong>Counting reworked parts as good.</strong> OEE quality counts only parts that were right first time.</li>
+      <li><strong>Mixing machines.</strong> For a line, use the cycle time of the constraint (slowest) machine.</li>
+    </ul>
+
+    <h2 data-section="sources">Sources</h2>
+    <ul class="sources">
+      <li>Formulas and the worked example inputs: <a href="https://evocon.com/kb/how-to-calculate-oee-formulas-examples" rel="nofollow">Evocon, "How to calculate OEE"</a>. The OEE result (52.9%) is our multiplication of the three factors shown there.</li>
+    </ul>
+  </div>
+  <aside class="side">
+    <div class="card">
+      <h3>What you need</h3>
+      <ul class="checklist"><li>Shift plan</li><li>Downtime log</li><li>Ideal cycle time</li><li>Production and rejection counts</li></ul>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Related tools</h3>
+      <ul><li><a href="/cpk-calculator/">Cp / Cpk calculator</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
 </main>
 <!--FOOTER-->
 <script type="module">
 import { calculateOee } from '/assets/js/lib/oee.js';
 const $ = (id) => document.getElementById(id);
+const ids = ['planned', 'downtime', 'cycle', 'total', 'good'];
+const EXAMPLE = { planned: 15120, downtime: 5355, cycle: 60, total: 8300, good: 8000 };
 const pct = (x) => (x * 100).toFixed(1) + '%';
-const min = (x) => x.toLocaleString('en-IN', { maximumFractionDigits: 1 });
-function run() {
-  const r = calculateOee({
-    plannedMinutes: parseFloat($('planned').value), downtimeMinutes: parseFloat($('downtime').value),
-    idealCycleSeconds: parseFloat($('cycle').value), totalCount: parseFloat($('total').value), goodCount: parseFloat($('good').value),
-  });
-  const msg = $('msg');
-  if (!r.ok) {
-    ['r-oee','r-a','r-p','r-q','r-run'].forEach((id) => $(id).textContent = '–');
-    $('losses').innerHTML = ''; msg.className = 'msg err'; msg.textContent = r.errors.join('. ') + '.'; return;
-  }
-  $('r-oee').textContent = pct(r.oee); $('r-a').textContent = pct(r.availability);
-  $('r-p').textContent = pct(r.performance); $('r-q').textContent = pct(r.quality); $('r-run').textContent = min(r.runMinutes);
-  const l = r.losses, planned = parseFloat($('planned').value);
-  const rows = [['Fully productive time', l.fullyProductiveMinutes], ['Lost to downtime (availability)', l.availabilityMinutes],
-    ['Lost to slow running (performance)', l.performanceMinutes], ['Lost to defects (quality)', l.qualityMinutes]];
-  $('losses').innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td>${min(v)} min</td><td>${pct(v / planned)}</td></tr>`).join('');
-  msg.className = r.warnings.length ? 'msg warn' : 'msg'; msg.textContent = r.warnings.join(' ');
+const mins = (x) => x.toLocaleString('en-IN', { maximumFractionDigits: 1 });
+let last = null;
+function clearOut(text, cls) {
+  ['r-oee', 'r-a', 'r-p', 'r-q'].forEach((id) => ($(id).textContent = '–'));
+  ['b-a', 'b-p', 'b-q'].forEach((id) => ($(id).style.width = '0'));
+  $('r-run').textContent = 'Run time –'; $('losses').innerHTML = ''; $('stack').innerHTML = '';
+  $('msg').className = 'alert ' + (cls || ''); $('msg').textContent = text || ''; last = null;
 }
-document.getElementById('oee-form').addEventListener('input', run);
-document.getElementById('print').addEventListener('click', () => window.print());
-run();
+function run() {
+  const v = Object.fromEntries(ids.map((id) => [id, $(id).value.trim()]));
+  if (ids.every((id) => v[id] === '')) return clearOut('Enter your numbers, or press Load example.', 'warn');
+  if (ids.some((id) => v[id] === '')) return clearOut('Fill in all five fields to see the results.', 'warn');
+  const r = calculateOee({ plannedMinutes: +v.planned, downtimeMinutes: +v.downtime, idealCycleSeconds: +v.cycle, totalCount: +v.total, goodCount: +v.good });
+  if (!r.ok) return clearOut(r.errors.join('. ') + '.', 'err');
+  $('r-oee').textContent = pct(r.oee); $('r-run').textContent = `Run time ${mins(r.runMinutes)} min`;
+  [['a', r.availability], ['p', r.performance], ['q', r.quality]].forEach(([k, x]) => { $('r-' + k).textContent = pct(x); $('b-' + k).style.width = Math.min(100, x * 100) + '%'; });
+  const l = r.losses, planned = +v.planned;
+  const rows = [['Fully productive time', l.fullyProductiveMinutes, '#0f8a5f'], ['Lost to downtime (availability)', l.availabilityMinutes, '#c0362c'],
+    ['Lost to slow running (performance)', l.performanceMinutes, '#e0a100'], ['Lost to defects (quality)', l.qualityMinutes, '#7c3aed']];
+  $('losses').innerHTML = rows.map(([k, m]) => `<tr><td>${k}</td><td class="num">${mins(m)}</td><td class="num">${pct(m / planned)}</td></tr>`).join('');
+  $('stack').innerHTML = rows.map(([k, m, c]) => `<span title="${k}" style="width:${Math.max(0, (m / planned) * 100)}%;background:${c}"></span>`).join('');
+  $('msg').className = 'alert ' + (r.warnings.length ? 'warn' : ''); $('msg').textContent = r.warnings.join(' ');
+  last = { r, rows, v };
+}
+$('oee-form').addEventListener('input', run);
+$('example').addEventListener('click', () => { ids.forEach((id) => ($(id).value = EXAMPLE[id])); run(); });
+$('reset').addEventListener('click', () => { ids.forEach((id) => ($(id).value = '')); run(); $('planned').focus(); });
+$('print').addEventListener('click', () => window.print());
+$('copy').addEventListener('click', async () => {
+  if (!last) return;
+  const { r, rows, v } = last;
+  const lines = [['Planned production time (min)', v.planned], ['Downtime (min)', v.downtime], ['Ideal cycle time (s/pc)', v.cycle], ['Total pieces', v.total], ['Good pieces', v.good],
+    ['Availability', pct(r.availability)], ['Performance', pct(r.performance)], ['Quality', pct(r.quality)], ['OEE', pct(r.oee)], ...rows.map(([k, m]) => [k + ' (min)', mins(m)])];
+  try { await navigator.clipboard.writeText(lines.map((x) => x.join('\t')).join('\n')); $('copy').lastChild.textContent = 'Copied'; setTimeout(() => ($('copy').lastChild.textContent = 'Copy results'), 1500); }
+  catch { $('msg').className = 'alert warn'; $('msg').textContent = 'Your browser blocked copying. Select the table and copy it instead.'; }
+});
+ids.forEach((id) => ($(id).value = EXAMPLE[id])); run();
 </script>
 </body>
 </html>

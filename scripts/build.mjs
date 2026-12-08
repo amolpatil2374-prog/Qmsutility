@@ -1,7 +1,7 @@
 import { rmSync, mkdirSync, cpSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { walk, htmlPages } from './lib.mjs';
-import { header, footer, SITE } from '../src/partials.mjs';
+import { header, footer, ctaBand, icons, SITE } from '../src/partials.mjs';
 
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist', { recursive: true });
@@ -12,7 +12,10 @@ for (const src of walk('src/pages')) {
   const out = join('dist', src.slice('src/pages'.length));
   mkdirSync(dirname(out), { recursive: true });
   if (src.endsWith('.html')) {
-    const html = readFileSync(src, 'utf8').replace('<!--HEADER-->', header).replace('<!--FOOTER-->', footer);
+    const urlPath = src.slice('src/pages'.length).replace(/\\/g, '/').replace(/index\.html$/, '');
+    const nav = header.replace(`href="${urlPath}">`, `href="${urlPath}" aria-current="page">`);
+    let html = readFileSync(src, 'utf8').replace('<!--HEADER-->', nav).replace('<!--FOOTER-->', footer).replace('<!--CTA-->', ctaBand);
+    html = html.replace(/<!--ICON:(\w+)-->/g, (_, k) => { if (!icons[k]) throw new Error(`unknown icon ${k} in ${src}`); return icons[k]; });
     writeFileSync(out, html);
   } else {
     cpSync(src, out);
