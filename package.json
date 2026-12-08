@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "description": "Free browser-only quality engineering calculators for qmstools.flow360.tech",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test tests/*.test.mjs",
@@ -12,6 +14,7 @@
     "check:sitemap": "node scripts/check-sitemap.mjs",
     "check:quality": "node scripts/check-quality.mjs",
     "check": "npm run build && npm test && npm run check:seo && npm run check:links && npm run check:sitemap && npm run check:quality",
-    "serve": "npx --yes serve dist"
+    "serve": "npx --yes serve dist",
+    "og": "node scripts/build.mjs && node scripts/make-og.mjs && node scripts/build.mjs"
   }
 }
