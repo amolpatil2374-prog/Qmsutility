@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your account | QMS Tools by Flow360</title>
+<meta name="description" content="Sign in with Google to keep your QMS Tools workspace, branding and Pro plan on every device. See your plan, receipts, tools used and recent studies.">
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://qmstools.flow360.tech/account/">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / Account</div>
+  <h1>Your account</h1>
+  <p class="lead" id="lead">Every tool works without an account. Sign in only if you want your workspace, branding and Pro plan on more than one device.</p>
+</div></div>
+
+<main class="container">
+<div class="alert" id="top-msg" role="status"></div>
+
+<!-- Signed out -->
+<section id="signed-out" hidden>
+<div class="card card-pad overlap" style="max-width:860px">
+  <h2>Sign in with Google</h2>
+  <p>With an account, these follow you to any computer or phone where you sign in:</p>
+  <ul id="synced-list"></ul>
+  <p>Files you open in the tools (for example in Excel compare) are still read only in your browser and are never synced. We never sell your data, show ads, or use it to train AI.</p>
+  <div class="consent-box">
+    <label><input type="checkbox" id="consent"> <span>I have read the <a href="/privacy/">privacy notice</a> and agree that QMS Tools (Flow360) stores my Google name and email, the data listed above, my Pro plan and receipts, and a count of the tools I use, to run my account. I can download or delete it all at any time from this page.</span></label>
+  </div>
+  <div class="actions">
+    <a class="btn primary gbtn" id="google" href="#" aria-disabled="true">
+      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+      Sign in with Google</a>
+  </div>
+  <p class="muted" style="font-size:.88rem">Tick the box to enable the button. We ask Google only for your name and email address.</p>
+</div>
+</section>
+
+<section id="accounts-off" hidden>
+<div class="card card-pad overlap" style="max-width:860px">
+  <h2>Accounts are coming soon</h2>
+  <p>Sign-in is not switched on yet. Everything you save stays in this browser, and you can move it to another computer with the backup file on <a href="/workspace/">My workspace</a>.</p>
+</div>
+</section>
+
+<!-- Signed in -->
+<section id="signed-in" hidden>
+<div class="card card-pad overlap">
+  <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center">
+    <div><h2 style="margin:0" id="who"></h2><p class="muted" style="margin:4px 0 0" id="who-sub"></p></div>
+    <div class="actions" style="margin:0">
+      <label style="font-size:.88rem;display:flex;gap:6px;align-items:center"><input type="checkbox" id="clear-local"> Also remove my data from this browser</label>
+      <button type="button" class="btn" id="signout">Sign out</button>
+    </div>
+  </div>
+  <div class="consent-box" id="reconsent" hidden>
+    <p style="margin-top:0"><strong>Our privacy notice has changed.</strong> Sync and file storage are paused until you read the <a href="/privacy/">new notice</a> and agree to it.</p>
+    <button type="button" class="btn primary" id="reconsent-btn">I have read it and agree</button>
+  </div>
+</div>
+
+<div class="acct-grid">
+  <div class="card card-pad">
+    <h2>Plan</h2>
+    <p id="plan"></p>
+    <div class="actions"><a class="btn" href="/pricing/">See Pro plans</a><a class="btn" href="/pro/">Report branding</a></div>
+    <h3 style="margin-top:22px">Receipts</h3>
+    <ul class="acct-list" id="receipts"></ul>
+  </div>
+
+  <div class="card card-pad">
+    <h2>Sync</h2>
+    <p id="sync-status">Checking…</p>
+    <ul class="acct-list" id="sync-keys"></ul>
+    <div class="actions"><button type="button" class="btn" id="sync-toggle"></button></div>
+    <div id="parked"></div>
+  </div>
+
+  <div class="card card-pad">
+    <h2>Tools used</h2>
+    <ul class="acct-list" id="usage"></ul>
+  </div>
+
+  <div class="card card-pad">
+    <h2>Recent studies</h2>
+    <ul class="acct-list" id="studies"></ul>
+    <div class="actions"><a class="btn" href="/workspace/">Open My workspace</a></div>
+  </div>
+</div>
+
+<section class="block" id="vault-section" hidden>
+  <div class="section-title"><h2>Encrypted file storage <span class="pro-badge">Pro</span></h2><p>Keep PPAP files, study data and reports with your account, encrypted on this device before upload.</p></div>
+  <div class="card card-pad">
+    <p class="muted" id="vault-usage"></p>
+    <div id="vault-off" hidden><p id="vault-off-text"></p></div>
+    <div id="vault-create" hidden>
+      <p>Choose a vault passphrase. Your files are encrypted with it in your browser before they are uploaded, so nobody else, including us, can open them. <strong>If you forget the passphrase, your files cannot be recovered.</strong> It is separate from your Google password.</p>
+      <div class="field"><label for="vp1">Vault passphrase (at least 10 characters)</label><input id="vp1" type="password" autocomplete="new-password" minlength="10"></div>
+      <div class="field"><label for="vp2">Type it again</label><input id="vp2" type="password" autocomplete="new-password"></div>
+      <div class="consent-box"><label><input type="checkbox" id="vp-ack"> <span>I understand that a lost passphrase means lost files.</span></label></div>
+      <div class="actions"><button type="button" class="btn primary" id="vault-create-btn">Create my vault</button></div>
+    </div>
+    <div id="vault-unlock" hidden>
+      <div class="field"><label for="vpu">Vault passphrase</label><input id="vpu" type="password" autocomplete="current-password"></div>
+      <div class="actions"><button type="button" class="btn primary" id="vault-unlock-btn">Unlock</button></div>
+    </div>
+    <div id="vault-open" hidden>
+      <div class="actions">
+        <label class="btn primary" for="vault-file">Upload files</label><input id="vault-file" type="file" multiple class="sr-only">
+        <button type="button" class="btn" id="vault-lock">Lock</button>
+      </div>
+      <div class="scroll"><table class="data"><thead><tr><th>File</th><th class="num">Size</th><th>Uploaded</th><th></th></tr></thead><tbody id="vault-files"></tbody></table></div>
+      <p class="muted" id="vault-empty">No files yet.</p>
+      <details style="margin-top:16px"><summary>Change passphrase or delete all files</summary>
+        <div class="field"><label for="vpn1">New passphrase</label><input id="vpn1" type="password" autocomplete="new-password"></div>
+        <div class="field"><label for="vpn2">Type it again</label><input id="vpn2" type="password" autocomplete="new-password"></div>
+        <div class="actions"><button type="button" class="btn" id="vault-rekey">Change passphrase</button><button type="button" class="btn danger" id="vault-wipe">Delete all my files</button></div>
+      </details>
+    </div>
+    <div class="alert" id="vault-msg" role="status"></div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="section-title"><h2>Your data</h2><p>See it, take it with you, or delete it.</p></div>
+  <div class="card card-pad">
+    <p>Download a copy of everything your account holds (JSON). Encrypted files are listed by size and date; download them above and open them with your passphrase.</p>
+    <div class="actions"><a class="btn" href="#" id="export">Download my data</a></div>
+    <p id="inactive-note" class="muted"></p>
+    <h3 style="margin-top:22px">Delete my account</h3>
+    <p>This deletes your account, synced data, tools-used counts, Pro plan records and encrypted files at once. Payment receipts are kept for tax law, without your name or email. Data already in this browser stays until you clear it.</p>
+    <div class="field" style="max-width:320px"><label for="del-confirm">Type DELETE to confirm</label><input id="del-confirm" autocomplete="off"></div>
+    <div class="actions"><button type="button" class="btn danger" id="delete">Delete my account and files</button></div>
+    <div class="alert" id="del-msg" role="status"></div>
+  </div>
+</section>
+</section>
+</main>
+<!--FOOTER-->
+<script type="module">
+import { hasSession, getMe, api, signOut, lastSync, parkedCopies, restoreParked } from '/assets/js/lib/account.js';
+import { SYNC_KEYS } from '/assets/js/lib/sync.js';
+import { createWorkspace } from '/assets/js/lib/workspace.js';
+import { planById } from '/assets/js/lib/pro.js';
+import { createVault, openVault, rewrapVault, encryptBytes, decryptBytes, sealMeta, openMeta } from '/assets/js/lib/vault.js';
+import { esc, msg, download } from '/assets/js/lib/ui.js';
+import { ready as proReady } from '/assets/js/lib/pro-boot.js';
+
+const $ = (id) => document.getElementById(id);
+const TOOLS = { '8d': ['8D report builder', '/8d-report-builder/'], aql: ['AQL sampling plan', '/aql-sampling-plan/'], 'attribute-agreement': ['Attribute agreement', '/attribute-agreement-analysis/'],
+  calibration: ['Calibration tracker', '/calibration-due-date-tracker/'], compare: ['Excel / CSV compare', '/excel-compare/'], 'control-plan': ['Control plan builder', '/control-plan-builder/'],
+  cpk: ['Cp / Cpk calculator', '/cpk-calculator/'], fishbone: ['Fishbone diagram', '/fishbone-diagram/'], fmea: ['FMEA and Action Priority', '/fmea-rpn-calculator/'], grr: ['Gauge R&R', '/gauge-rr-calculator/'],
+  oee: ['OEE calculator', '/oee-calculator/'], otd: ['Supplier OTD', '/supplier-otd-calculator/'], pareto: ['Pareto chart', '/pareto-chart/'], 'ppap-pack': ['PPAP pack builder', '/ppap-pack/'],
+  ppm: ['PPM and sigma', '/ppm-sigma-calculator/'], spc: ['Control chart maker', '/control-chart/'], 'spc-dashboard': ['SPC dashboard', '/spc-dashboard/'], 'supplier-ppm': ['Supplier PPM dashboard', '/supplier-ppm-dashboard/'] };
+// Workspace history uses its own short tool ids.
+const STUDY_TOOLS = { cpk: '/cpk-calculator/', pareto: '/pareto-chart/', fishbone: '/fishbone-diagram/', fmea: '/fmea-rpn-calculator/', grr: '/gauge-rr-calculator/', calibration: '/calibration-due-date-tracker/',
+  attribute: '/attribute-agreement-analysis/', controlplan: '/control-plan-builder/', spcdash: '/spc-dashboard/', ppap: '/ppap-pack/', supplierppm: '/supplier-ppm-dashboard/' };
+const day = (iso) => (iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '–');
+const size = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
+const money = (minor, cur) => (cur === 'INR' ? '₹' : cur === 'USD' ? '$' : cur + ' ') + (minor / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+const params = new URLSearchParams(location.search);
+if (params.get('signin') === 'failed') msg($('top-msg'), params.get('why') === 'cancelled' ? 'Sign-in was cancelled.' : 'Sign-in did not complete. Please try again.', 'err');
+if (params.get('consent') === 'needed') msg($('top-msg'), 'Please tick the box to agree to the privacy notice first.', 'warn');
+if (params.get('deleted') === '1') msg($('top-msg'), 'Your account and files have been deleted.', 'ok');
+
+async function showSignedOut() {
+  const cfg = await api('GET', '/api/auth/config');
+  if (cfg.status !== 200 || !cfg.data.enabled) { $('accounts-off').hidden = false; return; }
+  $('signed-out').hidden = false;
+  $('synced-list').innerHTML = Object.values(SYNC_KEYS).map((k) => `<li>${esc(k.label)}</li>`).join('') + '<li>Your Pro plan and payment receipts</li>';
+  const g = $('google');
+  const update = () => {
+    g.setAttribute('aria-disabled', String(!$('consent').checked));
+    g.href = `/api/auth/google/start?${new URLSearchParams({ consent: $('consent').checked ? '1' : '0', next: '/account/' })}`;
+  };
+  $('consent').addEventListener('change', update); update();
+}
+
+let me = null;
+async function render() {
+  me = await getMe({ fresh: true });
+  if (!me) { $('signed-in').hidden = true; return showSignedOut(); }
+  $('signed-in').hidden = false; $('signed-out').hidden = true;
+  $('lead').textContent = 'Your plan, receipts, synced data and files.';
+  $('who').textContent = me.user.name || me.user.email;
+  $('who-sub').textContent = `${me.user.email} · member since ${day(me.user.created)}`;
+  $('reconsent').hidden = me.user.consentCurrent;
+
+  // Plan and receipts
+  const status = await proReady;
+  $('plan').innerHTML = me.pro.active
+    ? `<span class="pro-badge">Pro</span> ${esc(me.pro.planName)}, active until <strong>${esc(me.pro.exp)}</strong>.`
+    : status.via === 'launch' ? '<span class="pro-badge">Pro</span> Free during launch: every Pro feature is open. After the launch, a Pro pass bought while signed in is added here automatically.'
+    : 'Free plan.';
+  $('receipts').innerHTML = me.receipts.length ? me.receipts.map((r) => `<li><span>${esc(r.receipt_no)}<br><span class="muted">${day(r.issued_at)} · ${esc(planById(r.plan)?.name || r.plan)}</span></span><span>${money(r.amount_minor, r.currency)}${r.status !== 'paid' ? ' · ' + esc(r.status) : ''}</span></li>`).join('') : '<li class="muted">No payments yet.</li>';
+
+  // Sync
+  renderSync();
+  window.addEventListener('qmstools:synced', renderSync);
+
+  // Tools used
+  $('usage').innerHTML = me.usage.length ? me.usage.slice(0, 12).map((u) => { const t = TOOLS[u.tool]; return `<li><span>${t ? `<a href="${t[1]}">${esc(t[0])}</a>` : esc(u.tool)}</span><span class="muted">${u.count}× · ${day(u.last_at)}</span></li>`; }).join('')
+    : '<li class="muted">Tools you open while signed in appear here.</li>';
+
+  // Recent studies (from the workspace in this browser, which sync keeps up to date)
+  const hist = createWorkspace().history({ limit: 8 });
+  $('studies').innerHTML = hist.length ? hist.map((e) => `<li><span>${STUDY_TOOLS[e.tool] ? `<a href="${STUDY_TOOLS[e.tool]}?study=${encodeURIComponent(e.id)}">${esc(e.title || e.tool)}</a>` : esc(e.title || e.tool)}</span><span class="muted">${day(e.at)}</span></li>`).join('')
+    : '<li class="muted">Studies you save in the tools appear here.</li>';
+
+  $('inactive-note').textContent = `If you do not sign in for 12 months, your account and files are deleted automatically (next date: ${day(me.user.deleteAfter)}, moved forward each time you sign in). Accounts with an active Pro plan are kept.`;
+  renderVault();
+}
+
+function renderSync() {
+  const s = lastSync();
+  if (!me.user.syncEnabled) $('sync-status').textContent = 'Sync is off. Your data stays only in each browser.';
+  else if (!me.user.consentCurrent) $('sync-status').textContent = 'Sync is paused until you agree to the current privacy notice.';
+  else if (!s) $('sync-status').textContent = 'Syncing…';
+  else $('sync-status').innerHTML = s.ok ? `Synced at ${s.at.toLocaleTimeString()}. Changes on this device upload within a few seconds.` : `Some items did not sync: ${s.errors.map((e) => esc(e.message)).join(' ')}`;
+  $('sync-keys').innerHTML = Object.entries(SYNC_KEYS).map(([k, v]) => `<li><span>${esc(v.label)}</span><span class="muted">${localStorage.getItem(k) ? size(localStorage.getItem(k).length) : '–'}</span></li>`).join('');
+  $('sync-toggle').textContent = me.user.syncEnabled ? 'Stop syncing and delete synced copies' : 'Turn sync on';
+  const parked = parkedCopies();
+  $('parked').innerHTML = Object.keys(parked).length ? `<p class="muted" style="margin-top:14px">When you signed in here, the account's copy replaced this browser's copy of: ${Object.keys(parked).map((k) => `${esc(SYNC_KEYS[k]?.label || k)} <button type="button" class="btn small" data-restore="${esc(k)}">Use this browser's copy</button>`).join(' ')}</p>` : '';
+}
+$('parked').addEventListener('click', (e) => { const k = e.target.closest('[data-restore]')?.dataset.restore; if (k && restoreParked(k)) location.reload(); });
+
+$('sync-toggle').addEventListener('click', async () => {
+  const on = !me.user.syncEnabled;
+  if (!on && !confirmText('This deletes the synced copies from your account. Data in this browser stays. Continue?')) return;
+  const r = await api('POST', '/api/account/sync', { enabled: on });
+  if (r.status === 200) location.reload();
+});
+function confirmText(t) { return window.confirm(t); }
+
+$('reconsent-btn').addEventListener('click', async () => {
+  const r = await api('POST', '/api/account/consent', { version: me.policyVersion });
+  if (r.status === 200) location.reload();
+});
+
+$('signout').addEventListener('click', async () => { await signOut({ clearLocal: $('clear-local').checked }); location.href = '/account/'; });
+
+$('delete').addEventListener('click', async () => {
+  if ($('del-confirm').value.trim() !== 'DELETE') return msg($('del-msg'), 'Type DELETE in the box to confirm.', 'err');
+  $('delete').disabled = true;
+  const r = await api('POST', '/api/account/delete', { confirm: 'DELETE' });
+  if (r.status === 200) { await signOut({ clearLocal: $('clear-local').checked }); location.href = '/account/?deleted=1'; }
+  else { $('delete').disabled = false; msg($('del-msg'), r.data?.message || 'Could not delete. Please try again.', 'err'); }
+});
+
+// ---------- encrypted file vault ----------
+let vaultKey = null, vaultRecord = null;
+const vmsg = (t, c = '') => msg($('vault-msg'), t, c);
+const show = (id) => { for (const x of ['vault-off', 'vault-create', 'vault-unlock', 'vault-open']) $(x).hidden = x !== id; };
+
+async function renderVault() {
+  const f = me.files;
+  if (!f.available) return;
+  $('vault-section').hidden = false;
+  $('vault-usage').textContent = `${size(f.usedBytes)} of ${size(f.quotaBytes)} used · ${f.count} file(s) · up to ${size(f.maxFileBytes)} per file`;
+  if (!me.user.consentCurrent) { show('vault-off'); $('vault-off-text').textContent = 'Paused until you agree to the current privacy notice.'; return; }
+  if (!f.vault && !f.allowed) { show('vault-off'); $('vault-off-text').innerHTML = `${esc(f.reason)} <a href="/pricing/">See Pro plans</a>.`; return; }
+  const v = await api('GET', '/api/vault');
+  vaultRecord = v.status === 200 && v.data.wrapped ? v.data : null;
+  show(vaultKey ? 'vault-open' : vaultRecord ? 'vault-unlock' : 'vault-create');
+  if (vaultKey) listFiles();
+}
+
+$('vault-create-btn').addEventListener('click', async () => {
+  if ($('vp1').value !== $('vp2').value) return vmsg('The two passphrases are different.', 'err');
+  if (!$('vp-ack').checked) return vmsg('Please tick the box to confirm you understand.', 'err');
+  try {
+    vmsg('Creating your vault…');
+    const { key, record } = await createVault($('vp1').value);
+    const r = await api('PUT', '/api/vault', record);
+    if (r.status !== 200) return vmsg(r.data?.message || 'Could not create the vault.', 'err');
+    vaultKey = key; $('vp1').value = $('vp2').value = '';
+    vmsg('Vault created. Files you upload are encrypted on this device first.', 'ok');
+    me = await getMe({ fresh: true }); renderVault();
+  } catch (e) { vmsg(e.message, 'err'); }
+});
+
+$('vault-unlock-btn').addEventListener('click', async () => {
+  try { vmsg('Unlocking…'); vaultKey = await openVault(vaultRecord, $('vpu').value); $('vpu').value = ''; vmsg(''); renderVault(); }
+  catch (e) { vmsg(e.message, 'err'); }
+});
+$('vault-lock').addEventListener('click', () => { vaultKey = null; renderVault(); vmsg('Locked. The key has been removed from this page.', 'ok'); });
+
+async function listFiles() {
+  const r = await api('GET', '/api/files');
+  const files = r.status === 200 ? r.data.files : [];
+  const rows = await Promise.all(files.map(async (f) => ({ ...f, m: await openMeta(vaultKey, f.meta) })));
+  $('vault-empty').hidden = rows.length > 0;
+  $('vault-files').innerHTML = rows.map((f) => `<tr><td>${esc(f.m.name)}</td><td class="num">${size(f.m.size || f.bytes)}</td><td>${day(f.created_at)}</td>
+    <td class="nowrap"><button type="button" class="btn small" data-dl="${esc(f.id)}" data-name="${esc(f.m.name)}" data-type="${esc(f.m.type)}">Download</button> <button type="button" class="btn small danger" data-del="${esc(f.id)}">Delete</button></td></tr>`).join('');
+}
+
+$('vault-file').addEventListener('change', async (e) => {
+  const list = [...e.target.files]; e.target.value = '';
+  for (const file of list) {
+    if (file.size > me.files.maxFileBytes) { vmsg(`${file.name} is larger than ${size(me.files.maxFileBytes)}.`, 'err'); continue; }
+    vmsg(`Encrypting and uploading ${file.name}…`);
+    const blob = await encryptBytes(vaultKey, new Uint8Array(await file.arrayBuffer()));
+    const meta = await sealMeta(vaultKey, { name: file.name, type: file.type, size: file.size });
+    const r = await api('POST', '/api/files', blob, { headers: { 'x-file-meta': meta } });
+    if (r.status !== 200) { vmsg(r.data?.message || `Upload of ${file.name} failed.`, 'err'); me = await getMe({ fresh: true }); renderVault(); return; }
+  }
+  vmsg(list.length ? 'Uploaded.' : '', 'ok');
+  me = await getMe({ fresh: true }); renderVault();
+});
+
+$('vault-files').addEventListener('click', async (e) => {
+  const dl = e.target.closest('[data-dl]'), del = e.target.closest('[data-del]');
+  if (dl) {
+    const res = await fetch(`/api/files/${encodeURIComponent(dl.dataset.dl)}`, { credentials: 'same-origin' });
+    if (!res.ok) return vmsg('Download failed.', 'err');
+    try { download(await decryptBytes(vaultKey, new Uint8Array(await res.arrayBuffer())), dl.dataset.name, dl.dataset.type || 'application/octet-stream'); }
+    catch (err) { vmsg(err.message, 'err'); }
+  }
+  if (del && confirmText('Delete this file for good?')) {
+    const r = await api('DELETE', `/api/files/${encodeURIComponent(del.dataset.del)}`);
+    if (r.status === 200) { me = await getMe({ fresh: true }); renderVault(); }
+  }
+});
+
+$('vault-rekey').addEventListener('click', async () => {
+  if ($('vpn1').value !== $('vpn2').value) return vmsg('The two passphrases are different.', 'err');
+  const old = window.prompt('Enter your current passphrase to confirm');
+  if (!old) return;
+  try {
+    const rec = await rewrapVault(vaultRecord, old, $('vpn1').value);
+    const r = await api('PUT', '/api/vault', rec);
+    if (r.status !== 200) return vmsg(r.data?.message || 'Could not change the passphrase.', 'err');
+    $('vpn1').value = $('vpn2').value = ''; vaultRecord = rec; vmsg('Passphrase changed. Your files did not need re-uploading.', 'ok');
+  } catch (err) { vmsg(err.message, 'err'); }
+});
+
+$('vault-wipe').addEventListener('click', async () => {
+  if (!confirmText('Delete every file in your vault and the vault key? This cannot be undone.')) return;
+  const r = await api('DELETE', '/api/vault');
+  if (r.status === 200) { vaultKey = null; vmsg('All files deleted.', 'ok'); me = await getMe({ fresh: true }); renderVault(); }
+});
+
+$('export').href = ['', 'api', 'account', 'export'].join('/');
+if (hasSession()) render(); else showSignedOut();
+</script>
+</body>
+</html>

@@ -17,11 +17,19 @@ Separate from the Flow360 marketing site; nothing here touches www.flow360.tech.
   `LAUNCH_FREE` / `PAYMENTS_LIVE` switch the paywall and checkout.
 - `src/lib/pro-boot.js` (loaded on every page) applies branding to Excel (`setBrand` in xlsx.js) and the print header.
 - `worker/payments.js`: Razorpay order / verify / webhook / recover endpoints for the Worker.
-  Not deployed yet; needs secrets RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET,
-  PASS_PRIVATE_KEY and a KV binding ORDERS. Keys: `node scripts/make-pass-keys.mjs`.
+  Mounted by worker/index.js only when PAYMENTS_LIVE is "1"; needs secrets RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET,
+  RAZORPAY_WEBHOOK_SECRET, PASS_PRIVATE_KEY. Orders are kept in D1 (or a KV binding ORDERS). Keys: `node scripts/make-pass-keys.mjs`.
 
 `src/lib/xlsx.js` is a small built-in .xlsx reader/writer (no third-party library), so files
 are parsed in the browser. Reading .xlsx needs `DecompressionStream` (current Chrome, Edge, Firefox, Safari 16.4+).
+
+## Accounts, sync and the encrypted file vault (optional for visitors)
+- Google sign-in (OIDC code flow + PKCE) in `worker/auth.js`; account API in `worker/account.js`; entry `worker/index.js`; config `wrangler.jsonc`.
+- D1 database `qmstools` (binding `DB`), schema in `migrations/`. R2 bucket `qmstools-files` (binding `FILES`, optional).
+- `src/lib/sync.js` lists the synced browser-storage keys and merge rules; `src/lib/account.js` runs sync in the browser.
+- `src/lib/vault.js` encrypts Pro files in the browser (PBKDF2-SHA256 600k + AES-256-GCM); the server never sees keys.
+- `/account/` page, `/privacy/`, `/terms/`, `/confidentiality/`. Setup steps: `content/accounts-setup.md`.
+- Tests run the worker against Node's built-in SQLite as D1 (needs Node 22.13+).
 
 ## Develop
 ```
@@ -30,12 +38,10 @@ npm run serve     # preview dist/ locally
 ```
 No runtime dependencies. Formulas live in `src/lib/` and are shared by the pages and the tests.
 
-## Deploy (Cloudflare Pages, free plan)
-- Framework preset: None
-- Build command: `npm run build`
-- Output directory: `dist`
-- Production branch: `main` (pull requests get preview URLs)
-- Custom domain: `qmstools.flow360.tech`
+## Deploy (Cloudflare Workers Builds, free plan)
+- Worker `qmsutility`, settings in `wrangler.jsonc` (static assets from `dist`, `/api/*` to the Worker)
+- Build command: `npm run build`; deploy command: `npx wrangler deploy`
+- Production branch: `main`; custom domain `qmstools.flow360.tech`
 
 ## Layout
 - `src/pages/` page HTML (header/footer injected at build from `src/partials.mjs`)
