@@ -6,14 +6,14 @@
 // 2011, rule 5(9) (grievance officer); DPDP Act 2023 s.5 / DPDP Rules 2025 rule 3 (contact person).
 export const BUSINESS = {
   tradeName: 'Flow360',
-  legalName: '',          // e.g. registered name of the proprietorship / LLP / company
-  entityType: '',         // e.g. "sole proprietorship", "private limited company"
+  legalName: 'Amol Patil', // proprietor (Amol, 2026-12-09: "Business is proprietary on my name")
+  entityType: 'sole proprietorship trading as Flow360',
   address: '',            // geographic address of the business (not a P.O. box)
   email: 'connect@flow360.tech',
   phone: '',              // optional customer care number
-  grievanceOfficer: { name: '', designation: '' },
+  grievanceOfficer: { name: 'Amol Patil', designation: 'Proprietor' },
   gstin: '',              // optional, if GST registered
-  courtsCity: '',         // city whose courts have jurisdiction in the terms
+  courtsCity: 'Mumbai',   // Amol, 2026-12-09; also written in src/pages/terms/index.html
 };
 
 export const REQUIRED = ['legalName', 'address', 'grievanceOfficer.name', 'grievanceOfficer.designation', 'courtsCity'];
@@ -29,6 +29,9 @@ export function businessBlock(b = BUSINESS) {
     ['Grievance officer', b.grievanceOfficer?.name && `${b.grievanceOfficer.name}${b.grievanceOfficer.designation ? `, ${b.grievanceOfficer.designation}` : ''}, ${b.email}`],
   ].filter(([, v]) => v);
   const dl = rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${k === 'Email' ? v : esc(v)}</td></tr>`).join('');
-  const pending = businessMissing(b).length ? '<p class="muted">The registered business name, address and grievance officer will be listed here before paid plans open.</p>' : '';
+  const NAMES = { legalName: 'registered business name', address: 'business address', 'grievanceOfficer.name': 'grievance officer', 'grievanceOfficer.designation': 'grievance officer', courtsCity: null };
+  const todo = [...new Set(businessMissing(b).map((k) => NAMES[k]).filter(Boolean))];
+  const list = todo.length > 1 ? `${todo.slice(0, -1).join(', ')} and ${todo.at(-1)}` : todo[0];
+  const pending = todo.length ? `<p class="muted">The ${list} will be listed here before paid plans open.</p>` : '';
   return `<div class="table-scroll"><table class="data compact seller">${dl}</table></div>${pending}`;
 }

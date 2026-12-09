@@ -32,11 +32,11 @@ The "Draft under legal review" labels are removed. The pages carry a version dat
 
 ## Needs Amol (payments stay closed until done)
 
-1. **Legal name and type of business:** proprietorship, LLP or company. Goes in `legalName` and `entityType`.
+1. **Legal name and type of business:** done. Sole proprietorship of Amol Patil, trading as Flow360.
 2. **Geographic address:** the business address, not a P.O. box.
-3. **Grievance officer:** name and designation. It can be you as proprietor.
-4. **Court city** for the terms (jurisdiction).
-5. **GST:** ask your CA whether you are registered, and whether prices include GST. The E-Commerce Rules need an all-inclusive price, so if GST is extra, the pricing page must say so. Add your GSTIN if you have one.
+3. **Grievance officer:** set to Amol Patil, Proprietor. Change it if someone else should be named.
+4. **Court city:** done. Mumbai.
+5. **GST:** done. Amol said on 2026-12-09 that rupee prices include 18% GST; the pricing page shows the GST part of each price. Still needed: the GSTIN, if registered, for tax invoices (ask your CA).
 6. **Optional:** a customer-care phone number.
 7. **Optional but recommended:** a one-off review of the four pages by a lawyer before real-money sales.
 

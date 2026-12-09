@@ -27,7 +27,7 @@
   <div class="field" id="cur-field" hidden><label for="currency">Pay in</label><select id="currency"><option value="INR">Indian rupees (₹)</option><option value="USD">US dollars (US$)</option></select></div>
   <div class="plans" id="plans"></div>
   <div class="alert" id="pay-msg" role="status" aria-live="polite"></div>
-  <p class="hint">Prices in India are in rupees; prices outside India are in US dollars. A pass is a one-time payment: it does not renew automatically. Payments will be handled by Razorpay (UPI, cards, netbanking, and international cards).</p>
+  <p class="hint">Prices in India are in rupees and include GST at 18%; prices outside India are in US dollars. A pass is a one-time payment: it does not renew automatically. Payments will be handled by Razorpay (UPI, cards, netbanking, and international cards).</p>
 </div>
 
 <section class="block">
@@ -62,7 +62,7 @@
 </main>
 <!--FOOTER-->
 <script type="module">
-import { PLANS, LAUNCH_FREE, planById, savePass } from '/assets/js/lib/pro.js';
+import { PLANS, LAUNCH_FREE, planById, savePass, gstIncluded } from '/assets/js/lib/pro.js';
 import { esc } from '/assets/js/lib/ui.js';
 const $ = (id) => document.getElementById(id);
 const per = { week: '7 days', month: '30 days', year: '1 year', team: '1 year, 5 people' };
@@ -73,6 +73,7 @@ function renderPlans() {
   $('plans').innerHTML = PLANS.map((p) => `<div class="card plan${p.id === 'year' ? ' best' : ''}">
   ${p.id === 'year' ? '<span class="tag">Best value</span>' : ''}<h3>${esc(p.name)}</h3>
   <div class="price">₹${p.inr.toLocaleString('en-IN')} <small>/ ${per[p.id]}</small></div>
+  <div class="usd">Includes ₹${gstIncluded(p.inr).toFixed(2)} GST (18%)</div>
   <div class="usd">US$${p.usd} outside India</div>
   <p>${esc(p.blurb)}</p>
   <button class="btn ${p.id === 'year' ? 'primary' : ''}" type="button" ${pay.live ? `data-plan="${p.id}"` : 'disabled'}>${pay.live ? 'Buy' : 'Payments open soon'}</button>

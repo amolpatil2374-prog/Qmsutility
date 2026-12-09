@@ -15,6 +15,10 @@ export const PLANS = [
 ];
 export const planById = (id) => PLANS.find((p) => p.id === id) || null;
 
+// Rupee prices INCLUDE GST at 18% (Amol, 2026-12-09). GST part of an inclusive price, in rupees, 2 dp.
+export const GST_RATE = 0.18;
+export const gstIncluded = (inr) => Math.round((inr - inr / (1 + GST_RATE)) * 100) / 100;
+
 // While payments are not switched on, every Pro feature is open ("free during launch").
 // Set to false before live Razorpay keys go in: the Worker refuses live keys while this is true
 // (test keys may run during the launch).

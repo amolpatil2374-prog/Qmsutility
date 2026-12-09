@@ -171,6 +171,8 @@ test('seller details block shows only real details and flags what is missing', a
   assert.match(businessBlock(full), /Acme Quality \(sole proprietorship\)/);
   assert.doesNotMatch(businessBlock(full), /will be listed here/);
   assert.ok(businessMissing({ ...full, address: ' ' }).includes('address'));
-  assert.match(businessBlock({ ...BUSINESS }), /will be listed here before paid plans open/);
+  const empty = { ...BUSINESS, legalName: '', address: '', grievanceOfficer: { name: '', designation: '' } };
+  assert.match(businessBlock(empty), /The registered business name, business address and grievance officer will be listed here/);
+  assert.match(businessBlock({ ...full, address: '' }), /The business address will be listed here/);
   assert.match(businessBlock({ ...full, legalName: '<b>x</b>' }), /&lt;b&gt;x&lt;\/b&gt;/);
 });
