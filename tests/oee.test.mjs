@@ -32,3 +32,15 @@ test('warns when performance exceeds 100%', () => {
   const r = calculateOee({ plannedMinutes: 60, downtimeMinutes: 0, idealCycleSeconds: 120, totalCount: 60, goodCount: 60 });
   assert.equal(r.warnings.length, 1);
 });
+
+test('performance above 100% never shows a negative loss', () => {
+  // 60 min run, ideal 120 s x 60 pcs = 120 min of ideal output: 60 min "gained", 0 min lost.
+  const r = calculateOee({ plannedMinutes: 60, downtimeMinutes: 0, idealCycleSeconds: 120, totalCount: 60, goodCount: 60 });
+  assert.equal(r.losses.performanceMinutes, 0);
+  assert.equal(r.losses.speedGainMinutes, 60);
+  for (const [k, m] of Object.entries(r.losses)) assert.ok(m >= 0, `${k} is not negative`);
+  // Normal case: no gain reported.
+  const n = calculateOee({ plannedMinutes: 100, downtimeMinutes: 10, idealCycleSeconds: 60, totalCount: 80, goodCount: 78 });
+  assert.equal(n.losses.speedGainMinutes, 0);
+  assert.ok(Math.abs(n.losses.performanceMinutes - 10) < 1e-9);
+});

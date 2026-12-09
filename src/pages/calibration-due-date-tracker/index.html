@@ -30,7 +30,7 @@
       <div class="field span2"><label for="f-name">Description</label><input id="f-name" type="text" maxlength="120" placeholder="Vernier caliper 0-150 mm"></div>
       <div class="field"><label for="f-loc">Location</label><input id="f-loc" type="text" maxlength="60" placeholder="QA lab"></div>
       <div class="field"><label for="f-last">Last calibrated</label><input id="f-last" type="date"></div>
-      <div class="field"><label for="f-int">Interval</label><div class="int-wrap"><input id="f-int" type="number" min="1" max="999" step="1" value="12" inputmode="numeric"><select id="f-unit" class="select"><option value="months">months</option><option value="days">days</option><option value="weeks">weeks</option><option value="years">years</option></select></div></div>
+      <div class="field"><label for="f-int">Interval</label><div class="int-wrap"><input id="f-int" type="number" min="1" max="999" step="1" value="12" inputmode="numeric"><select id="f-unit" class="select" aria-label="Interval unit"><option value="months">months</option><option value="days">days</option><option value="weeks">weeks</option><option value="years">years</option></select></div></div>
       <div class="field"><label for="f-owner">Owner</label><input id="f-owner" type="text" maxlength="60"></div>
       <div class="field"><label for="f-cert">Certificate no.</label><input id="f-cert" type="text" maxlength="60"></div>
       <div class="field"><label for="f-lab">Calibrated by</label><input id="f-lab" type="text" maxlength="80" placeholder="e.g. NABL lab name"></div>
@@ -45,9 +45,9 @@
     <details class="paste-box" id="import-box">
       <summary>Import from Excel or CSV</summary>
       <p class="hint">Use a sheet with a header row. Columns are matched by name: ID or Sr No, Description or Instrument, Location, Last calibration date, Interval or Frequency, Due date, Status. If there is no interval column, the gap between the calibration and due dates is used. Day-first dates (05/03/2026) are read as 5 March.</p>
-      <div class="drop"><input id="file" type="file" accept=".xlsx,.csv,.tsv,.txt,text/csv"></div>
+      <div class="drop"><input id="file" type="file" accept=".xlsx,.csv,.tsv,.txt,text/csv" aria-label="Open a calibration register file (Excel or CSV)"></div>
       <p class="hint">Or paste from Excel, including the header row:</p>
-      <textarea id="paste" rows="4" spellcheck="false" wrap="off"></textarea>
+      <textarea id="paste" rows="4" spellcheck="false" wrap="off" aria-label="Paste register rows from Excel"></textarea>
       <div class="row2">
         <div class="field"><label for="imp-unit">A number on its own in the interval column means</label><select id="imp-unit" class="select"><option value="months">months</option><option value="days">days</option></select></div>
         <div class="field"><label>&nbsp;</label><div class="actions" style="margin:0"><button type="button" class="btn small" id="imp-add">Add to register</button><button type="button" class="btn small" id="imp-replace">Replace register</button></div></div>

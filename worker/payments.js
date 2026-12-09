@@ -1,13 +1,16 @@
-// Payment endpoints for QMS Tools Pro, written for the existing `qmsutility` Cloudflare Worker.
-// NOT switched on: nothing in the deploy config points at this file yet. Wiring it in is a
-// separate PR, after Amol has set up Razorpay and added the secrets himself.
+// Payment endpoints for QMS Tools Pro, mounted by worker/index.js.
+// The order, verify, webhook and recover routes answer only when paymentsReady() says every piece
+// is in place: PAYMENTS_LIVE "1", the three Razorpay secrets, a pass-signing private key whose public
+// half matches PASS_PUBLIC_KEY in src/lib/pro.js, an order store, and (for live keys) LAUNCH_FREE off.
+// Otherwise they answer 503.
 //
-// Routes (all POST, JSON):
+// GET /api/pay/config  -> { live, mode: 'test'|'live'|null, keyId? }  (always mounted; the pricing page
+//                         enables its Buy buttons only when live is true)
+// Routes (POST, JSON):
 //   /api/order    { plan, currency: 'INR'|'USD' }            -> Razorpay order at the catalogue price
 //   /api/verify   { razorpay_order_id, razorpay_payment_id, razorpay_signature } -> { pass, plan, exp }
 //   /api/webhook  Razorpay webhook (payment.captured / order.paid), signature in X-Razorpay-Signature
 //   /api/recover  { orderId, paymentId }                       -> the pass issued for that order
-// worker/index.js mounts these routes only when the variable PAYMENTS_LIVE is "1".
 //
 // Secrets (Cloudflare Worker secrets, never in the repo): RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET,
 // RAZORPAY_WEBHOOK_SECRET, PASS_PRIVATE_KEY (JWK JSON from scripts/make-pass-keys.mjs).
@@ -17,7 +20,7 @@
 // Accounts: when accounts are on (D1 + Google sign-in), buying needs a signed-in user. The user id
 // goes into the Razorpay order notes at /api/order (server side, so it cannot be changed by the
 // buyer), and a verified payment records a Pro entitlement and a receipt on that account.
-import { PLANS, planById, signPass, expiryFor } from '../src/lib/pro.js';
+import { PLANS, planById, signPass, expiryFor, PASS_PUBLIC_KEY, LAUNCH_FREE } from '../src/lib/pro.js';
 import { currentUser, accountsEnabled } from './auth.js';
 
 const API = 'https://api.razorpay.com/v1';
@@ -54,14 +57,55 @@ export async function verifyWebhookSignature(rawBody, signature, webhookSecret) 
   return safeEqual(await hmacHex(webhookSecret, rawBody), signature);
 }
 
-/** Does a Razorpay order match the catalogue? Returns the plan id or an error. */
-export function checkOrder(order) {
+/**
+ * Does a Razorpay order match the catalogue, and is it paid? Returns the plan id or an error.
+ * Razorpay can call the checkout handler a moment before the order itself shows "paid", so a
+ * captured payment for this order, at the full order amount and currency, also counts as paid.
+ */
+export function checkOrder(order, payment = null) {
   const planId = order && order.notes && order.notes.plan;
   const price = priceFor(planId, order && order.currency);
   if (!price) return { ok: false, error: 'Order is not for a known plan and currency' };
   if (order.amount !== price.amount) return { ok: false, error: 'Order amount does not match the price list' };
-  if (order.status !== 'paid') return { ok: false, error: 'Order is not paid' };
+  const paidByPayment = !!payment && payment.status === 'captured' && payment.order_id === order.id
+    && payment.amount === order.amount && payment.currency === order.currency;
+  if (order.status !== 'paid' && !paidByPayment) return { ok: false, error: 'Order is not paid' };
   return { ok: true, plan: planId };
+}
+
+/** Same public key? Compares the curve point of the private JWK with the public JWK. */
+export function keysMatch(privateJwkText, publicJwk) {
+  try {
+    const k = JSON.parse(privateJwkText);
+    return !!publicJwk && !!k.d && k.kty === 'EC' && k.crv === 'P-256' && k.crv === publicJwk.crv && k.x === publicJwk.x && k.y === publicJwk.y;
+  } catch { return false; }
+}
+
+/**
+ * Can this Worker take payments? Lists what is missing, so the switch-on cannot half-work
+ * (for example payments taken but passes that no browser can check).
+ */
+export function paymentsReady(env, publicKeyJwk = PASS_PUBLIC_KEY, launchFree = LAUNCH_FREE) {
+  const missing = [];
+  if (env.PAYMENTS_LIVE !== '1') missing.push('PAYMENTS_LIVE');
+  for (const k of ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'RAZORPAY_WEBHOOK_SECRET', 'PASS_PRIVATE_KEY']) if (!env[k]) missing.push(k);
+  if (!publicKeyJwk) missing.push('PASS_PUBLIC_KEY');
+  else if (env.PASS_PRIVATE_KEY && !keysMatch(env.PASS_PRIVATE_KEY, publicKeyJwk)) missing.push('PASS_KEYS_MATCH');
+  if (!env.DB && !env.ORDERS) missing.push('DB');
+  const id = String(env.RAZORPAY_KEY_ID || '');
+  const mode = id.startsWith('rzp_test_') ? 'test' : id.startsWith('rzp_live_') ? 'live' : null;
+  if (env.RAZORPAY_KEY_ID && !mode) missing.push('RAZORPAY_KEY_ID_FORMAT');
+  // Real money only once the site stops saying Pro is free (test-mode keys may run during the launch).
+  if (mode === 'live' && launchFree) missing.push('LAUNCH_FREE');
+  return { ready: missing.length === 0, missing, mode };
+}
+
+/** Fetch the payment and the order it belongs to; null payment when the id is missing. */
+async function paidOrder(env, orderId, paymentId, fetchImpl) {
+  const order = await razorpay(env, `/orders/${encodeURIComponent(orderId)}`, {}, fetchImpl);
+  let payment = null;
+  if (order.status !== 'paid' && /^pay_\w+$/.test(paymentId || '')) payment = await razorpay(env, `/payments/${encodeURIComponent(paymentId)}`, {}, fetchImpl);
+  return { order, payment, chk: checkOrder(order, payment) };
 }
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -111,12 +155,22 @@ export async function issueOnce(env, orderId, planId, now = new Date()) {
   return (await store.get(orderId)) || record;
 }
 
-export const PAYMENT_ROUTES = ['/api/order', '/api/verify', '/api/webhook', '/api/recover'];
+export const PAYMENT_ROUTES = ['/api/pay/config', '/api/order', '/api/verify', '/api/webhook', '/api/recover'];
 
-export async function handle(request, env, { fetchImpl = fetch, now = () => new Date() } = {}) {
+export async function handle(request, env, { fetchImpl = fetch, now = () => new Date(), publicKeyJwk = PASS_PUBLIC_KEY } = {}) {
   const url = new URL(request.url);
   if (!url.pathname.startsWith('/api/')) return env.ASSETS ? env.ASSETS.fetch(request) : new Response('Not found', { status: 404 });
+  const state = paymentsReady(env, publicKeyJwk);
+  if (url.pathname === '/api/pay/config') {
+    return json(state.ready ? { live: true, mode: state.mode, keyId: env.RAZORPAY_KEY_ID } : { live: false, mode: null });
+  }
+  if (!state.ready) return json({ error: 'payments_off', message: 'Payments are not open yet. Pro is free during the launch.' }, 503);
   if (request.method !== 'POST') return json({ error: 'POST only' }, 405);
+  // Checkout calls come from our own pricing page; the webhook comes from Razorpay (signed instead).
+  if (url.pathname !== '/api/webhook') {
+    const origin = request.headers.get('origin');
+    if (origin && origin !== url.origin) return json({ error: 'Request blocked' }, 403);
+  }
   try {
     if (url.pathname === '/api/order') {
       const { plan, currency } = await request.json();
@@ -134,8 +188,7 @@ export async function handle(request, env, { fetchImpl = fetch, now = () => new 
     if (url.pathname === '/api/verify') {
       const b = await request.json();
       if (!(await verifyCheckoutSignature(b.razorpay_order_id, b.razorpay_payment_id, b.razorpay_signature, env.RAZORPAY_KEY_SECRET))) return json({ error: 'Payment signature does not match' }, 400);
-      const order = await razorpay(env, `/orders/${encodeURIComponent(b.razorpay_order_id)}`, {}, fetchImpl);
-      const chk = checkOrder(order);
+      const { order, chk } = await paidOrder(env, b.razorpay_order_id, b.razorpay_payment_id, fetchImpl);
       if (!chk.ok) return json({ error: chk.error }, 402);
       const rec = await issueOnce(env, order.id, chk.plan, now());
       await recordOnAccount(env, order, rec, b.razorpay_payment_id);
@@ -147,8 +200,7 @@ export async function handle(request, env, { fetchImpl = fetch, now = () => new 
       const evt = JSON.parse(raw);
       const orderId = evt?.payload?.payment?.entity?.order_id || evt?.payload?.order?.entity?.id;
       if (!['payment.captured', 'order.paid'].includes(evt.event) || !orderId) return json({ ignored: true });
-      const order = await razorpay(env, `/orders/${encodeURIComponent(orderId)}`, {}, fetchImpl);
-      const chk = checkOrder(order);
+      const { order, chk } = await paidOrder(env, orderId, evt?.payload?.payment?.entity?.id, fetchImpl);
       if (!chk.ok) return json({ ignored: true, reason: chk.error });
       const rec = await issueOnce(env, order.id, chk.plan, now());
       await recordOnAccount(env, order, rec, evt?.payload?.payment?.entity?.id);

@@ -235,6 +235,9 @@ test('export and one-click delete: everything goes except anonymised receipts', 
   assert.equal(t.env.FILES.objects.size, 0);
   const rc = t.env.DB.rows('SELECT * FROM receipts');
   assert.equal(rc.length, 1); assert.equal(rc[0].user_id, null);
+  assert.equal(t.env.DB.rows('SELECT * FROM security_log WHERE user_id = ?', uid).length, 0, 'no security log rows keep the deleted id');
+  assert.deepEqual(t.env.DB.rows('SELECT user_id, event FROM security_log').filter((r) => r.event === 'account_deleted'), [{ user_id: null, event: 'account_deleted' }]);
+  assert.ok(!JSON.stringify(t.env.DB.rows('SELECT * FROM security_log')).includes(uid), 'the deleted id appears nowhere in the log');
   assert.equal((await t.call('/api/me', { cookie })).status, 401);
 });
 
@@ -262,7 +265,8 @@ test('payments are off by default', async () => {
 
 test('a verified payment unlocks Pro on the account, with a receipt and a pass', async () => {
   const keys = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
-  const t = await setup({ extraEnv: { PAYMENTS_LIVE: '1', RAZORPAY_KEY_ID: 'rzp_test', RAZORPAY_KEY_SECRET: SECRET, RAZORPAY_WEBHOOK_SECRET: 'wh', PASS_PRIVATE_KEY: JSON.stringify(await crypto.subtle.exportKey('jwk', keys.privateKey)) } });
+  const t = await setup({ extraEnv: { PAYMENTS_LIVE: '1', RAZORPAY_KEY_ID: 'rzp_test_acc', RAZORPAY_KEY_SECRET: SECRET, RAZORPAY_WEBHOOK_SECRET: 'wh', PASS_PRIVATE_KEY: JSON.stringify(await crypto.subtle.exportKey('jwk', keys.privateKey)) } });
+  t.opts.publicKeyJwk = await crypto.subtle.exportKey('jwk', keys.publicKey);
   const orders = new Map();
   const google = t.opts.fetchImpl;
   t.opts.fetchImpl = async (url, init = {}) => {

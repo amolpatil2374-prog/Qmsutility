@@ -20,3 +20,16 @@ jobs:
       - run: npm run check:links      # internal links in dist/
       - run: npm run check:sitemap    # every page in sitemap, no 404s
       - run: npm run check:quality    # mechanical part of the quality gate
+  e2e:
+    # Browser tests of the main journeys (tools, checkout in Razorpay test mode with a fake gateway,
+    # mobile width, form labels). Playwright is installed here only, so the site keeps no dependencies.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm install --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:e2e

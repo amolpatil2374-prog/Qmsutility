@@ -29,7 +29,10 @@ export function calculateOee({ plannedMinutes, downtimeMinutes, idealCycleSecond
   if (performance > 1) warnings.push('Performance is above 100%: the ideal cycle time is probably set too slow.');
 
   // Loss breakdown in minutes (fully productive time = good count x ideal cycle time).
+  // When performance is above 100% the machine "gained" time, which is not a loss: the
+  // performance loss is shown as 0 and the gain is reported separately with the warning above.
   const fullyProductiveMinutes = (idealCycleSeconds * goodCount) / 60;
+  const speedLoss = runMinutes - idealMinutesForTotal;
   return {
     ok: true,
     warnings,
@@ -40,7 +43,8 @@ export function calculateOee({ plannedMinutes, downtimeMinutes, idealCycleSecond
     oee,
     losses: {
       availabilityMinutes: downtimeMinutes,
-      performanceMinutes: runMinutes - idealMinutesForTotal,
+      performanceMinutes: Math.max(0, speedLoss),
+      speedGainMinutes: Math.max(0, -speedLoss),
       qualityMinutes: idealMinutesForTotal - fullyProductiveMinutes,
       fullyProductiveMinutes,
     },

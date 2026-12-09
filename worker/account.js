@@ -93,9 +93,12 @@ export async function deleteUser(env, userId, reason = 'account_deleted') {
     env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(userId),
     env.DB.prepare('DELETE FROM entitlements WHERE user_id = ?').bind(userId),
     env.DB.prepare('UPDATE receipts SET user_id = NULL WHERE user_id = ?').bind(userId),
+    env.DB.prepare('DELETE FROM security_log WHERE user_id = ?').bind(userId),
     env.DB.prepare('DELETE FROM users WHERE id = ?').bind(userId),
   ]);
-  await log(env, userId, reason);
+  // The privacy notice promises that deletion leaves nothing but anonymised receipts, so the
+  // deletion itself is logged without the user id (only that one happened, and when).
+  await log(env, null, reason);
 }
 
 export async function handleAccount(request, env, { now = () => new Date() } = {}) {

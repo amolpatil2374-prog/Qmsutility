@@ -174,9 +174,11 @@ async function showSignedOut() {
   $('signed-out').hidden = false;
   $('synced-list').innerHTML = Object.values(SYNC_KEYS).map((k) => `<li>${esc(k.label)}</li>`).join('') + '<li>Your Pro plan and payment receipts</li>';
   const g = $('google');
+  const askedNext = new URLSearchParams(location.search).get('next') || '';
+  const nextPath = /^\/(?!\/)[\w\-./]*$/.test(askedNext) ? askedNext : '/account/';
   const update = () => {
     g.setAttribute('aria-disabled', String(!$('consent').checked));
-    g.href = `/api/auth/google/start?${new URLSearchParams({ consent: $('consent').checked ? '1' : '0', next: '/account/' })}`;
+    g.href = `/api/auth/google/start?${new URLSearchParams({ consent: $('consent').checked ? '1' : '0', next: nextPath })}`;
   };
   $('consent').addEventListener('change', update); update();
 }
