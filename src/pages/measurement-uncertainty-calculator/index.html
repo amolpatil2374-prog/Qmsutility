@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Measurement Uncertainty Calculator (GUM, ISO 17025)</title>
+<meta name="description" content="Build a GUM uncertainty budget: Type A and B inputs, sensitivity coefficients, combined uncertainty, effective degrees of freedom, k and expanded U.">
+<link rel="canonical" href="https://qmstools.flow360.tech/measurement-uncertainty-calculator/">
+<meta property="og:title" content="Measurement Uncertainty Calculator (GUM, ISO 17025)">
+<meta property="og:description" content="A full GUM uncertainty budget with Welch-Satterthwaite degrees of freedom, coverage factor and expanded uncertainty. Free, in your browser.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Measurement Uncertainty Budget Calculator","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"url":"https://qmstools.flow360.tech/measurement-uncertainty-calculator/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / Measurement systems</div>
+  <h1>Measurement uncertainty calculator</h1>
+  <p class="lead">Build an uncertainty budget the way ISO/IEC 17025 labs do, following the GUM and EA-4/02. Enter repeat readings and each Type B source. You get the combined and expanded uncertainty, with k taken from the effective degrees of freedom.</p>
+</div></div>
+
+<main class="container">
+<div class="card tool overlap vertical" data-tool="uncertainty">
+  <form class="inputs" id="form" novalidate autocomplete="off">
+    <div class="ub-sec">
+      <p class="panel-title">1. Measurand</p>
+      <div class="ub-row4">
+        <div class="field"><label for="title">Measurement</label><input id="title" type="text" maxlength="120" placeholder="e.g. Calibration of 10 kg weight"></div>
+        <div class="field"><label for="unit">Unit of the result</label><input id="unit" type="text" maxlength="20" placeholder="e.g. mg, µm, V, °C"></div>
+        <div class="field"><label for="y">Result value (optional)</label><input id="y" type="number" step="any" inputmode="decimal" placeholder="e.g. 10000.025"><span class="hint">Shown with the rounded U.</span></div>
+        <div class="field"><label for="nominal">Nominal / range point (optional)</label><input id="nominal" type="number" step="any" inputmode="decimal" placeholder="for the CMC calculator"></div>
+      </div>
+    </div>
+
+    <div class="ub-sec">
+      <p class="panel-title">2. Type A: repeat readings (optional)</p>
+      <div class="row2">
+        <div class="field"><label for="readings">Readings</label><textarea id="readings" rows="3" style="min-height:84px" spellcheck="false" placeholder="Paste a column from Excel or type values separated by spaces"></textarea>
+          <div class="readings-out" id="ra-out"></div></div>
+        <div>
+          <div class="field"><label for="ra-name">Name in the budget</label><input id="ra-name" type="text" maxlength="80" value="Repeatability (Type A)"></div>
+          <div class="row2">
+            <div class="field"><label for="ra-m">Readings averaged in the result</label><input id="ra-m" type="number" min="1" step="1" inputmode="numeric" placeholder="all"><span class="hint">u = s ÷ √m. Use 1 if the customer's result is a single reading.</span></div>
+            <div class="field"><label for="ra-c">Sensitivity c</label><input id="ra-c" type="number" step="any" inputmode="decimal" value="1"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ub-sec">
+      <p class="panel-title">3. Uncertainty components</p>
+      <details class="paste-box">
+        <summary>Paste a budget from Excel</summary>
+        <p class="hint">Columns: source, distribution (normal, rectangular, triangular, U-shaped, resolution, standard, type A), value, k or n, sensitivity c, degrees of freedom. A header row is skipped.</p>
+        <textarea id="paste" rows="5" spellcheck="false" aria-label="Paste budget rows from Excel"></textarea>
+        <div class="actions"><button type="button" class="btn small" id="paste-add">Add pasted rows</button><button type="button" class="btn small" id="paste-replace">Replace components</button></div>
+      </details>
+      <div class="table-scroll"><table class="grid-edit ub-grid">
+        <thead><tr><th>Source</th><th>Distribution</th><th>Value</th><th>k or n</th><th>Sensitivity c</th><th>Degrees of freedom ν</th><th style="text-align:right">|c|·u(x)</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <p class="hint" id="dist-help">Value is the half-width ±a for rectangular, triangular and U-shaped; U for normal (with its k); the standard deviation s for Type A (with n); one scale step for resolution. Leave ν blank for "infinite".</p>
+      <div class="actions">
+        <button type="button" class="btn" id="add">+ Add component</button>
+        <select class="select" id="ex" aria-label="Example" style="width:auto"><option value="s2">Example: EA-4/02 S2, 10 kg weight</option><option value="h1">Example: GUM H.1, end gauge (ν_eff)</option><option value="s9">Example: EA-4/02 S9, DMM at 100 V</option></select>
+        <button type="button" class="btn" id="example">Load example</button>
+        <button type="button" class="btn" id="reset"><!--ICON:reset-->Clear</button>
+      </div>
+    </div>
+
+    <div class="ub-sec" style="margin-bottom:0">
+      <p class="panel-title">4. Coverage and rounding</p>
+      <div class="ub-row4">
+        <div class="field"><label for="cov">Coverage</label><select id="cov" class="select"><option value="p9545">≈95 % (95.45 %), k from ν_eff</option><option value="p95">95 %, k = t95(ν_eff)</option><option value="p99">99 %, k = t99(ν_eff)</option><option value="k2">k = 2</option><option value="custom">Other k</option></select></div>
+        <div class="field"><label for="kc">k (for "Other k")</label><input id="kc" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 3" disabled></div>
+        <div class="field"><label for="round">Round U to 2 significant digits</label><select id="round" class="select"><option value="usual">Usual rounding (ILAC P14)</option><option value="up">Always round up</option></select></div>
+        <div class="field"><label class="check"><input type="checkbox" id="domrule" checked> Dominant rectangular rule</label><span class="hint">EA-4/02 S9: if one rectangular term dominates, k = p·√3.</span></div>
+      </div>
+    </div>
+  </form>
+
+  <div class="outputs" aria-live="polite">
+    <p class="panel-title">5. Results</p>
+    <div class="result-hero"><div><div class="label">Expanded uncertainty U</div><div class="value" id="r-U">–</div></div><div style="text-align:right"><div class="label">Coverage factor</div><div class="value" style="font-size:1.25rem" id="r-k">–</div></div></div>
+    <div class="kpis four">
+      <div class="kpi"><div class="value" id="r-uc">–</div><div class="label">Combined u_c</div></div>
+      <div class="kpi"><div class="value" id="r-veff">–</div><div class="label">Effective dof ν_eff</div></div>
+      <div class="kpi"><div class="value" id="r-p">–</div><div class="label">Coverage probability</div></div>
+      <div class="kpi"><div class="value" id="r-top">–</div><div class="label">Largest contributor</div></div>
+    </div>
+    <div class="ub-statement" id="statement"></div>
+    <div class="chart" id="chart"></div>
+    <div class="table-scroll"><table class="data compact" style="margin-top:12px"><thead><tr><th>Source</th><th>Type</th><th>Distribution</th><th class="num">Value</th><th class="num">Divisor</th><th class="num">u(xᵢ)</th><th class="num">cᵢ</th><th class="num">uᵢ(y)</th><th class="num">νᵢ</th><th class="num">Share</th></tr></thead><tbody id="tbl"></tbody></table></div>
+    <div class="alert" id="msg" role="status"></div>
+    <div class="actions" style="margin-top:14px">
+      <button type="button" class="btn primary" id="xlsx"><!--ICON:table-->Download Excel</button>
+      <button type="button" class="btn" id="save">Save to workspace</button>
+      <button type="button" class="btn" id="print"><!--ICON:print-->Print / save PDF</button>
+      <a class="btn" href="/cmc-calculator/">Build a CMC from saved budgets</a>
+    </div>
+    <p class="saved" id="saved"></p>
+  </div>
+</div>
+
+<section class="block guide">
+  <div class="prose">
+    <h2>How to use this tool</h2>
+    <ol class="steps">
+      <li><strong>Write the model.</strong> Decide how the result is calculated from its inputs, for example error = reading − reference value + corrections. Each input becomes one row.</li>
+      <li><strong>Paste your repeat readings</strong> for the Type A part. Set how many readings are averaged in the reported result.</li>
+      <li><strong>Add each Type B source</strong>: the reference standard's certificate (normal, U and k), resolution, drift, temperature, other specification limits (rectangular). Enter the sensitivity coefficient if the input is not in the unit of the result, for example a temperature in °C feeding a length in µm.</li>
+      <li><strong>Choose the coverage.</strong> ≈95 % with k from the effective degrees of freedom is the EA-4/02 method. When ν_eff is large, k = 2.</li>
+      <li><strong>Check the budget.</strong> The chart shows which sources dominate. Work on those first if U is too large. Download the Excel budget for your records, or save it and build a CMC from several saved budgets.</li>
+    </ol>
+
+    <h2 data-section="formula">Formula</h2>
+    <pre class="formula">Type A (n readings, m averaged in the result)     s = √( Σ(xⱼ − x̄)² ÷ (n − 1) )     u = s ÷ √m     ν = n − 1
+Type B: u = value ÷ divisor
+  normal (certificate U, k)   ÷ k          rectangular ±a   ÷ √3          triangular ±a   ÷ √6
+  U-shaped ±a                 ÷ √2         resolution r     ÷ 2√3         standard u      ÷ 1
+
+Contribution          uᵢ(y) = |cᵢ| · u(xᵢ)              cᵢ = ∂f/∂xᵢ (sensitivity coefficient)
+Combined              u_c(y) = √( Σ uᵢ(y)² )            (inputs uncorrelated)
+Effective dof         ν_eff = u_c⁴ ÷ Σ( uᵢ(y)⁴ ÷ νᵢ )    (Welch-Satterthwaite; truncated to an integer)
+Expanded              U = k · u_c                      k = t_p(ν_eff); p = 95.45 % gives k = 2.00 when ν_eff = ∞
+Dominant rectangular  if u_R ÷ u₁ ≤ 0.3 and term 1 is rectangular:  k = p · √3  (1.65 for 95 %)
+Reporting             U to at most 2 significant digits; result rounded to the same decimal place</pre>
+
+    <h2 data-section="example">Worked example</h2>
+    <p>EA-4/02 M:2022, example S2, calibrates a 10 kg weight against a reference weight. Press <em>Load example</em> to load it (values in mg):</p>
+    <div class="table-scroll"><table class="data">
+      <thead><tr><th>Source</th><th>Input</th><th>Distribution</th><th class="num">u(xᵢ)</th></tr></thead>
+      <tbody>
+        <tr><td>Reference weight m_S</td><td>U = 45 mg, k = 2 (certificate)</td><td>Normal</td><td class="num">22.5 mg</td></tr>
+        <tr><td>Drift of reference δm_D</td><td>±15 mg</td><td>Rectangular</td><td class="num">8.66 mg</td></tr>
+        <tr><td>Comparator repeatability δm</td><td>pooled s = 25 mg, n = 3</td><td>Type A</td><td class="num">14.4 mg</td></tr>
+        <tr><td>Eccentricity and magnetic δm_C</td><td>±10 mg</td><td>Rectangular</td><td class="num">5.77 mg</td></tr>
+        <tr><td>Air buoyancy δB</td><td>±1 × 10⁻⁶ of 10 kg = ±10 mg</td><td>Rectangular</td><td class="num">5.77 mg</td></tr>
+      </tbody>
+    </table></div>
+    <p>EA-4/02 rounds each contribution first: u_c = √(22.5² + 8.66² + 14.4² + 5.77² + 5.77²) = 29.2 mg, and with k = 2 it reports 10 000.025 g ± 58 mg. This tool keeps full precision (25 ÷ √3 = 14.43 mg), so it gives u_c = 29.26 mg and U = 58.5 mg, which rounds to 59 mg. The difference is rounding only. The pooled standard deviation comes from earlier evaluations, so its degrees of freedom are large, and the example enters ν = ∞ for it.</p>
+    <p>The other two examples test the advanced parts. <strong>GUM H.1</strong> (end gauge) has contributions of 25, 9.7, 2.9 and 16.6 nm with 18, 25.6, 50 and 2 degrees of freedom: u_c = 32 nm, ν_eff = 16, t₉₉(16) = 2.92 and U₉₉ = 93 nm, as in the GUM. <strong>EA-4/02 S9</strong> (digital multimeter at 100 V) is dominated by the ±0.05 V resolution: u_R ÷ u₁ = 0.22, so k = 1.65 and U ≈ 0.05 V.</p>
+
+    <h2 data-section="sources">Sources</h2>
+    <ul class="sources">
+      <li>Method: <a href="https://www.bipm.org/en/doi/10.59161/jcgm100-2008e" rel="nofollow">JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement (GUM)</a>, sections 4 to 7 and Annex G; end-gauge example in <a href="https://www.iso.org/sites/JCGM/GUM/JCGM100/C045315e-html/C045315e_FILES/MAIN_C045315e/AH_e.html" rel="nofollow">Annex H.1</a>.</li>
+      <li>Calibration practice, k table (Annex E), examples S2 and S9: <a href="https://european-accreditation.org/?p=1383" rel="nofollow">EA-4/02 M:2022, Evaluation of the Uncertainty of Measurement in Calibration</a>.</li>
+      <li>Reporting and rounding: <a href="https://ilac.org/latest_ilac_news/revised-ilac-p14-published/" rel="nofollow">ILAC P14:09/2020, ILAC Policy for Measurement Uncertainty in Calibration</a>, section 5.</li>
+    </ul>
+  </div>
+  <aside class="side">
+    <div class="card guide-card" style="margin-bottom:16px">
+      <h3>Read the guide</h3>
+      <p><a href="/guides/measurement-uncertainty/">Measurement uncertainty explained</a>: Type A and B, distributions, degrees of freedom and reporting.</p>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h3>QMS Tools Pro</h3>
+      <p>Branded Excel and PDF reports with your logo, and the <a href="/cmc-calculator/">CMC calculator</a> for your scope of accreditation. <a href="/pricing/">See plans</a>.</p>
+    </div>
+    <div class="card">
+      <h3>Related tools</h3>
+      <ul><li><a href="/cmc-calculator/">CMC calculator (Pro)</a></li><li><a href="/calibration-due-date-tracker/">Calibration tracker</a></li><li><a href="/gauge-rr-calculator/">Gauge R&amp;R calculator</a></li><li><a href="/cpk-calculator/">Cp / Cpk calculator</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+<script type="module">
+import { DISTRIBUTIONS, DIST_KEYS, budget, component, typeA, parseReadings, parseBudget, fmtRounded } from '/assets/js/lib/uncertainty.js';
+import { writeXlsx, reportSheet, XLSX_MIME } from '/assets/js/lib/xlsx.js';
+import { $, esc, download, msg, today } from '/assets/js/lib/ui.js';
+import { createWorkspace } from '/assets/js/lib/workspace.js';
+
+const EXAMPLES = {
+  s2: { title: 'Calibration of a 10 kg weight (EA-4/02 S2)', unit: 'mg', y: '', nominal: '10000', readings: '', cov: 'k2', rows: [
+    { name: 'Reference weight m_S (certificate)', dist: 'normal', value: 45, k: 2 },
+    { name: 'Drift of reference δm_D', dist: 'rectangular', value: 15 },
+    { name: 'Comparator repeatability δm (pooled s)', dist: 'typeA', value: 25, n: 3, dof: '∞' },
+    { name: 'Eccentricity and magnetic effects δm_C', dist: 'rectangular', value: 10 },
+    { name: 'Air buoyancy δB', dist: 'rectangular', value: 10 }] },
+  h1: { title: 'End gauge, 50 mm nominal (GUM H.1)', unit: 'nm', y: '', nominal: '50', readings: '', cov: 'p99', rows: [
+    { name: 'Calibration of standard end gauge', dist: 'standard', value: 25, dof: 18 },
+    { name: 'Measured difference between gauges', dist: 'standard', value: 9.7, dof: 25.6 },
+    { name: 'Difference in expansion coefficients', dist: 'standard', value: 2.9, dof: 50 },
+    { name: 'Difference in gauge temperatures', dist: 'standard', value: 16.6, dof: 2 }] },
+  s9: { title: 'DMM error at 100 V (EA-4/02 S9)', unit: 'V', y: '0.1', nominal: '100', readings: '', cov: 'p95', rows: [
+    { name: 'Calibrator output V_S (certificate)', dist: 'normal', value: 0.002, k: 2, c: -1 },
+    { name: 'DMM resolution (0.1 V)', dist: 'resolution', value: 0.1 },
+    { name: 'Calibrator correction δV_S', dist: 'rectangular', value: 0.011, c: -1 }] },
+};
+const out = $('msg');
+const tbody = $('rows');
+let last = null;
+const p6 = (x) => (Number.isFinite(x) ? Number(x.toPrecision(6)) : x);
+const g4 = (x) => (Number.isFinite(x) ? Number(x.toPrecision(4)).toString() : x === Infinity ? '∞' : '–');
+const pct = (x) => (Number.isFinite(x) ? (x * 100).toFixed(1) + '%' : '–');
+const distOptions = (sel) => DIST_KEYS.map((k) => `<option value="${k}"${k === sel ? ' selected' : ''} title="${esc(DISTRIBUTIONS[k].help)}">${esc(DISTRIBUTIONS[k].short)}</option>`).join('');
+
+function addRow(r = {}) {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><input data-k="name" type="text" maxlength="120" placeholder="Source" aria-label="Source" value="${esc(r.name ?? '')}"></td>
+<td><select data-k="dist" class="select" aria-label="Distribution">${distOptions(r.dist || 'rectangular')}</select></td>
+<td><input data-k="value" type="number" step="any" inputmode="decimal" aria-label="Value" value="${esc(r.value ?? '')}"></td>
+<td><input data-k="kn" type="number" min="0" step="any" inputmode="decimal" aria-label="k or n" value="${esc(r.dist === 'typeA' ? r.n ?? '' : r.k ?? '')}"></td>
+<td><input data-k="c" type="number" step="any" inputmode="decimal" aria-label="Sensitivity coefficient" value="${esc(r.c ?? 1)}"></td>
+<td><input data-k="dof" type="text" maxlength="12" inputmode="decimal" aria-label="Degrees of freedom" placeholder="∞" value="${esc(r.dof ?? '')}"></td>
+<td class="u-out" data-out>–</td>
+<td><button type="button" class="btn small link" data-del aria-label="Remove component">✕</button></td>`;
+  tbody.appendChild(tr);
+  syncKn(tr);
+  return tr;
+}
+function syncKn(tr) {
+  const d = tr.querySelector('[data-k="dist"]').value, kn = tr.querySelector('[data-k="kn"]');
+  kn.disabled = !(d === 'normal' || d === 'typeA');
+  kn.placeholder = d === 'normal' ? 'k' : d === 'typeA' ? 'n' : '–';
+  if (kn.disabled) kn.value = '';
+}
+function readRows() {
+  return [...tbody.querySelectorAll('tr')].map((tr) => {
+    const v = (k) => tr.querySelector(`[data-k="${k}"]`).value;
+    const dist = v('dist');
+    return { name: v('name').trim(), dist, value: v('value'), k: dist === 'normal' ? v('kn') : '', n: dist === 'typeA' ? v('kn') : '', c: v('c'), dof: v('dof'), _tr: tr };
+  }).filter((r) => r.name || r.value !== '');
+}
+function readingsComponent() {
+  const vals = parseReadings($('readings').value);
+  if (!vals.length) { $('ra-out').textContent = ''; return null; }
+  const m = $('ra-m').value.trim();
+  const a = typeA(vals, { m: m ? +m : undefined });
+  if (!a.ok) { $('ra-out').textContent = a.error + '.'; return null; }
+  $('ra-out').textContent = `n = ${a.n}, mean = ${g4(a.mean)}, s = ${g4(a.s)}, u = s ÷ √${a.m} = ${g4(a.u)}, ν = ${a.dof}`;
+  return { name: $('ra-name').value.trim() || 'Repeatability (Type A)', dist: 'typeA', readings: vals, m: a.m, value: a.s, n: a.m, c: $('ra-c').value, dof: a.dof, mean: a.mean };
+}
+
+function chart(b) {
+  const items = [...b.rows].sort((x, y) => y.share - x.share);
+  const W = 640, rowH = 30, L = 230, H = items.length * rowH + 30, w = W - L - 60;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Share of combined variance by source">`;
+  [0, 0.25, 0.5, 0.75, 1].forEach((t) => { const x = L + t * w; svg += `<line x1="${x}" x2="${x}" y1="6" y2="${H - 22}" stroke="#ecebf4"/><text x="${x}" y="${H - 6}" text-anchor="middle">${t * 100}%</text>`; });
+  items.forEach((r, i) => {
+    const y = 8 + i * rowH, bw = Math.max(1, r.share * w);
+    const name = r.name.length > 34 ? r.name.slice(0, 33) + '…' : r.name;
+    svg += `<text x="${L - 8}" y="${y + 14}" text-anchor="end">${esc(name)}</text><rect x="${L}" y="${y + 2}" width="${bw}" height="16" rx="3" fill="${i === 0 ? '#4f46e5' : '#a5a3f0'}"/><text x="${L + bw + 6}" y="${y + 14}">${pct(r.share)}</text>`;
+  });
+  return svg + '</svg>';
+}
+function clear(text, cls) {
+  ['r-U', 'r-k', 'r-uc', 'r-veff', 'r-p', 'r-top'].forEach((id) => ($(id).textContent = '–'));
+  $('chart').innerHTML = ''; $('tbl').innerHTML = ''; $('statement').textContent = ''; last = null; msg(out, text, cls);
+}
+
+function run() {
+  $('kc').disabled = $('cov').value !== 'custom';
+  const rows = readRows();
+  rows.forEach((r) => { const c = component(r); r._tr.querySelector('[data-out]').textContent = c.errors.length ? '–' : g4(c.ui); });
+  const ra = readingsComponent();
+  const inputs = [...(ra ? [ra] : []), ...rows.map(({ _tr, ...r }) => r)];
+  if (!inputs.length) return clear('Paste repeat readings or add an uncertainty component.', 'warn');
+  const unit = $('unit').value.trim();
+  const b = budget(inputs, { coverage: $('cov').value, k: $('kc').value, round: $('round').value, dominantRule: $('domrule').checked, y: $('y').value.trim() });
+  if (!b.ok) return clear(b.errors.join('. ') + '.', 'err');
+  const u = unit ? ' ' + unit : '';
+  $('r-U').textContent = `± ${b.Utext}${u}`;
+  $('r-k').textContent = `k = ${b.k.toFixed(2)}`;
+  $('r-uc').textContent = g4(b.uc) + u;
+  $('r-veff').textContent = Number.isFinite(b.veff) ? String(b.veff) : '∞';
+  $('r-p').textContent = b.rule ? '≈' + Math.round(b.dominant.p * 100) + '% (rect.)' : '≈' + (b.p * 100).toFixed(b.p > 0.95 && b.p < 0.96 ? 2 : 1).replace(/\.0+$/, '') + '%';
+  $('r-top').textContent = pct(b.top.share);
+  $('r-top').title = b.top.name;
+  const yTxt = b.yText ? `${b.yText} ± ${b.Utext}${u}` : `U = ${b.Utext}${u}`;
+  $('statement').innerHTML = `<strong>${esc(yTxt)}</strong>. The expanded uncertainty is the standard uncertainty u_c = ${esc(g4(b.uc) + u)} multiplied by the coverage factor k = ${b.k.toFixed(2)}, which ${b.rule ? 'for a near-rectangular distribution' : (Number.isFinite(b.veff) ? 'for a t-distribution with ν_eff = ' + b.veff : 'for a normal distribution')} gives a coverage probability of about ${Math.round((b.rule ? b.dominant.p : b.p) * 100)} %.`;
+  $('chart').innerHTML = chart(b);
+  $('tbl').innerHTML = b.rows.map((r) => `<tr${r.name === b.top.name ? ' class="sel"' : ''}><td>${esc(r.name)}</td><td>${r.kind}</td><td>${esc(DISTRIBUTIONS[r.dist].short.replace(/ \(.*|\s±a| step/, ''))}${r.dist === 'normal' ? ' (k=' + g4(r.k) + ')' : r.dist === 'typeA' ? ' (n=' + r.n + ')' : ''}</td><td class="num">${g4(r.value)}</td><td class="num">${g4(r.divisor)}</td><td class="num">${g4(r.u)}</td><td class="num">${g4(r.c)}</td><td class="num">${g4(r.ui)}</td><td class="num">${Number.isFinite(r.dof) ? g4(r.dof) : '∞'}</td><td class="num">${pct(r.share)}</td></tr>`).join('')
+    + `<tr class="total"><td colspan="7"><strong>Combined standard uncertainty u_c</strong></td><td class="num"><strong>${g4(b.uc)}</strong></td><td class="num">${Number.isFinite(b.veff) ? b.veff : '∞'}</td><td class="num">100%</td></tr>`
+    + `<tr><td colspan="7"><strong>Expanded uncertainty U = k · u_c</strong> (k = ${b.k.toFixed(2)})</td><td class="num"><strong>${g4(b.U)}</strong></td><td class="num" colspan="2">→ ${esc(b.Utext)}</td></tr>`;
+  const notes = [...b.notes];
+  if (b.rule) notes.push(`${b.dominant.name} dominates (u_R ÷ u₁ = ${b.ratio.toFixed(2)} ≤ 0.3) and is rectangular, so the result is close to rectangular: k = ${(b.dominant.p * 100).toFixed(0)} % × √3 = ${b.k.toFixed(2)} (EA-4/02 S9). Untick the rule to use k from ν_eff instead.`);
+  else if (b.dominant) notes.push(`${b.dominant.name} dominates and is rectangular (u_R ÷ u₁ = ${b.ratio.toFixed(2)}). EA-4/02 S9 would use k = ${b.dominant.k.toFixed(2)}, U = ${fmtRounded(b.dominant.U)}${u}.`);
+  if ($('cov').value === 'k2' && Number.isFinite(b.veff) && b.veff < 30) notes.push(`ν_eff is only ${b.veff}, so k = 2 gives about ${(b.p * 100).toFixed(1)} % coverage. Use "≈95 %, k from ν_eff" for the EA-4/02 method.`);
+  if (b.rows.some((r) => r.c < 0)) notes.push('Negative sensitivity coefficients are shown as entered; only |c| affects the uncertainty.');
+  msg(out, notes.join(' ') || 'Budget read with no warnings. Inputs are treated as uncorrelated.', notes.length ? 'warn' : '');
+  last = { b, unit, title: $('title').value.trim() || 'Measurement uncertainty budget', ra, nominal: $('nominal').value.trim() };
+}
+
+function excel() {
+  if (!last) return;
+  const { b, unit, title, ra, nominal } = last;
+  const u = unit ? ` (${unit})` : '';
+  const covText = b.rule ? `≈${Math.round(b.dominant.p * 100)} % (dominant rectangular, EA-4/02 S9)` : `≈${(b.p * 100).toFixed(2)} %`;
+  const blocks = [
+    { heading: 'Result', kv: [
+      ...(b.yText ? [['Result', `${b.yText} ± ${b.Utext} ${unit}`.trim(), 'text']] : []),
+      ...(nominal ? [['Nominal / range point', Number(nominal), 'text']] : []),
+      [`Combined standard uncertainty u_c${u}`, p6(b.uc), 'text'],
+      ['Effective degrees of freedom ν_eff', Number.isFinite(b.veff) ? b.veff : 'infinite', Number.isFinite(b.veff) ? 'int' : 'text'],
+      ['Coverage factor k', Number(b.k.toFixed(3)), 'text'], ['Coverage probability', covText, 'text'],
+      [`Expanded uncertainty U = k · u_c${u}`, p6(b.U), 'text'],
+      [`Reported U (2 significant digits)${u}`, b.Utext, 'text']] },
+    { heading: 'Uncertainty budget', columns: [{ header: 'Source', width: 34 }, { header: 'Type', width: 7 }, { header: 'Distribution', width: 14 }, { header: 'Value', width: 11 }, { header: 'Divisor', width: 10 },
+      { header: 'u(xᵢ)', width: 11 }, { header: 'cᵢ', width: 9 }, { header: `uᵢ(y)${u}`, width: 12 }, { header: 'νᵢ', width: 8 }, { header: 'Share of u_c²', fmt: 'pct', width: 12 }],
+      rows: b.rows.map((r) => [r.name, r.kind, DISTRIBUTIONS[r.dist].short.replace(/ \(.*|\s±a| step/, '') + (r.dist === 'normal' ? ` (k=${g4(r.k)})` : r.dist === 'typeA' ? ` (n=${r.n})` : ''), r.value, p6(r.divisor), p6(r.u), r.c, p6(r.ui), Number.isFinite(r.dof) ? g4(r.dof) : '∞', r.share]),
+      totals: ['Combined standard uncertainty u_c', '', '', '', '', '', '', p6(b.uc), Number.isFinite(b.veff) ? String(b.veff) : '∞', 1],
+      rowStyle: (row) => (row[0] === b.top.name && b.top.share > 0.5 ? 'warn' : null) },
+  ];
+  if (ra) blocks.push({ heading: 'Type A: repeat readings', columns: [{ header: '#', fmt: 'int', width: 6 }, { header: `Reading${u}`, width: 16 }], rows: ra.readings.map((v, i) => [i + 1, v]) });
+  blocks.push({ text: 'Method: JCGM 100:2008 (GUM) first-order propagation with uncorrelated inputs; ν_eff by Welch-Satterthwaite, truncated; k from the t-distribution (EA-4/02 M:2022 Annex E). U given to two significant digits (ILAC P14:09/2020 §5.3).' });
+  const sheet = reportSheet({ name: 'Uncertainty budget', title, width: 10, blocks });
+  download(writeXlsx([sheet], { title }), `uncertainty-budget-${today()}.xlsx`, XLSX_MIME);
+}
+
+function loadRows(list) { tbody.innerHTML = ''; list.forEach((r) => addRow(r)); }
+function loadExample(key) {
+  const e = EXAMPLES[key];
+  $('title').value = e.title; $('unit').value = e.unit; $('y').value = e.y; $('nominal').value = e.nominal; $('readings').value = e.readings; $('ra-m').value = '';
+  $('cov').value = e.cov; $('round').value = 'usual'; $('domrule').checked = true;
+  loadRows(e.rows); run();
+}
+function pasted(replace) {
+  const p = parseBudget($('paste').value);
+  if (!p.rows.length) return msg(out, p.errors.join('. ') || 'Nothing to add: paste rows copied from Excel.', 'err');
+  if (replace) tbody.innerHTML = '';
+  p.rows.forEach((r) => addRow(r)); run();
+  if (p.errors.length) msg(out, p.errors.join('. ') + '.', 'warn');
+}
+
+$('form').addEventListener('input', (e) => { if (e.target.matches('[data-k="dist"]')) syncKn(e.target.closest('tr')); run(); });
+$('form').addEventListener('change', (e) => { if (e.target.matches('[data-k="dist"]')) syncKn(e.target.closest('tr')); run(); });
+tbody.addEventListener('click', (e) => { const b = e.target.closest('[data-del]'); if (b) { b.closest('tr').remove(); run(); } });
+$('add').addEventListener('click', () => { addRow().querySelector('input').focus(); });
+$('example').addEventListener('click', () => loadExample($('ex').value));
+$('reset').addEventListener('click', () => { ['title', 'unit', 'y', 'nominal', 'readings', 'ra-m'].forEach((id) => ($(id).value = '')); loadRows([{}, {}]); run(); $('title').focus(); });
+$('paste-add').addEventListener('click', () => pasted(false));
+$('paste-replace').addEventListener('click', () => pasted(true));
+$('xlsx').addEventListener('click', excel);
+$('print').addEventListener('click', () => window.print());
+$('save').addEventListener('click', () => {
+  if (!last) return;
+  const { b, unit, title, nominal } = last;
+  const res = createWorkspace().addEntry({ tool: 'uncertainty', charId: null, title,
+    summary: { U: b.U, Utext: b.Utext, k: b.k, uc: b.uc, veff: Number.isFinite(b.veff) ? b.veff : null, unit, nominal: nominal === '' ? null : Number(nominal) },
+    inputs: { unit, y: $('y').value, nominal, readings: $('readings').value.slice(0, 20000), raName: $('ra-name').value, raM: $('ra-m').value, raC: $('ra-c').value,
+      rows: readRows().map(({ _tr, ...r }) => ({ ...r, n: r.n, k: r.k })), cov: $('cov').value, kc: $('kc').value, round: $('round').value, domrule: $('domrule').checked } });
+  $('saved').textContent = res.ok ? `Saved to your workspace at ${new Date().toLocaleTimeString()}.` : 'Your browser blocked saving (private mode or storage full).';
+});
+
+const study = new URLSearchParams(location.search).get('study');
+const saved = study && createWorkspace().history({ tool: 'uncertainty' }).find((e) => e.id === study);
+if (saved) {
+  const i = saved.inputs || {};
+  $('title').value = saved.title; $('unit').value = i.unit || ''; $('y').value = i.y || ''; $('nominal').value = i.nominal ?? ''; $('readings').value = i.readings || '';
+  $('ra-name').value = i.raName || 'Repeatability (Type A)'; $('ra-m').value = i.raM || ''; $('ra-c').value = i.raC ?? 1;
+  $('cov').value = i.cov || 'p9545'; $('kc').value = i.kc || ''; $('round').value = i.round || 'usual'; $('domrule').checked = i.domrule !== false;
+  loadRows(Array.isArray(i.rows) && i.rows.length ? i.rows : [{}]); run();
+} else loadExample('s2');
+</script>
+</body>
+</html>
