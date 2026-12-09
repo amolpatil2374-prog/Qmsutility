@@ -298,6 +298,8 @@ ul.sources{font-size:.92rem}
 .ap-badge.ap-H{background:#fde7e5;color:#b42318}
 .ap-badge.ap-M{background:#fff3d6;color:#8a5a00}
 .ap-badge.ap-L{background:#e3f6ea;color:#1c7a43}
+.ap-badge.fo-act{background:#fde7e5;color:#b42318}.ap-badge.fo-plan{background:#fff3d6;color:#8a5a00}.ap-badge.fo-watch{background:#e3f6ea;color:#1c7a43}
+.quick-out{flex-wrap:wrap;gap:8px}
 .paste-box{border:1px dashed #d6d5e3;border-radius:10px;padding:10px 14px;margin:6px 0 14px}
 .paste-box summary{cursor:pointer;font-weight:600;color:var(--accent)}
 .paste-box textarea{min-height:110px}

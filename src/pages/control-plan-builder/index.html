@@ -123,7 +123,7 @@ For a line imported from a PFMEA:
 <!--FOOTER-->
 <script type="module">
 import { META, COLUMNS, KEYS, PHASES, checkPlan, fromFmea, emptyRow } from '/assets/js/lib/controlplan.js';
-import { actionPriority } from '/assets/js/lib/fmea.js';
+import { riskFocus, FOCUS_LABEL } from '/assets/js/lib/fmea.js';
 import { writeXlsx, reportSheet, XLSX_MIME } from '/assets/js/lib/xlsx.js';
 import { $, esc, download, msg, today } from '/assets/js/lib/ui.js';
 import { createWorkspace } from '/assets/js/lib/workspace.js';
@@ -212,7 +212,7 @@ $('fmea-import').addEventListener('click', () => {
   const e = createWorkspace().history({ tool: 'fmea' }).find((x) => x.id === $('fmea-src').value);
   if (!e) return;
   const blankOnly = read().every((r) => KEYS.every((k) => !r[k]));
-  loadRows(fromFmea(e.inputs?.rows || [], { apOf: actionPriority }), blankOnly);
+  loadRows(fromFmea(e.inputs?.rows || [], { apOf: (s, o, d) => FOCUS_LABEL[riskFocus(s, o, d)] }), blankOnly);
   msg(out, `Added ${e.inputs?.rows?.length || 0} line(s) from "${e.title}". Reword each failure mode as the characteristic it controls.`, '');
 });
 $('xlsx').addEventListener('click', excel);

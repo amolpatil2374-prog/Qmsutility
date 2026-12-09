@@ -61,7 +61,7 @@ export function fromFmea(fmeaRows, { apOf = null } = {}) {
       ...emptyRow(),
       opNo: String((i + 1) * 10), process: t(f.step), product: t(f.mode).replace(/^(no|wrong|missing|incorrect|over|under)\s+/i, ''), processChar: t(f.cause),
       technique: t(f.detection), method: [t(f.prevention), t(f.detection)].filter(Boolean).join('; '),
-      note: `From FMEA: S${s || '?'} O${o || '?'} D${d || '?'}${ap ? ` AP ${ap}` : ''}`,
+      note: `From FMEA: S${s || '?'} O${o || '?'} D${d || '?'}${ap ? `, risk focus ${ap}` : ''}`,
     };
   });
 }

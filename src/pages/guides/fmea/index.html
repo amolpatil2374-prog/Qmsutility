@@ -65,6 +65,9 @@
     </ul>
     <p>Some patterns from the table: with occurrence 1, AP is always Low. With severity 9–10 and occurrence 6 or more, AP is always High, however good detection is. For severity 2–3, only occurrence 8–10 with weak detection reaches Medium. The <a href="/fmea-rpn-calculator/">FMEA calculator</a> shows the full table.</p>
 
+    <h3 id="risk-focus">Risk focus: a simple alternative</h3>
+    <p>Our <a href="/fmea-rpn-calculator/">FMEA calculator</a> also gives each line a <strong>risk focus</strong>: Act now, Plan or Watch. It is QMS Tools' own method, with every rule published, so a team can check any result by hand. It works out E = occurrence × detection, which is how likely the failure is to happen and escape. Severity then sets how much E is acceptable. For example, a severity 9–10 line needs action once E reaches 12 (say O 3 and D 4), and it always needs at least a documented plan. Use it for internal reviews and supplier FMEAs. When a customer requires the AIAG-VDA method, rank by Action Priority instead: the calculator does both.</p>
+
     <h2 id="example">Worked example</h2>
     <p>Barsalou (2022) compares two lines:</p>
     <table class="data">
@@ -89,7 +92,7 @@
     <p>These are the seven steps of the AIAG &amp; VDA handbook. Keep the PFMEA linked to the control plan: every detection control in the FMEA should appear in the control plan.</p>
 
     <h2 id="control-plan">From FMEA to control plan</h2>
-    <p>The control plan is where the FMEA's controls become daily work. For each process step, list the product and process characteristics the FMEA depends on. For each one, state the tolerance, how it is measured, the sample size and frequency, the control method, and the reaction plan if it goes wrong. Lines with severity 9 or 10 are candidates for special characteristics. Your customer decides how those are classified and marked. The <a href="/control-plan-builder/">control plan builder</a> imports a saved FMEA and flags missing reaction plans and sampling.</p>
+    <p>The control plan is where the FMEA's controls become daily work. For each process step, list the product and process characteristics the FMEA depends on. For each one, state the tolerance, how it is measured, the sample size and frequency, the control method, and the reaction plan if it goes wrong. Lines with severity 9 or 10 are candidates for special characteristics. Your customer decides how those are classified and marked. The <a href="/control-plan-builder/">control plan builder</a> imports a saved FMEA, notes each line's risk focus, and flags missing reaction plans and sampling.</p>
 
     <h2 id="mistakes">Common mistakes</h2>
     <ul>

@@ -37,10 +37,32 @@ export async function route(request, env, opts = {}) {
   return handleAccount(request, env, opts);
 }
 
+/**
+ * One log line per API request, for error monitoring in Cloudflare Workers Logs (kept by Cloudflare
+ * for up to 7 days). Automatic invocation logs are OFF in wrangler.jsonc, because they would record
+ * request headers, the visitor's IP address and query strings (such as the Google sign-in code).
+ * We log only: method, path (long ids masked), status, duration and, on failure, the error message.
+ * No IP address, cookie, user id, email or request body. The privacy notice describes this.
+ */
+export function logLine(request, status, ms, err) {
+  const path = new URL(request.url).pathname.replace(/\/[\w-]{16,}/g, '/:id');
+  const line = { method: request.method, path, status, ms };
+  if (err) line.error = String(err && err.message || err).slice(0, 200);
+  return line;
+}
+
 export default {
   async fetch(request, env, ctx) {
-    try { return withHeaders(await route(request, env)); }
-    catch { return withHeaders(error(500, 'server', 'Something went wrong. Please try again.')); }
+    const t0 = Date.now();
+    try {
+      const res = await route(request, env);
+      const line = logLine(request, res.status, Date.now() - t0);
+      if (res.status >= 500) console.error(line); else console.log(line);
+      return withHeaders(res);
+    } catch (e) {
+      console.error(logLine(request, 500, Date.now() - t0, e));
+      return withHeaders(error(500, 'server', 'Something went wrong. Please try again.'));
+    }
   },
   async scheduled(event, env, ctx) {
     ctx.waitUntil(dailyCleanup(env));
