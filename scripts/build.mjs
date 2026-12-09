@@ -1,8 +1,9 @@
-import { rmSync, mkdirSync, cpSync, readFileSync, writeFileSync } from 'node:fs';
+import { rmSync, mkdirSync, cpSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { walk, htmlPages } from './lib.mjs';
 import { header, footer, ctaBand, icons, SITE } from '../src/partials.mjs';
 import { enhance, SITE_NAME } from '../src/seo.mjs';
+import { isoDocPages } from './isodocs-pages.mjs';
 
 const pages = [];
 
@@ -11,20 +12,32 @@ mkdirSync('dist', { recursive: true });
 cpSync('public', 'dist', { recursive: true });
 cpSync('src/lib', 'dist/assets/js/lib', { recursive: true });
 
+function renderPage(raw, urlPath, srcFile, out) {
+  const nav = header.replace(`href="${urlPath}">`, `href="${urlPath}" aria-current="page">`);
+  let html = raw.replace('<!--HEADER-->', nav).replace('<!--FOOTER-->', footer).replace('<!--CTA-->', ctaBand);
+  html = html.replace(/<!--ICON:(\w+)-->/g, (_, k) => { if (!icons[k]) throw new Error(`unknown icon ${k} in ${srcFile}`); return icons[k]; });
+  const page = enhance(html, urlPath, { srcFile });
+  pages.push(page);
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, page.html);
+}
+
 for (const src of walk('src/pages')) {
   const out = join('dist', src.slice('src/pages'.length));
   mkdirSync(dirname(out), { recursive: true });
   if (src.endsWith('.html')) {
     const urlPath = src.slice('src/pages'.length).replace(/\\/g, '/').replace(/index\.html$/, '');
-    const nav = header.replace(`href="${urlPath}">`, `href="${urlPath}" aria-current="page">`);
-    let html = readFileSync(src, 'utf8').replace('<!--HEADER-->', nav).replace('<!--FOOTER-->', footer).replace('<!--CTA-->', ctaBand);
-    html = html.replace(/<!--ICON:(\w+)-->/g, (_, k) => { if (!icons[k]) throw new Error(`unknown icon ${k} in ${src}`); return icons[k]; });
-    const page = enhance(html, urlPath, { srcFile: src });
-    pages.push(page);
-    writeFileSync(out, page.html);
+    renderPage(readFileSync(src, 'utf8'), urlPath, src, out);
   } else {
     cpSync(src, out);
   }
+}
+
+// Generated pages: the ISO 9001 document drafts library (text in src/lib/isodocs-data*.js).
+for (const p of isoDocPages()) {
+  const out = join('dist', p.urlPath, 'index.html');
+  if (existsSync(out)) throw new Error(`${p.urlPath} exists in src/pages and is also generated`);
+  renderPage(p.html, p.urlPath, p.srcFile, out);
 }
 
 // Sitemap: indexable pages only, lastmod = last git change of the page source (omitted in a shallow clone).

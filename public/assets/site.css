@@ -405,3 +405,43 @@ input.cp-warn,td.cp-warn{background:#fff6df!important}
 .gbtn{display:inline-flex;align-items:center;gap:10px}
 .gbtn[aria-disabled="true"]{opacity:.5;pointer-events:none}
 .danger{border-color:var(--bad,#b42318)!important;color:var(--bad,#b42318)!important}
+
+/* ISO 9001 document library */
+.isodoc-bar{padding:18px 20px;margin-top:-48px;position:relative;margin-bottom:22px}
+.isodoc-bar .actions{margin-top:12px}
+.isodoc-personal summary{cursor:pointer;color:var(--ink)}
+.isodoc-personal summary .muted{color:var(--muted);font-size:.9rem}
+.isodoc-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px;margin-top:12px}
+.isodoc-pro{margin:10px 0 0;font-size:.9rem;color:var(--muted)}
+.isodoc-card .tag{white-space:nowrap}
+.isodoc-card .clauses{display:block;margin-top:10px;font-size:.82rem;color:var(--accent);font-weight:600}
+.isodoc-group{padding:24px 0 8px}
+.fill{background:#fff2b3;border-radius:3px;padding:0 2px;color:#5a4500}
+.doc-paper{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:4px;max-width:880px;margin:0 auto;padding:44px 52px;color:#252438;font-size:15px;line-height:1.6}
+.doc-paper.wide{max-width:1160px}
+@media(max-width:720px){.doc-paper{padding:22px 16px;font-size:14px}.doc-control{font-size:.74rem}.doc-control td{padding:5px 6px;word-wrap:normal;hyphens:auto}.doc-control .dc-title,.doc-control .dc-company{font-size:.9rem}.doc-control .dc-l{font-size:.6rem}}
+.doc-control{width:100%;border-collapse:collapse;margin-bottom:26px;font-size:.9rem;table-layout:fixed}
+.doc-control td{border:1px solid #b9b8cc;padding:6px 9px;vertical-align:middle;word-wrap:break-word}
+.doc-control .dc-l{display:block;font-weight:400;font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.doc-control td{font-weight:600;color:var(--ink)}
+.doc-control .dc-company{text-align:center;font-size:1.05rem;color:var(--navy)}
+.doc-control .dc-title{background:var(--accent-soft);font-size:1.15rem;color:var(--navy)}
+.doc-sec h2{font-size:1.12rem;color:var(--navy);border-bottom:2px solid var(--accent);padding-bottom:4px;margin:1.6em 0 .7em}
+.doc-sec h3{font-size:.98rem;color:var(--accent);margin:1.1em 0 .4em}
+.doc-sec ul,.doc-sec ol{padding-left:22px;margin:0 0 1em}
+.doc-sec li{margin-bottom:4px}
+.doc-table-wrap{overflow-x:auto;margin:0 0 1em}
+.doc-table{width:100%;border-collapse:collapse;font-size:.86rem;table-layout:fixed;word-wrap:break-word}
+.doc-table.many{min-width:640px}
+@media print{.doc-table.many{min-width:0}}
+.doc-table th{background:var(--navy);color:#fff;text-align:left;padding:6px 8px;font-weight:600;vertical-align:top}
+.doc-table td{border:1px solid #c9c8da;padding:6px 8px;vertical-align:top;height:2em}
+.doc-note{border-left:4px solid var(--accent);background:var(--accent-soft);padding:8px 12px;font-size:.9rem}
+.doc-foot{margin:28px 0 0;padding-top:8px;border-top:2px solid var(--navy);font-size:.78rem;color:var(--muted)}
+@media print{
+  body:has(.doc-paper) .print-brand{display:none!important}
+  .doc-paper{border:0;box-shadow:none;padding:0;max-width:none;font-size:10pt}
+  .doc-sec h2{break-after:avoid}
+  .doc-table tr,.doc-control{break-inside:avoid}
+  html[data-pro="off"] .doc-paper::before{content:"Preview: download with QMS Tools Pro";display:block;text-align:center;color:#c0362c;font-weight:700;margin-bottom:8px}
+}
