@@ -16,9 +16,10 @@ export const PLANS = [
 export const planById = (id) => PLANS.find((p) => p.id === id) || null;
 
 // While payments are not switched on, every Pro feature is open ("free during launch").
-// Set to false in the same PR that switches payments on.
+// Set to false before live Razorpay keys go in: the Worker refuses live keys while this is true
+// (test keys may run during the launch).
+// Whether checkout is open is decided by the Worker only: the pricing page asks /api/pay/config.
 export const LAUNCH_FREE = true;
-export const PAYMENTS_LIVE = false;
 
 // Public half of the pass-signing key (JWK). Filled in when Amol generates the key pair with
 // `node scripts/make-pass-keys.mjs`; the private half is stored only as a Cloudflare secret.

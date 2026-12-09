@@ -23,7 +23,10 @@
 <main class="container">
 <div class="card card-pad overlap">
   <p class="callout" id="launch"><span class="pro-badge">Pro</span> <strong>Free during launch.</strong> Payments are not open yet, so every Pro feature works without a pass. Set up your <a href="/pro/">company branding</a> now.</p>
+  <p class="callout" id="test-mode" hidden><strong>Test mode.</strong> Payments use Razorpay's test system: no real money is taken, and test passes work only on this site's test setup.</p>
+  <div class="field" id="cur-field" hidden><label for="currency">Pay in</label><select id="currency"><option value="INR">Indian rupees (₹)</option><option value="USD">US dollars (US$)</option></select></div>
   <div class="plans" id="plans"></div>
+  <div class="alert" id="pay-msg" role="status" aria-live="polite"></div>
   <p class="hint">Prices in India are in rupees; prices outside India are in US dollars. A pass is a one-time payment: it does not renew automatically. Payments will be handled by Razorpay (UPI, cards, netbanking, and international cards).</p>
 </div>
 
@@ -59,17 +62,91 @@
 </main>
 <!--FOOTER-->
 <script type="module">
-import { PLANS, PAYMENTS_LIVE, LAUNCH_FREE } from '/assets/js/lib/pro.js';
+import { PLANS, LAUNCH_FREE, planById, savePass } from '/assets/js/lib/pro.js';
 import { esc } from '/assets/js/lib/ui.js';
+const $ = (id) => document.getElementById(id);
 const per = { week: '7 days', month: '30 days', year: '1 year', team: '1 year, 5 people' };
-document.getElementById('launch').hidden = !LAUNCH_FREE;
-document.getElementById('plans').innerHTML = PLANS.map((p) => `<div class="card plan${p.id === 'year' ? ' best' : ''}">
+$('launch').hidden = !LAUNCH_FREE;
+let pay = { live: false };
+
+function renderPlans() {
+  $('plans').innerHTML = PLANS.map((p) => `<div class="card plan${p.id === 'year' ? ' best' : ''}">
   ${p.id === 'year' ? '<span class="tag">Best value</span>' : ''}<h3>${esc(p.name)}</h3>
   <div class="price">₹${p.inr.toLocaleString('en-IN')} <small>/ ${per[p.id]}</small></div>
   <div class="usd">US$${p.usd} outside India</div>
   <p>${esc(p.blurb)}</p>
-  <button class="btn ${p.id === 'year' ? 'primary' : ''}" type="button" ${PAYMENTS_LIVE ? `data-plan="${p.id}"` : 'disabled'}>${PAYMENTS_LIVE ? 'Buy' : 'Payments open soon'}</button>
+  <button class="btn ${p.id === 'year' ? 'primary' : ''}" type="button" ${pay.live ? `data-plan="${p.id}"` : 'disabled'}>${pay.live ? 'Buy' : 'Payments open soon'}</button>
 </div>`).join('');
+}
+function msg(html, tone = '') { const m = $('pay-msg'); m.className = `alert ${tone}`; m.innerHTML = html; }
+
+async function post(path, body) {
+  const res = await fetch(path, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  let data = {}; try { data = await res.json(); } catch { /* empty */ }
+  return { status: res.status, data };
+}
+function loadCheckout() {
+  if (window.Razorpay) return Promise.resolve();
+  return new Promise((ok, fail) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    sc.onload = ok; sc.onerror = () => fail(new Error('checkout'));
+    document.head.appendChild(sc);
+  });
+}
+
+function paid(v) {
+  savePass(v.pass);
+  const plan = planById(v.plan);
+  msg(`<strong>Payment received. ${esc(plan ? plan.name : 'Pro')} is active until ${esc(v.exp)}.</strong><br>
+    Order id: <code>${esc(v.orderId)}</code>. Pro is on in this browser now${pay.signedIn ? ' and on your account' : ''}; your receipt is on <a href="/account/">your account page</a>.<br>
+    Your pass (keep it to use Pro in another browser): <textarea readonly rows="3" style="width:100%;margin-top:6px" aria-label="Your Pro pass">${esc(v.pass)}</textarea>
+    <a class="btn small" href="/pro/">Set up report branding</a>`, 'ok');
+}
+
+async function buy(planId, btn) {
+  const currency = $('currency').value;
+  btn.disabled = true; msg('Starting secure checkout…');
+  try {
+    const o = await post('/api/order', { plan: planId, currency });
+    if (o.status === 401 && o.data.signIn) {
+      msg(`Please <a href="/account/?next=/pricing/">sign in with Google</a> first, so your Pro plan is saved to your account. Then come back here to pay.`, 'warn');
+      return;
+    }
+    if (o.status !== 200) { msg(esc(o.data.message || o.data.error || 'Checkout could not start. Please try again.'), 'err'); return; }
+    await loadCheckout();
+    const plan = planById(planId);
+    const rzp = new window.Razorpay({
+      key: o.data.keyId, order_id: o.data.orderId, amount: o.data.amount, currency: o.data.currency,
+      name: 'QMS Tools Pro', description: plan.name, theme: { color: '#12103a' },
+      handler: async (r) => {
+        msg('Checking your payment…');
+        const v = await post('/api/verify', r);
+        if (v.status === 200 && v.data.pass) paid(v.data);
+        else msg(`We could not confirm the payment yet (${esc(v.data.error || 'error')}). If money left your account, nothing is lost: write to <a href="mailto:connect@flow360.tech">connect@flow360.tech</a> with order id <code>${esc(r.razorpay_order_id)}</code> and payment id <code>${esc(r.razorpay_payment_id)}</code>.`, 'err');
+      },
+      modal: { ondismiss: () => { if (!$('pay-msg').classList.contains('ok')) msg('Checkout closed. You have not been charged.'); } },
+    });
+    rzp.on('payment.failed', (e) => msg(`Payment failed: ${esc(e?.error?.description || 'please try again')}. You have not been charged.`, 'err'));
+    rzp.open();
+  } catch {
+    msg('Checkout could not load. Check your connection or ad blocker and try again.', 'err');
+  } finally { btn.disabled = false; }
+}
+
+$('plans').addEventListener('click', (e) => { const b = e.target.closest('button[data-plan]'); if (b) buy(b.dataset.plan, b); });
+renderPlans();
+try {
+  const r = await fetch('/api/pay/config', { credentials: 'same-origin' });
+  if (r.ok) pay = await r.json();
+} catch { /* payments stay off */ }
+if (pay.live) {
+  pay.signedIn = document.cookie.split('; ').includes('qt_in=1');
+  $('cur-field').hidden = false;
+  $('currency').value = Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Calcutta' || Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Kolkata' ? 'INR' : 'USD';
+  $('test-mode').hidden = pay.mode !== 'test';
+  renderPlans();
+}
 </script>
 </body>
 </html>

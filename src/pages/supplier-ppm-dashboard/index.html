@@ -99,7 +99,7 @@ Status
 
     <h2 data-section="example">Worked example</h2>
     <p>Press <em>Load example</em> for six months of receipts from four fictional suppliers, four lots of 5,000 a month each (20,000 a month), with a target of 500 PPM over the last 3 months (September to November).</p>
-    <table class="data">
+    <div class="table-scroll"><table class="data">
       <thead><tr><th>Supplier</th><th class="num">Rejected, Sep–Nov</th><th class="num">PPM, Sep–Nov</th><th class="num">PPM, Jun–Aug</th><th>Status</th></tr></thead>
       <tbody>
         <tr><td>Forgings</td><td class="num">18 + 24 + 30 = 72</td><td class="num">72 ÷ 60,000 × 10⁶ = 1,200</td><td class="num">400</td><td>Above target, rising; November is above its p′ limit; cracks are 68 of 96 rejects</td></tr>
@@ -107,7 +107,7 @@ Status
         <tr><td>Plastics</td><td class="num">10 + 8 + 7 = 25</td><td class="num">417</td><td class="num">1,500</td><td>Within target, falling</td></tr>
         <tr><td>Castings</td><td class="num">5 + 5 + 4 = 14</td><td class="num">233</td><td class="num">250</td><td>Within target</td></tr>
       </tbody>
-    </table>
+    </table></div>
     <p>All suppliers together: 287 rejected of 480,000 received, 598 PPM over six months. The p′ chart calculation matches the worked example in the SPC for Excel article below (p̄ = 0.4774, average moving range of z = 10.4108, first month limits 32.96% to 62.52%); the unit tests check it.</p>
 
     <h2 data-section="sources">Sources</h2>

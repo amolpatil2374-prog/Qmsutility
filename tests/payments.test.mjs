@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { priceFor, verifyCheckoutSignature, verifyWebhookSignature, checkOrder, handle } from '../worker/payments.js';
+import { priceFor, verifyCheckoutSignature, verifyWebhookSignature, checkOrder, handle, paymentsReady, keysMatch } from '../worker/payments.js';
+import { readFileSync } from 'node:fs';
+import { LAUNCH_FREE, PASS_PUBLIC_KEY } from '../src/lib/pro.js';
 import { verifyPass } from '../src/lib/pro.js';
 
 // Razorpay's documented checks: checkout signature = HMAC-SHA256(order_id + "|" + payment_id, key secret);
@@ -39,21 +41,23 @@ async function setup() {
   const p = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
   const kv = new Map();
   const env = {
-    RAZORPAY_KEY_ID: 'rzp_test_x', RAZORPAY_KEY_SECRET: SECRET, RAZORPAY_WEBHOOK_SECRET: WH,
+    PAYMENTS_LIVE: '1', RAZORPAY_KEY_ID: 'rzp_test_x', RAZORPAY_KEY_SECRET: SECRET, RAZORPAY_WEBHOOK_SECRET: WH,
     PASS_PRIVATE_KEY: JSON.stringify(await crypto.subtle.exportKey('jwk', p.privateKey)),
     ORDERS: { get: async (k) => (kv.has(k) ? JSON.parse(kv.get(k)) : null), put: async (k, v) => kv.set(k, v) },
   };
-  const orders = new Map(), calls = [];
+  const pub = await crypto.subtle.exportKey('jwk', p.publicKey);
+  const orders = new Map(), payments = new Map(), calls = [];
   const fetchImpl = async (url, init = {}) => {
     calls.push([init.method || 'GET', url]);
     const path = url.replace('https://api.razorpay.com/v1', '');
     if (path === '/orders' && init.method === 'POST') { const b = JSON.parse(init.body); const o = { id: 'order_T1', ...b, status: 'created' }; orders.set(o.id, o); return Response.json(o); }
     const m = path.match(/^\/orders\/(.+)$/); if (m) return orders.has(m[1]) ? Response.json(orders.get(m[1])) : new Response('{}', { status: 404 });
-    const pm = path.match(/^\/payments\/(.+)$/); if (pm) return Response.json({ id: pm[1], order_id: 'order_T1' });
+    const pm = path.match(/^\/payments\/(.+)$/); if (pm) return Response.json(payments.get(pm[1]) || { id: pm[1], order_id: 'order_T1', status: 'created' });
     return new Response('{}', { status: 404 });
   };
-  const post = (path, body, headers = {}) => handle(new Request('https://qmstools.flow360.tech' + path, { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body), headers }), env, { fetchImpl, now: () => new Date('2026-12-08T10:00:00Z') });
-  return { env, kv, orders, calls, post, pub: await crypto.subtle.exportKey('jwk', p.publicKey) };
+  const post = (path, body, headers = {}) => handle(new Request('https://qmstools.flow360.tech' + path, { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body), headers }), env, { fetchImpl, now: () => new Date('2026-12-08T10:00:00Z'), publicKeyJwk: pub });
+  const get = (path) => handle(new Request('https://qmstools.flow360.tech' + path), env, { fetchImpl, publicKeyJwk: pub });
+  return { env, kv, orders, payments, calls, post, get, pub };
 }
 
 test('end to end: order at list price, verify, one pass per order, recover', async () => {
@@ -89,4 +93,70 @@ test('a tampered order amount is never accepted', async () => {
   const sig = ref(SECRET, `${o.orderId}|pay_9`);
   assert.equal((await t.post('/api/verify', { razorpay_order_id: o.orderId, razorpay_payment_id: 'pay_9', razorpay_signature: sig })).status, 402);
   assert.equal(t.kv.size, 0);
+});
+
+test('a captured payment counts as paid before the order status catches up', async () => {
+  const t = await setup();
+  const o = await (await t.post('/api/order', { plan: 'month', currency: 'INR' })).json();
+  t.orders.get(o.orderId).status = 'attempted';
+  const sig = ref(SECRET, `${o.orderId}|pay_2`);
+  // Payment authorised but not captured: still refused.
+  t.payments.set('pay_2', { id: 'pay_2', order_id: o.orderId, status: 'authorized', amount: 14900, currency: 'INR' });
+  assert.equal((await t.post('/api/verify', { razorpay_order_id: o.orderId, razorpay_payment_id: 'pay_2', razorpay_signature: sig })).status, 402);
+  // Captured, but for a smaller amount: refused.
+  t.payments.set('pay_2', { id: 'pay_2', order_id: o.orderId, status: 'captured', amount: 100, currency: 'INR' });
+  assert.equal((await t.post('/api/verify', { razorpay_order_id: o.orderId, razorpay_payment_id: 'pay_2', razorpay_signature: sig })).status, 402);
+  // Captured, full amount, this order: accepted.
+  t.payments.set('pay_2', { id: 'pay_2', order_id: o.orderId, status: 'captured', amount: 14900, currency: 'INR' });
+  const v = await (await t.post('/api/verify', { razorpay_order_id: o.orderId, razorpay_payment_id: 'pay_2', razorpay_signature: sig })).json();
+  assert.equal(v.plan, 'month');
+  assert.equal((await verifyPass(v.pass, t.pub, new Date('2026-12-08T10:00:00Z'))).ok, true);
+});
+
+test('a captured payment for another order does not pay this one', () => {
+  const order = { id: 'order_A', amount: 99900, currency: 'INR', status: 'attempted', notes: { plan: 'year' } };
+  assert.equal(checkOrder(order, { status: 'captured', order_id: 'order_B', amount: 99900, currency: 'INR' }).ok, false);
+  assert.equal(checkOrder(order, { status: 'captured', order_id: 'order_A', amount: 99900, currency: 'USD' }).ok, false);
+});
+
+test('payments stay closed until every piece is in place', async () => {
+  const t = await setup();
+  assert.deepEqual(paymentsReady(t.env, t.pub), { ready: true, missing: [], mode: 'test' });
+  assert.deepEqual(await (await t.get('/api/pay/config')).json(), { live: true, mode: 'test', keyId: 'rzp_test_x' });
+  // Each missing piece closes payments, and the routes answer 503 without calling Razorpay.
+  for (const [k, v] of [['PAYMENTS_LIVE', '0'], ['RAZORPAY_KEY_SECRET', ''], ['RAZORPAY_WEBHOOK_SECRET', ''], ['PASS_PRIVATE_KEY', ''], ['RAZORPAY_KEY_ID', 'key_without_prefix']]) {
+    const env = { ...t.env, [k]: v };
+    assert.equal(paymentsReady(env, t.pub).ready, false, k);
+  }
+  assert.ok(paymentsReady(t.env, null).missing.includes('PASS_PUBLIC_KEY'));
+  // Live keys need launch-free off; test keys may run during the launch.
+  const live = { ...t.env, RAZORPAY_KEY_ID: 'rzp_live_x' };
+  assert.deepEqual(paymentsReady(live, t.pub, true).missing, ['LAUNCH_FREE']);
+  assert.deepEqual(paymentsReady(live, t.pub, false), { ready: true, missing: [], mode: 'live' });
+  assert.equal(paymentsReady(t.env, t.pub, true).ready, true);
+  const other = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const otherPub = await crypto.subtle.exportKey('jwk', other.publicKey);
+  assert.ok(paymentsReady(t.env, otherPub).missing.includes('PASS_KEYS_MATCH'), 'a private key that does not match the public key is refused');
+  assert.equal(keysMatch(t.env.PASS_PRIVATE_KEY, t.pub), true);
+  t.env.PAYMENTS_LIVE = '0';
+  const before = t.calls.length;
+  assert.equal((await t.post('/api/order', { plan: 'year', currency: 'INR' })).status, 503);
+  assert.equal(t.calls.length, before);
+  assert.deepEqual(await (await t.get('/api/pay/config')).json(), { live: false, mode: null });
+});
+
+test('checkout calls from another site are refused', async () => {
+  const t = await setup();
+  assert.equal((await t.post('/api/order', { plan: 'year', currency: 'INR' }, { origin: 'https://evil.example' })).status, 403);
+  assert.equal((await t.post('/api/order', { plan: 'year', currency: 'INR' }, { origin: 'https://qmstools.flow360.tech' })).status, 200);
+});
+
+test('committed settings agree: payments on means a public key in the site', () => {
+  const cfg = JSON.parse(readFileSync('wrangler.jsonc', 'utf8').replace(/^\s*\/\/.*$/gm, ''));
+  if (cfg.vars.PAYMENTS_LIVE === '1') {
+    assert.ok(PASS_PUBLIC_KEY && PASS_PUBLIC_KEY.x && PASS_PUBLIC_KEY.y, 'PASS_PUBLIC_KEY must be filled in');
+  } else {
+    assert.equal(cfg.vars.PAYMENTS_LIVE, '0');
+  }
+  if (!LAUNCH_FREE) assert.ok(PASS_PUBLIC_KEY, 'with launch-free off, passes must be checkable');
 });

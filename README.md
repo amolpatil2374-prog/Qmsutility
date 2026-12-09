@@ -14,11 +14,15 @@ Separate from the Flow360 marketing site; nothing here touches www.flow360.tech.
 - `/pricing/`, `/pro/` (pass + branding, noindex), `/refund-policy/`
 - `/attribute-agreement-analysis/` and `/control-plan-builder/` are Pro tools
 - `src/lib/pro.js`: plan catalogue (approved prices), pass verification (ECDSA P-256), branding storage.
-  `LAUNCH_FREE` / `PAYMENTS_LIVE` switch the paywall and checkout.
+  `LAUNCH_FREE` switches the paywall; checkout opens only when the Worker's /api/pay/config says payments are live.
 - `src/lib/pro-boot.js` (loaded on every page) applies branding to Excel (`setBrand` in xlsx.js) and the print header.
 - `worker/payments.js`: Razorpay order / verify / webhook / recover endpoints for the Worker.
-  Mounted by worker/index.js only when PAYMENTS_LIVE is "1"; needs secrets RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET,
-  RAZORPAY_WEBHOOK_SECRET, PASS_PRIVATE_KEY. Orders are kept in D1 (or a KV binding ORDERS). Keys: `node scripts/make-pass-keys.mjs`.
+  Open only when PAYMENTS_LIVE is "1" AND secrets RAZORPAY_KEY_ID (rzp_test_ or rzp_live_), RAZORPAY_KEY_SECRET,
+  RAZORPAY_WEBHOOK_SECRET and PASS_PRIVATE_KEY exist AND the private key matches PASS_PUBLIC_KEY in src/lib/pro.js
+  (`paymentsReady()`); otherwise every route but /api/pay/config answers 503. Orders are kept in D1 (or a KV binding
+  ORDERS). Keys: `node scripts/make-pass-keys.mjs`. Switch-on steps: content/payments-setup.md.
+- Browser tests: `npm run build && npm run test:e2e` (Playwright, Chromium). They run the real Worker code against
+  dist/ with a fake Razorpay in test mode: OEE and Cp/Cpk journeys, checkout, mobile width and form labels on every page.
 
 `src/lib/xlsx.js` is a small built-in .xlsx reader/writer (no third-party library), so files
 are parsed in the browser. Reading .xlsx needs `DecompressionStream` (current Chrome, Edge, Firefox, Safari 16.4+).

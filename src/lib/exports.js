@@ -28,6 +28,7 @@ export function oeeWorkbook(v, r) {
         ['Lost to defects (quality)', { f: `${R.ct}*(${R.tot}-${R.good})/60`, v: r.losses.qualityMinutes }],
       ].map((row, i) => [...row, { f: `IFERROR(B${(R.loss || 0) + i}/${R.pl},"")`, v: row[1].v / v.planned }]) },
     { text: 'Formulas: Evocon, "How to calculate OEE". Fully productive time = good pieces × ideal cycle time; the four rows add up to the planned time.' },
+    ...(r.losses.speedGainMinutes > 0 ? [{ text: `Performance is above 100%: the machine ran ${r.losses.speedGainMinutes.toFixed(2)} min faster than the ideal cycle time allows, so slow-running loss is shown as 0. Check the ideal cycle time.` }] : []),
   ] })));
   return writeXlsx([sheet], { title: 'OEE calculation' });
 }

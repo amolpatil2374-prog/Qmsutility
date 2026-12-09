@@ -5,7 +5,7 @@
 //   DB     D1 database `qmstools`       accounts, sync, Pro plans, receipts       (required for accounts)
 //   FILES  R2 bucket `qmstools-files`   encrypted Pro files                        (optional)
 //   GOOGLE_CLIENT_ID (variable), GOOGLE_CLIENT_SECRET (secret)                    (required for sign-in)
-//   PAYMENTS_LIVE "1" mounts the Razorpay routes in worker/payments.js            (off until Razorpay is ready)
+//   PAYMENTS_LIVE "1" + Razorpay secrets + matching pass keys open worker/payments.js  (off until Razorpay is ready)
 //   FILES_OPEN "1" lets every signed-in user use the vault during the launch; FILE_* limits in MB.
 import * as auth from './auth.js';
 import { handleAccount, dailyCleanup } from './account.js';
@@ -32,10 +32,8 @@ export async function route(request, env, opts = {}) {
   if (p === '/api/auth/google/start' && request.method === 'GET') return auth.start(request, env);
   if (p === '/api/auth/google/callback' && request.method === 'GET') return auth.callback(request, env, opts);
   if (p === '/api/auth/logout' && request.method === 'POST') return auth.logout(request, env);
-  if (PAYMENT_ROUTES.includes(p)) {
-    if (env.PAYMENTS_LIVE !== '1') return error(503, 'payments_off', 'Payments are not open yet. Pro is free during the launch.');
-    return handlePayments(request, env, opts);
-  }
+  // payments.js answers 503 on every route but /api/pay/config until paymentsReady() is true.
+  if (PAYMENT_ROUTES.includes(p)) return handlePayments(request, env, opts);
   return handleAccount(request, env, opts);
 }
 
