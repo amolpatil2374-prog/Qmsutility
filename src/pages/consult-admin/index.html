@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Consultation Slots and Bookings (Admin)</title>
+<meta name="description" content="Site owner page: add consultation slots, see bookings, send meeting invitations and record refunds.">
+<link rel="canonical" href="https://qmstools.flow360.tech/consult-admin/">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head"><div class="container">
+  <div class="crumbs"><a href="/iso-consultant/">ISO consultant</a> / Admin</div>
+  <h1>Consultation slots and bookings</h1>
+  <p class="lead">For the site owner only. Sign in with the Google account listed in the ADMIN_EMAILS setting. Times are in IST.</p>
+</div></div>
+
+<main class="container">
+<div class="alert" id="top-msg" role="status" aria-live="polite"></div>
+
+<section id="admin" hidden>
+<div class="card card-pad overlap">
+  <h2>Add free times</h2>
+  <p class="muted">Each slot is one hour; visitors can book up to 3 back-to-back slots. Slots that overlap an existing one are skipped. The default is every hour from 07:00 to midnight IST, every day.</p>
+  <div class="kpis">
+    <div class="field"><label for="from">From date</label><input type="date" id="from"></div>
+    <div class="field"><label for="to">To date</label><input type="date" id="to"></div>
+    <div class="field"><label for="times">Start times (IST)</label><input id="times" value="07:00, 08:00, 09:00, 10:00, 11:00, 12:00, 13:00, 14:00, 15:00, 16:00, 17:00, 18:00, 19:00, 20:00, 21:00, 22:00, 23:00" placeholder="10:00, 15:00"><span class="hint">24-hour clock, separated by commas.</span></div>
+  </div>
+  <div class="field"><label>Days</label><div class="actions" id="days"></div></div>
+  <div class="actions"><button type="button" class="btn" id="preview">Preview</button><button type="button" class="btn primary" id="add" disabled>Add slots</button></div>
+  <p id="preview-out" class="muted"></p>
+  <div class="alert" id="add-msg" role="status" aria-live="polite"></div>
+</div>
+
+<section class="block"><div class="card card-pad">
+  <h2>Bookings</h2>
+  <p class="muted">For each confirmed booking: open "Send invitation" (Google Calendar, with the booker already added as a guest), click <em>Add Google Meet video conferencing</em>, save, and choose <em>Send</em> so Google emails the invitation. Then paste the Meet link here so it also shows on the booker's page. Refunds: refund the payment in the Razorpay dashboard first, then click "Mark refunded".</p>
+  <div class="scroll"><table class="data"><thead><tr><th>When (IST)</th><th>Who</th><th>Topic and question</th><th>Status</th><th>Meeting and actions</th></tr></thead><tbody id="bookings"></tbody></table></div>
+  <div class="alert" id="bk-msg" role="status" aria-live="polite"></div>
+</div></section>
+
+<section class="block"><div class="card card-pad">
+  <h2>Upcoming slots</h2>
+  <div id="slots"></div>
+</div></section>
+</section>
+</main>
+<!--FOOTER-->
+<script type="module">
+import { CONSULT, expandPattern, fmtIst, utcToIst, googleCalendarUrl, STATUS_TEXT } from '/assets/js/lib/consult.js';
+import { esc } from '/assets/js/lib/ui.js';
+import { hasSession, api } from '/assets/js/lib/account.js';
+const $ = (id) => document.getElementById(id);
+const msg = (id, html, tone = '') => { const m = $(id); m.className = `alert ${tone}`; m.innerHTML = html; };
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+$('days').innerHTML = DAYS.map((d, i) => `<label style="font-weight:500"><input type="checkbox" value="${i}" checked> ${d}</label>`).join(' ');
+const todayIst = utcToIst(new Date().toISOString()).date;
+$('from').value = todayIst;
+$('to').value = utcToIst(new Date(Date.now() + 13 * 86400000).toISOString()).date;
+
+let planned = [];
+function plan() {
+  const weekdays = [...$('days').querySelectorAll('input:checked')].map((x) => +x.value);
+  const times = $('times').value.split(',').map((s) => s.trim()).filter(Boolean);
+  const bad = times.find((t) => !/^([01]\d|2[0-3]):[0-5]\d$/.test(t));
+  if (bad) { $('preview-out').textContent = `"${bad}" is not a time like 09:30.`; planned = []; $('add').disabled = true; return; }
+  planned = expandPattern({ from: $('from').value, to: $('to').value, weekdays, times }).filter((s) => Date.parse(s) > Date.now());
+  $('preview-out').innerHTML = planned.length ? `${planned.length} slots: ${planned.slice(0, 6).map((s) => esc(fmtIst(s))).join('; ')}${planned.length > 6 ? ' …' : ''}` : 'No slots in that range.';
+  $('add').disabled = planned.length === 0;
+}
+for (const id of ['from', 'to', 'times']) $(id).addEventListener('change', plan);
+$('days').addEventListener('change', plan);
+$('preview').addEventListener('click', plan);
+$('add').addEventListener('click', async () => {
+  $('add').disabled = true;
+  const r = await api('POST', '/api/consult/admin/slots', { startsAt: planned });
+  if (r.status === 200) msg('add-msg', `Added ${r.data.added} slots.${r.data.skipped.length ? ` Skipped ${r.data.skipped.length} that overlap existing slots.` : ''}`, 'ok');
+  else msg('add-msg', esc(r.data.message || 'Could not add slots.'), 'err');
+  await load();
+});
+
+let data = { slots: [], bookings: [] };
+function bookingRow(b) {
+  const c = b.company || {};
+  const ids = [c.gstin && `GSTIN ${c.gstin}`, c.cin && `CIN ${c.cin}`, c.udyam].filter(Boolean).map(esc).join('<br>');
+  const who = `${esc(c.contactName || b.name || '')}${c.designation ? `, ${esc(c.designation)}` : ''}<br><strong>${esc(c.companyName || '')}</strong>${c.city ? `, ${esc(c.city)}` : ''}
+    ${b.email ? `<br><a href="mailto:${esc(b.email)}">${esc(b.email)}</a>` : '<br><span class="muted">Account deleted</span>'}${c.phone ? `<br>${esc(c.phone)}` : ''}${ids ? `<br><span class="muted">${ids}</span>` : ''}`;
+  const invite = googleCalendarUrl({ startsAt: b.startsAt, minutes: b.minutes, title: 'ISO consultation (QMS Tools by Flow360)', guest: b.email || '',
+    details: `Topic: ${b.topic || ''}\n\n${b.details || ''}\n\nBooking ${b.id}, order ${b.orderId || ''}. Manage: https://qmstools.flow360.tech/iso-consultant/` });
+  const live = b.status === 'paid' || b.status === 'done';
+  return `<tr data-id="${esc(b.id)}">
+    <td>${esc(fmtIst(b.startsAt))}<br><span class="muted">${b.minutes / 60} h, ₹${b.amount}${b.freeHour ? ' (first hour free)' : ''}</span></td><td>${who}</td>
+    <td><strong>${esc(b.topic || '')}</strong><br><span style="white-space:pre-wrap">${esc(b.details || '')}</span></td>
+    <td>${esc(STATUS_TEXT[b.status] || b.status)}${b.cancelledBy ? `<br><span class="muted">by ${esc(b.cancelledBy)}</span>` : ''}${b.note ? `<br><span class="muted">${esc(b.note)}</span>` : ''}<br><span class="muted">${esc(b.orderId || '')} ${esc(b.paymentId || '')}</span></td>
+    <td>${live ? `<a class="btn small" href="${esc(invite)}" target="_blank" rel="noopener">Send invitation</a>
+      <div class="actions"><input aria-label="Meeting link" data-link value="${esc(b.meetLink || '')}" placeholder="https://meet.google.com/…" style="min-width:200px"><button type="button" class="btn small" data-act="meet">Save link</button></div>
+      <div class="actions">${b.status === 'paid' ? '<button type="button" class="btn small" data-act="done">Mark done</button><button type="button" class="btn small" data-act="cancel">Consultant cancels (refund)</button>' : ''}</div>` : ''}
+      ${b.status === 'refund_due' ? '<button type="button" class="btn small primary" data-act="refunded">Mark refunded</button>' : ''}</td></tr>`;
+}
+function render() {
+  $('bookings').innerHTML = data.bookings.length ? data.bookings.map(bookingRow).join('') : '<tr><td colspan="5" class="muted">No bookings yet.</td></tr>';
+  const upcoming = data.slots.filter((s) => Date.parse(s.startsAt) > Date.now());
+  $('slots').innerHTML = upcoming.length ? `<div class="scroll"><table class="data"><thead><tr><th>When (IST)</th><th>State</th><th></th></tr></thead><tbody>${upcoming.map((s) => `<tr data-slot="${esc(s.id)}"><td>${esc(fmtIst(s.startsAt))}</td><td>${esc(s.state === 'open' ? 'Free' : STATUS_TEXT[s.state] || s.state)}</td><td>${s.state === 'open' ? '<button type="button" class="btn small" data-act="del">Remove</button>' : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">No upcoming slots. Add some above.</p>';
+}
+$('bookings').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const row = b.closest('tr[data-id]');
+  if ((b.dataset.act === 'cancel' || b.dataset.act === 'refunded') && b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = `Confirm: ${b.textContent}`; return; }
+  const body = { id: row.dataset.id, action: b.dataset.act };
+  if (b.dataset.act === 'meet') body.meetLink = row.querySelector('[data-link]').value;
+  b.disabled = true;
+  const r = await api('POST', '/api/consult/admin/booking', body);
+  msg('bk-msg', r.status === 200 ? 'Saved.' : esc(r.data.message || 'Could not save.'), r.status === 200 ? 'ok' : 'err');
+  await load();
+});
+$('slots').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-act="del"]'); if (!b) return;
+  b.disabled = true;
+  const r = await api('POST', '/api/consult/admin/slot-delete', { id: b.closest('tr').dataset.slot });
+  if (r.status !== 200) msg('add-msg', esc(r.data.message || 'Could not remove.'), 'err');
+  await load();
+});
+
+async function load() {
+  const r = await api('GET', '/api/consult/admin');
+  if (r.status === 401) { msg('top-msg', 'Please <a href="/account/?next=/consult-admin/">sign in</a> with the admin Google account.', 'warn'); return; }
+  if (r.status === 403) { msg('top-msg', 'This account is not an admin. Sign in with the Google account listed in ADMIN_EMAILS.', 'err'); return; }
+  if (r.status !== 200) { msg('top-msg', esc(r.data.message || 'Bookings are not available.'), 'err'); return; }
+  data = r.data; $('admin').hidden = false; msg('top-msg', ''); render();
+}
+if (!hasSession()) msg('top-msg', 'Please <a href="/account/?next=/consult-admin/">sign in</a> with the admin Google account.', 'warn');
+else { plan(); await load(); }
+</script>
+</body>
+</html>

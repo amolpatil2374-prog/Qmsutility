@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Book an ISO Consultant Online: ₹500 per Hour</title>
+<meta name="description" content="Book an online call with an ISO consultant at ₹500 an hour: ISO 9001, IATF 16949, ISO 17025, QA/QC and quality tools. Pick free hours and pay online.">
+<link rel="canonical" href="https://qmstools.flow360.tech/iso-consultant/">
+<meta property="og:title" content="Book an ISO Consultant Online">
+<meta property="og:description" content="Online consultations by the hour on ISO certification, QA/QC and quality tools. Pick free hours and pay online.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / ISO consultant</div>
+  <h1>Book an ISO consultant online</h1>
+  <p class="lead">An online video call, one hour or longer, to talk through your questions on ISO certification, QA/QC work and quality tools. Pick a free time and tell us what you need help with. Your company's first hour is free.</p>
+</div></div>
+
+<main class="container">
+<div class="card card-pad overlap">
+  <p class="callout" id="test-mode" hidden><strong>Test mode.</strong> Payments use Razorpay's test system: no real money is taken and bookings are not real.</p>
+  <div class="consult-price"><span class="now" id="price-now">₹500</span><s id="price-list">₹2,000</s><span class="off" id="price-off">Launch offer</span></div>
+  <p id="free-note" hidden><strong>Your company's first hour is free.</strong></p>
+  <p class="muted" id="price-note">Per hour, GST included. Online video call (Google Meet).</p>
+
+  <h2 style="margin-top:22px">Your consultant</h2>
+  <div id="consultants"><p>We assign the most experienced consultant available for your topic and time. Our consultants work hands-on with ISO management systems and shop-floor quality: setting up and running a QMS, preparing for certification and customer audits, closing audit findings, and using SPC, MSA, FMEA, PPAP and 8D in real plants and labs.</p>
+  <p>Tell us your question when you book, and the consultant comes prepared with practical answers for your situation.</p></div>
+
+  <h2 style="margin-top:22px">Choose a time</h2>
+  <p class="muted" id="tz-note">Times are in India Standard Time (IST).</p>
+  <div id="slots"><p>Loading free times…</p></div>
+
+  <section id="book" hidden>
+    <p style="margin-top:18px"><strong id="chosen"></strong></p>
+  </section>
+  <div class="alert" id="msg" role="status" aria-live="polite"></div>
+</div>
+
+<section class="block" id="company-block" hidden><div class="card card-pad">
+  <form id="company-form" autocomplete="on" onsubmit="return false">
+    <h2>Your company details</h2>
+    <p class="muted">So the consultant knows who they are meeting, and for your GST invoice. Company ids are checked for format only.</p>
+    <div class="kpis two">
+      <div class="field"><label for="c-contact">Your name</label><input id="c-contact" name="name" autocomplete="name" maxlength="80" required></div>
+      <div class="field"><label for="c-desig">Designation <span class="muted">(optional)</span></label><input id="c-desig" autocomplete="organization-title" maxlength="80"></div>
+      <div class="field"><label for="c-company">Company name</label><input id="c-company" autocomplete="organization" maxlength="120" required></div>
+      <div class="field"><label for="c-city">City <span class="muted">(optional)</span></label><input id="c-city" autocomplete="address-level2" maxlength="60"></div>
+      <div class="field"><label for="c-gstin">GSTIN</label><input id="c-gstin" maxlength="15" placeholder="27ABCDE1234F1Z5" style="text-transform:uppercase"></div>
+      <div class="field"><label for="c-cin">CIN or LLPIN</label><input id="c-cin" maxlength="21" placeholder="U72900MH2015PTC123456" style="text-transform:uppercase"></div>
+      <div class="field"><label for="c-udyam">Udyam registration number</label><input id="c-udyam" maxlength="19" placeholder="UDYAM-MH-26-0012345" style="text-transform:uppercase"></div>
+      <div class="field"><label for="c-phone">Phone <span class="muted">(optional)</span></label><input id="c-phone" type="tel" autocomplete="tel" maxlength="20"><span class="hint">Only if the call drops and the consultant needs to reach you.</span></div>
+    </div>
+    <div class="consent-box" id="free-box"><label><input type="checkbox" id="claim-free" checked> <span><strong>Use my company's free first hour.</strong> One free hour per company, checked on GSTIN (PAN), CIN/LLPIN, Udyam number, company name and your account. Needs at least one of the three ids.</span></label></div>
+  </form>
+</div></section>
+
+<section class="block" id="question-block" hidden><div class="card card-pad">
+  <form id="question-form" onsubmit="return false">
+    <h2>Your question</h2>
+    <div class="kpis two">
+      <div class="field"><label for="hours">Length</label><select id="hours"></select><span class="hint" id="hours-hint"></span></div>
+      <div class="field"><label for="topic">Topic</label><select id="topic"></select></div>
+    </div>
+    <div class="field"><label for="details">What would you like help with?</label>
+      <textarea id="details" rows="5" maxlength="1000" placeholder="For example: we are a 60-person machining shop preparing for ISO 9001 stage 1 audit in March. We need help with our risk register and internal audit plan."></textarea>
+      <span class="hint"><span id="count">0</span> / 1000 characters. Do not include confidential customer drawings or other people's personal data.</span></div>
+    <div class="actions" id="book-actions"></div>
+    <p class="hint">Your slot is held for 15 minutes while you pay. By booking you agree to the <a href="/terms/#consultations">terms</a> and the <a href="/refund-policy/#consultations">cancellation and refund policy</a>.</p>
+    <div class="alert" id="msg2" role="status" aria-live="polite"></div>
+  </form>
+</div></section>
+
+<section class="block" id="mine-block" hidden>
+  <div class="card card-pad">
+    <h2>Your bookings</h2>
+    <div id="mine"></div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="prose" style="max-width:none">
+    <h2>What you can ask about</h2>
+    <ul>
+      <li><strong>ISO certification:</strong> ISO 9001, IATF 16949, ISO 14001, ISO 45001 and ISO/IEC 17025 (including NABL accreditation for labs). Where to start, what documents you need, how audits work, how to close audit findings.</li>
+      <li><strong>QA / QC activities:</strong> incoming, in-process and final inspection, sampling plans, calibration, non-conformance handling, customer complaints and CAPA.</li>
+      <li><strong>Quality tools:</strong> SPC and control charts, Cp/Cpk, MSA and gauge R&amp;R, FMEA, control plans, PPAP, 8D and root cause analysis. Bring your data and we can work through it with the <a href="/">free tools on this site</a>.</li>
+    </ul>
+    <h2>How long to book</h2>
+    <p>One hour suits a focused question, such as how to answer an audit finding or how to read a Cpk study. Book two or three back-to-back hours for a walkthrough, such as reviewing your quality manual and procedures before a certification audit, or setting up a control plan and PFMEA for a new part.</p>
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><strong>Sign in with Google</strong> on <a href="/account/?next=/iso-consultant/">your account page</a>, so your booking is saved to your account.</li>
+      <li><strong>Pick a free time</strong> above, fill in your company details, choose how many hours you need and describe your question, so the consultant can prepare.</li>
+      <li><strong>Book your free first hour, or pay online</strong> by UPI, card or netbanking (Razorpay). Each company gets one free first hour; more hours and later bookings are paid. Your booking is confirmed when the payment is confirmed, and a receipt appears on your account page.</li>
+      <li><strong>Get the invitation.</strong> You receive a Google Calendar invitation with the Google Meet link by email; the link also appears under "Your bookings" on this page.</li>
+    </ol>
+    <h2>Free first hour</h2>
+    <p>Each company can have its first hour free, once. We check this on your GSTIN (by its PAN, so all of a company's GST registrations count as one), CIN or LLPIN, Udyam number, company name and Google account. If you cancel a free hour 24 hours or more before the start, you can use it again; a later cancellation or a missed call uses it up.</p>
+    <h2>Cancelling</h2>
+    <p>Cancel 24 hours or more before the start for a full refund, from "Your bookings" on this page. Later cancellations are not refunded. If the consultant has to cancel, you get a full refund or a new time. Details are in the <a href="/refund-policy/#consultations">refund policy</a>.</p>
+    <h2>Good to know</h2>
+    <ul>
+      <li>A consultation is practical guidance on your questions. It is not an audit or a certification decision, and nobody can promise you a certificate: only an accredited certification body can certify you.</li>
+      <li>We do not record the call unless you ask us to at the start.</li>
+      <li>We store your booking, company details, topic and question to arrange the call; your question, name and phone are deleted 90 days after the meeting. See the <a href="/privacy/">privacy notice</a>.</li>
+      <li>Need an invoice with your GST number? Write to <a href="mailto:connect@flow360.tech">connect@flow360.tech</a> with your order id.</li>
+    </ul>
+  </div>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+<script type="module">
+import { CONSULT, CONSULTANTS, consultantsReady, priceForHours, consecutive, checkCompany, TOPICS, DETAILS_MAX, fmtIst, utcToIst, checkRequest, cancelOutcome, icsFor, STATUS_TEXT } from '/assets/js/lib/consult.js';
+import { esc, download } from '/assets/js/lib/ui.js';
+import { hasSession, api } from '/assets/js/lib/account.js';
+const $ = (id) => document.getElementById(id);
+const inr = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
+const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+const inIndia = tz === 'Asia/Kolkata' || tz === 'Asia/Calcutta';
+const localTime = (iso) => new Date(iso).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const when = (iso) => fmtIst(iso) + (inIndia ? '' : ` (${localTime(iso)} your time)`);
+let selected = null, open = false, mode = null;
+
+function msg(html, tone = '') {
+  // Messages show next to the Pay button while the booking forms are open, otherwise at the top.
+  const formsOpen = !$('question-block').hidden;
+  for (const id of ['msg', 'msg2']) { const m = $(id); const on = (id === 'msg2') === formsOpen; m.className = `alert ${on ? tone : ''}`; m.innerHTML = on ? html : ''; }
+}
+const COMPANY_KEY = 'qmstools.consult.company.v1'; // kept in this browser only, to fill the form next time
+const CFIELDS = { contactName: 'c-contact', designation: 'c-desig', companyName: 'c-company', city: 'c-city', gstin: 'c-gstin', cin: 'c-cin', udyam: 'c-udyam', phone: 'c-phone' };
+const readCompany = () => Object.fromEntries(Object.entries(CFIELDS).map(([k, id]) => [k, $(id).value]));
+try { const saved = JSON.parse(localStorage.getItem(COMPANY_KEY) || 'null'); if (saved) for (const [k, id] of Object.entries(CFIELDS)) if (saved[k]) $(id).value = saved[k]; } catch { /* ignore */ }
+$('free-box').hidden = !CONSULT.freeFirstHour;
+$('free-note').hidden = !CONSULT.freeFirstHour;
+const claimFree = () => CONSULT.freeFirstHour && $('claim-free').checked;
+$('claim-free').addEventListener('change', () => renderChosen());
+
+// Price and consultant profile come from the same catalogue the server charges from.
+$('price-now').textContent = inr(CONSULT.inr);
+$('price-list').textContent = inr(CONSULT.listInr);
+$('price-off').textContent = `Launch offer: save ${Math.round((1 - CONSULT.inr / CONSULT.listInr) * 100)}%`;
+$('price-note').textContent = `Per hour, GST included. Standard rate ${inr(CONSULT.listInr)} per hour. Book 1 to ${CONSULT.maxHours} back-to-back hours. Online video call (Google Meet).`;
+if (consultantsReady()) {
+  $('consultants').innerHTML += CONSULTANTS.map((c) => `<div class="consultant"><h3>${esc(c.name)}</h3>
+    ${c.role ? `<p class="muted" style="margin:0 0 6px">${esc(c.role)}</p>` : ''}
+    <ul>${c.qualifications.map((q) => `<li>${esc(q)}</li>`).join('')}</ul>
+    ${c.experience ? `<p>${esc(c.experience)}</p>` : ''}
+    ${c.languages?.length ? `<p class="muted">Languages: ${esc(c.languages.join(', '))}</p>` : ''}</div>`).join('');
+}
+if (!inIndia) $('tz-note').textContent = `Times are in India Standard Time (IST), with your own time (${tz || 'local'}) in brackets.`;
+$('topic').innerHTML = TOPICS.map((t) => `<option>${esc(t)}</option>`).join('');
+$('details').addEventListener('input', () => { $('count').textContent = $('details').value.length; });
+
+let allSlots = [];
+function renderHours() {
+  if (!selected) return;
+  const max = [...Array(CONSULT.maxHours).keys()].map((i) => i + 1).filter((h) => consecutive(allSlots, selected.id, h)).pop() || 1;
+  const cur = Math.min(Number($('hours').value) || 1, max);
+  $('hours').innerHTML = [...Array(max).keys()].map((i) => `<option value="${i + 1}" ${i + 1 === cur ? 'selected' : ''}>${i + 1} hour${i ? 's' : ''}</option>`).join('');
+  $('hours-hint').textContent = max < CONSULT.maxHours ? `Up to ${max} hour${max > 1 ? 's' : ''} free from this time.` : '';
+  renderChosen();
+}
+function renderChosen() {
+  if (!selected) return;
+  const h = Number($('hours').value) || 1;
+  const amount = priceForHours(h, claimFree());
+  $('chosen').textContent = `${when(selected.startsAt)}, ${h} hour${h > 1 ? 's' : ''}: ${amount === 0 ? 'free' : inr(amount)}${claimFree() ? ' (first hour free)' : ''}`;
+  const pay = $('pay'); if (pay) pay.textContent = amount === 0 ? 'Book my free hour' : `Pay ${inr(amount)} and book`;
+}
+$('hours').addEventListener('change', renderChosen);
+function renderSlots(slots) {
+  allSlots = slots;
+  if (!open) { $('slots').innerHTML = '<p><strong>Bookings open soon.</strong> Free times will appear here. Questions now? Write to <a href="mailto:connect@flow360.tech">connect@flow360.tech</a>.</p>'; return; }
+  if (!slots.length) { $('slots').innerHTML = '<p>All current times are booked. New times are added every week; please check back soon.</p>'; return; }
+  const days = new Map();
+  for (const s of slots) { const d = utcToIst(s.startsAt).date; if (!days.has(d)) days.set(d, []); days.get(d).push(s); }
+  $('slots').innerHTML = [...days.values()].map((list) => `<div class="slot-day">${esc(fmtIst(list[0].startsAt).split(',')[0])}</div>
+    <div class="slot-list">${list.map((s) => `<button type="button" data-slot="${esc(s.id)}" data-start="${esc(s.startsAt)}" aria-pressed="false" title="${esc(when(s.startsAt))}">${esc(utcToIst(s.startsAt).time)}</button>`).join('')}</div>`).join('');
+}
+
+$('slots').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-slot]'); if (!b) return;
+  $('slots').querySelectorAll('button[aria-pressed="true"]').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+  b.setAttribute('aria-pressed', 'true');
+  selected = { id: b.dataset.slot, startsAt: b.dataset.start };
+  for (const id of ['book', 'company-block', 'question-block']) $(id).hidden = false;
+  msg(''); renderHours();
+  $('company-block').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+function renderBookActions() {
+  $('book-actions').innerHTML = hasSession()
+    ? `<button type="button" class="btn primary" id="pay">Pay ${esc(inr(CONSULT.inr))} and book</button>`
+    : `<a class="btn primary" href="/account/?next=/iso-consultant/">Sign in with Google to book</a>`;
+}
+
+async function post(path, body) { return api('POST', path, body); }
+function loadCheckout() {
+  if (window.Razorpay) return Promise.resolve();
+  return new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'https://checkout.razorpay.com/v1/checkout.js'; sc.onload = ok; sc.onerror = () => fail(new Error('checkout')); document.head.appendChild(sc); });
+}
+
+async function booked(b) {
+  for (const id of ['book', 'company-block', 'question-block']) $(id).hidden = true;
+  selected = null;
+  msg(`<strong>Booked: ${esc(when(b.startsAt))}.</strong> You will receive a Google Calendar invitation with the meeting link by email.${b.orderId ? ` Order id <code>${esc(b.orderId)}</code>; your receipt is on <a href="/account/">your account page</a>.` : ''}`, 'ok');
+  await Promise.all([loadSlots(), loadMine()]);
+  $('msg').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+async function book(btn) {
+  if (!selected) { msg('Choose a time first.', 'warn'); return; }
+  const co = checkCompany(readCompany(), { claimFree: claimFree() });
+  if (!co.ok) { msg(esc(co.error), 'warn'); return; }
+  try { localStorage.setItem(COMPANY_KEY, JSON.stringify(co.company)); } catch { /* ignore */ }
+  const req = checkRequest({ topic: $('topic').value, details: $('details').value });
+  if (!req.ok) { msg(esc(req.error), 'warn'); return; }
+  btn.disabled = true; msg('Holding your slot…');
+  try {
+    const o = await post('/api/consult/book', { slotId: selected.id, hours: Number($('hours').value) || 1, topic: req.topic, details: req.details, company: co.company, claimFree: claimFree() });
+    if (o.data.error === 'free_used') { $('claim-free').checked = false; renderChosen(); msg(`${esc(o.data.message)} The price above now shows paid hours.`, 'warn'); return; }
+    if (o.status === 200 && o.data.free) { booked(o.data.booking); return; }
+    if (o.status === 401) { msg('Please <a href="/account/?next=/iso-consultant/">sign in with Google</a> first.', 'warn'); return; }
+    if (o.data.error === 'consent_required') { msg('Please accept the updated privacy notice on <a href="/account/?next=/iso-consultant/">your account page</a>, then come back to book.', 'warn'); return; }
+    if (o.status !== 200) { msg(esc(o.data.message || 'Booking could not start. Please try again.'), 'err'); if (o.status === 409) await loadSlots(); return; }
+    await loadCheckout();
+    const secs = Math.max(60, Math.floor((Date.parse(o.data.holdUntil) - Date.now()) / 1000));
+    msg(`Your slot is held until ${esc(new Date(o.data.holdUntil).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))}. Complete the payment in the Razorpay window.`);
+    const rzp = new window.Razorpay({
+      key: o.data.keyId, order_id: o.data.orderId, amount: o.data.amount, currency: o.data.currency, timeout: secs,
+      name: 'QMS Tools by Flow360', description: `ISO consultation, ${fmtIst(o.data.startsAt)}`, theme: { color: '#12103a' },
+      prefill: { name: o.data.prefill?.name || '', email: o.data.prefill?.email || '' },
+      handler: async (r) => {
+        msg('Checking your payment…');
+        const v = await post('/api/consult/verify', r);
+        if (v.status === 200 && v.data.booking?.status === 'paid') await booked(v.data.booking); else if (v.status === 200) {
+          msg(`Payment received, but ${esc(v.data.booking?.note || 'the slot could not be confirmed')} We will refund you in full; nothing else is needed from you.`, 'warn');
+          await loadMine();
+        } else msg(`We could not confirm the payment yet (${esc(v.data.message || 'error')}). If money left your account, nothing is lost: write to <a href="mailto:connect@flow360.tech">connect@flow360.tech</a> with order id <code>${esc(r.razorpay_order_id)}</code> and payment id <code>${esc(r.razorpay_payment_id)}</code>.`, 'err');
+      },
+      modal: { ondismiss: () => { if (!$('msg').classList.contains('ok') && !$('msg2').classList.contains('ok')) msg('Checkout closed. You have not been charged. Your slot stays held for a few minutes if you want to try again.'); } },
+    });
+    rzp.on('payment.failed', (e) => msg(`Payment failed: ${esc(e?.error?.description || 'please try again')}. You have not been charged.`, 'err'));
+    rzp.open();
+  } catch {
+    msg('Checkout could not load. Check your connection or ad blocker and try again.', 'err');
+  } finally { btn.disabled = false; }
+}
+$('book-actions').addEventListener('click', (e) => { const b = e.target.closest('#pay'); if (b) book(b); });
+
+function bookingHtml(b) {
+  const live = b.status === 'paid';
+  const outcome = live ? cancelOutcome(b.startsAt) : null;
+  const cancelText = b.status === 'held' ? 'Release this slot' : b.amount === 0 ? 'Cancel' : outcome === 'full_refund' ? 'Cancel (full refund)' : 'Cancel (no refund)';
+  return `<div class="booking-row" data-id="${esc(b.id)}">
+    <div class="when">${esc(when(b.startsAt))}, ${b.minutes / 60} hour${b.minutes > 60 ? 's' : ''}${b.freeHour ? ', first hour free' : ''}</div>
+    <div><span class="chip ${live || b.status === 'done' ? 'good' : b.status === 'held' || b.status === 'refund_due' ? 'warn' : ''}">${esc(STATUS_TEXT[b.status] || b.status)}</span> ${esc(b.topic || '')}</div>
+    ${b.note ? `<p class="muted">${esc(b.note)}</p>` : ''}
+    ${live ? (b.meetLink ? `<p>Meeting link: <a href="${esc(b.meetLink)}" rel="noopener" target="_blank">${esc(b.meetLink)}</a></p>` : '<p class="muted">The meeting link arrives by Google Calendar invitation and will show here too.</p>') : ''}
+    ${b.orderId && b.status !== 'held' ? `<p class="muted">Order id <code>${esc(b.orderId)}</code>${b.paymentId ? `, payment id <code>${esc(b.paymentId)}</code>` : ''}</p>` : ''}
+    <div class="actions">
+      ${live ? '<button type="button" class="btn small" data-act="ics">Add to my calendar (.ics)</button>' : ''}
+      ${(live && outcome !== 'too_late') || b.status === 'held' ? `<button type="button" class="btn small" data-act="cancel">${esc(cancelText)}</button>` : ''}
+    </div></div>`;
+}
+
+let mine = [];
+async function loadMine() {
+  if (!hasSession()) return;
+  const r = await api('GET', '/api/consult/mine');
+  if (r.status !== 200) return;
+  mine = r.data.bookings || [];
+  $('mine-block').hidden = mine.length === 0;
+  $('mine').innerHTML = mine.map(bookingHtml).join('');
+}
+$('mine').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const row = b.closest('[data-id]'); const bk = mine.find((x) => x.id === row.dataset.id); if (!bk) return;
+  if (b.dataset.act === 'ics') {
+    download(icsFor({ id: bk.id, startsAt: bk.startsAt, minutes: bk.minutes, title: 'ISO consultation (QMS Tools by Flow360)', description: `Topic: ${bk.topic || ''}\nMeeting link: ${bk.meetLink || 'sent by Google Calendar invitation'}\nManage: https://qmstools.flow360.tech/iso-consultant/`, location: bk.meetLink || 'Online' }), 'iso-consultation.ics', 'text/calendar');
+    return;
+  }
+  if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = `Yes, ${b.textContent.toLowerCase()}`; return; }
+  b.disabled = true;
+  const r = await post('/api/consult/cancel', { bookingId: bk.id });
+  const said = { full_refund: 'Booking cancelled. Your full refund will be started within 3 working days.', free_kept: 'Booking cancelled. Your company can still use its free hour.', free_used: 'Booking cancelled. Because it was less than 24 hours before the start, the free hour counts as used.' };
+  if (r.status === 200) msg(said[r.data.outcome] || 'Booking cancelled.', 'ok');
+  else msg(esc(r.data.message || 'Could not cancel. Please write to connect@flow360.tech.'), 'err');
+  await Promise.all([loadMine(), loadSlots()]);
+});
+
+async function loadSlots() {
+  try {
+    const r = await fetch('/api/consult/slots', { credentials: 'same-origin' });
+    const d = r.ok ? await r.json() : { open: false, slots: [] };
+    open = !!d.open; mode = d.mode;
+    renderSlots(d.slots || []);
+    $('test-mode').hidden = mode !== 'test';
+  } catch { open = false; renderSlots([]); }
+}
+renderBookActions();
+await loadSlots();
+await loadMine();
+</script>
+</body>
+</html>

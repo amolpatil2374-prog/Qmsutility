@@ -20,6 +20,7 @@ import { json, error, nowIso, newId, sameOrigin, readJson, POLICY_VERSION, INACT
 import { currentUser, clearCookies, log } from './auth.js';
 import { isSyncKey, MAX_DOC_BYTES, MAX_USER_BYTES } from '../src/lib/sync.js';
 import { planById, signPass } from '../src/lib/pro.js';
+import { forgetBookings, consultCleanup } from './consult.js';
 
 const MB = 1024 * 1024;
 const TOOL_RE = /^[a-z0-9-]{2,40}$/;
@@ -86,6 +87,7 @@ async function deleteFiles(env, userId) {
 export async function deleteUser(env, userId, reason = 'account_deleted') {
   await deleteFiles(env, userId);
   await env.DB.batch([
+    ...(await forgetBookings(env, userId)),
     env.DB.prepare('DELETE FROM files WHERE user_id = ?').bind(userId),
     env.DB.prepare('DELETE FROM vault WHERE user_id = ?').bind(userId),
     env.DB.prepare('DELETE FROM docs WHERE user_id = ?').bind(userId),
@@ -123,16 +125,17 @@ export async function handleAccount(request, env, { now = () => new Date() } = {
 
     if (path === '/api/account/export' && method === 'GET') {
       const all = (sql) => env.DB.prepare(sql).bind(user.id).all().then((r) => r.results || []);
-      const [docs, usage, ents, receipts, files] = await Promise.all([
+      const [docs, usage, ents, receipts, files, bookings] = await Promise.all([
         all('SELECT key, rev, updated_at, data FROM docs WHERE user_id = ?'), all('SELECT tool, month, count, last_at FROM usage WHERE user_id = ?'),
         all('SELECT plan, starts, exp, seats, source, order_id FROM entitlements WHERE user_id = ?'),
         all('SELECT receipt_no, order_id, payment_id, plan, currency, amount_minor, status, issued_at FROM receipts WHERE user_id = ?'),
         all('SELECT id, bytes, created_at FROM files WHERE user_id = ?'),
+        all('SELECT id, starts_at, minutes, status, topic, details, contact_name, designation, phone, company_name, city, gstin, cin, udyam, free_hour, meet_link, order_id, payment_id, amount_minor, currency, created_at, paid_at, cancelled_at FROM bookings WHERE user_id = ?'),
       ]);
       const out = {
         exported: t, account: { id: user.id, email: user.email, name: user.name, created: user.created_at, lastSeen: user.last_seen_at, consentAt: user.consent_at, consentVersion: user.consent_version, syncEnabled: !!user.sync_enabled },
         syncedData: docs.map((d) => ({ key: d.key, rev: d.rev, updated: d.updated_at, value: safeParse(d.data) })),
-        toolsUsed: usage, proPlans: ents, receipts, encryptedFiles: files.map((f) => ({ ...f, note: 'Encrypted on your device; download it from the account page and open it with your passphrase.' })),
+        toolsUsed: usage, proPlans: ents, receipts, consultations: bookings, encryptedFiles: files.map((f) => ({ ...f, note: 'Encrypted on your device; download it from the account page and open it with your passphrase.' })),
       };
       return new Response(JSON.stringify(out, null, 2), { headers: { 'content-type': 'application/json', 'content-disposition': `attachment; filename="qmstools-account-${t.slice(0, 10)}.json"`, 'cache-control': 'no-store' } });
     }
@@ -290,5 +293,6 @@ export async function dailyCleanup(env, now = new Date()) {
     AND NOT EXISTS (SELECT 1 FROM entitlements e WHERE e.user_id = users.id AND e.exp >= ?) LIMIT 50`).bind(cutoff, today).all();
   for (const u of stale.results || []) await deleteUser(env, u.id, 'inactive_deleted');
   await env.DB.prepare('DELETE FROM security_log WHERE at < ?').bind(daysFrom(now, -366)).run();
+  await consultCleanup(env, now);
   return { deleted: (stale.results || []).length };
 }
