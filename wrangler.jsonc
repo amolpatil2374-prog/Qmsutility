@@ -33,5 +33,7 @@
   },
   // Daily clean-up at 02:00 India time: expired sessions, accounts unused for 12 months, old logs.
   "triggers": { "crons": ["30 20 * * *"] },
-  "observability": { "enabled": false }
+  // Workers Logs (free): only our own console lines from worker/index.js logLine() — method, path,
+  // status, duration, error. Automatic invocation logs stay off: they would store headers and IPs.
+  "observability": { "enabled": true, "head_sampling_rate": 1, "logs": { "invocation_logs": false } }
 }

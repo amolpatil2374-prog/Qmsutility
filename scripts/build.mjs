@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import { walk, htmlPages } from './lib.mjs';
 import { header, footer, ctaBand, icons, SITE } from '../src/partials.mjs';
 import { enhance, SITE_NAME } from '../src/seo.mjs';
+import { businessBlock } from '../src/lib/business.js';
 
 const pages = [];
 
@@ -17,7 +18,7 @@ for (const src of walk('src/pages')) {
   if (src.endsWith('.html')) {
     const urlPath = src.slice('src/pages'.length).replace(/\\/g, '/').replace(/index\.html$/, '');
     const nav = header.replace(`href="${urlPath}">`, `href="${urlPath}" aria-current="page">`);
-    let html = readFileSync(src, 'utf8').replace('<!--HEADER-->', nav).replace('<!--FOOTER-->', footer).replace('<!--CTA-->', ctaBand);
+    let html = readFileSync(src, 'utf8').replace('<!--HEADER-->', nav).replace('<!--FOOTER-->', footer).replace('<!--CTA-->', ctaBand).replace(/<!--BUSINESS-->/g, businessBlock());
     html = html.replace(/<!--ICON:(\w+)-->/g, (_, k) => { if (!icons[k]) throw new Error(`unknown icon ${k} in ${src}`); return icons[k]; });
     const page = enhance(html, urlPath, { srcFile: src });
     pages.push(page);

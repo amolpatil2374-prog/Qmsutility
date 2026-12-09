@@ -20,6 +20,8 @@ on /pricing/, if any piece is missing. Nothing here changes prices: they come fr
    the receipt on /account/, a refund in the dashboard, and /api/recover with the order and payment ids.
 
 ## 2. Live
+First fill in src/lib/business.js (legal name, address, grievance officer, court city): the Worker refuses live keys
+until they are published (E-Commerce Rules 2020). See content/legal-review-2026-12-09.md.
 A PR sets `LAUNCH_FREE` to false (the Worker refuses live keys while it is true) and updates the "free during
 launch" wording. Then replace the three Razorpay secrets with the live ones (`rzp_live_…`) and a new webhook
 secret. Keep the same pass keys. `/api/pay/config` must then show `"mode":"live"`.

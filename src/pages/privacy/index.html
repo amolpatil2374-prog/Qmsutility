@@ -14,7 +14,7 @@
 <div class="page-head"><div class="container">
   <div class="crumbs"><a href="/">All tools</a></div>
   <h1>Privacy notice</h1>
-  <p class="lead">Version 2026-12-08. Draft under legal review: the wording may change before payments open.</p>
+  <p class="lead">Version 2026-12-09.</p>
 </div></div>
 <main class="container">
 <div class="card card-pad overlap prose" style="max-width:820px">
@@ -30,6 +30,7 @@
 
 <h2>Who we are</h2>
 <p>QMS Tools (qmstools.flow360.tech) is run by Flow360 ("we", "us"). For your account data, we are the Data Fiduciary under India's Digital Personal Data Protection Act, 2023, and the controller under the UK and EU GDPR. Contact: <a href="mailto:connect@flow360.tech">connect@flow360.tech</a>.</p>
+<!--BUSINESS-->
 
 <h2>Using the tools without an account</h2>
 <p>Numbers, measurements and files you type, paste or open are processed by your web browser on your own device. They are not sent to, stored on or logged by our servers. Drafts, your workspace, the calibration register and branding are kept in your browser's local storage; clearing your browser data deletes them.</p>
@@ -44,10 +45,11 @@
 <tr><td>Count of how often you open each tool, per month (not what you enter)</td><td>To show "tools used" on your account page and improve the tools you use most</td><td>As for the account</td></tr>
 <tr><td>Pro plan, start and expiry; payment receipts (order id, payment id, plan, amount, currency, date)</td><td>To give you Pro, refunds and receipts, and for tax records</td><td>Plan: as for the account. Receipts: as long as Indian tax law requires (up to 8 years), with your name and email removed when you delete the account</td></tr>
 <tr><td>Encrypted Pro files and their encrypted names; the encrypted copy of your vault key</td><td>To store files you choose to keep with your account</td><td>Until you delete them or the account</td></tr>
-<tr><td>Session records (a one-way hash of your sign-in token) and a security log of sign-ins, deletions and vault changes</td><td>To keep you signed in and to investigate misuse</td><td>Sessions: 30 days after last use. Security log: 1 year</td></tr>
+<tr><td>Session records (a one-way hash of your sign-in token) and a security log of sign-ins, deletions and vault changes</td><td>To keep you signed in and to investigate misuse</td><td>Sessions: 30 days after last use. Security log: 1 year, also after you delete your account, because India's DPDP Rules 2025 (rule 8(3)) require processing logs to be kept for a year. It holds an internal account number, the time and the event, not your name or email.</td></tr>
+<tr><td>Technical request log for our account and payment service: the type of request, the page address called (without query text), the result code, the time taken, and an error message if something failed. No IP address, cookie, account number, email or content.</td><td>To find and fix errors</td><td>Up to 7 days, kept by Cloudflare</td></tr>
 </tbody></table></div>
 <p>We ask Google only for your basic profile (name and email). We never see your Google password or anything else in your Google account.</p>
-<p><strong>Legal basis.</strong> Under the DPDP Act we process your account data with your consent. Under the GDPR, we rely on providing the service you asked for (Article 6(1)(b)) and, for tools-used counts, our legitimate interest in improving the tools (Article 6(1)(f)); receipts are kept to meet legal obligations (Article 6(1)(c)).</p>
+<p><strong>Legal basis.</strong> Under the DPDP Act we process your account data with your consent, and keep receipts and the security log because the law requires it (section 7). Under the GDPR, we rely on providing the service you asked for (Article 6(1)(b)) and, for tools-used counts, our legitimate interest in improving the tools (Article 6(1)(f)); receipts and the security log are kept to meet legal obligations (Article 6(1)(c)), and the technical request log serves our legitimate interest in a working, secure service (Article 6(1)(f)). Your name and email are needed to run an account; without them you can still use every tool, signed out.</p>
 
 <h2>How synced data and files are protected</h2>
 <ul>
@@ -59,36 +61,38 @@
 </ul>
 
 <h2>Cookies</h2>
-<p>We use no analytics, advertising or tracking cookies, and no analytics script. If you sign in, we set three cookies that are strictly necessary: <code>__Host-qt_sid</code> (keeps you signed in, 30 days), <code>qt_in</code> (tells our pages you are signed in, so signed-out visitors never contact our servers), and <code>__Host-qt_oauth</code> (protects the sign-in step, 10 minutes).</p>
+<p>We use no analytics, advertising or tracking cookies, and no analytics script. If you sign in, we set three cookies that are strictly necessary: <code>__Host-qt_sid</code> (keeps you signed in, 30 days), <code>qt_in</code> (tells our pages you are signed in, so they only call your account when you are), and <code>__Host-qt_oauth</code> (protects the sign-in step, 10 minutes).</p>
 
 <h2>Who processes data for us</h2>
 <ul>
-<li><strong>Cloudflare</strong> hosts the site, the database and file storage. Cloudflare runs a global network, so your data may be processed outside India.</li>
+<li><strong>Cloudflare</strong> hosts the site, the database, file storage and the technical request log. Cloudflare runs a global network, so your data may be processed outside India.</li>
 <li><strong>Google</strong> confirms your identity when you sign in.</li>
 <li><strong>Razorpay</strong> will handle payments once Pro payments open, under its own privacy policy. We never receive card, UPI or bank details.</li>
 </ul>
+<p>Where the GDPR applies, transfers outside the UK and EEA are covered by the Standard Contractual Clauses in Cloudflare's and Google's data processing terms.</p>
 <p>We do not sell, rent or share your data with anyone else, including your customers, suppliers or competitors, except where the law requires it.</p>
 
 <h2>Your rights</h2>
 <ul>
 <li><strong>Access and portability:</strong> download everything we hold from your account page (<em>Download my data</em>).</li>
 <li><strong>Correction:</strong> edit your data in the tools; your name and email update from Google each time you sign in.</li>
-<li><strong>Erasure and withdrawing consent:</strong> turn sync off (deletes synced copies) or delete your account (deletes everything except anonymised receipts). Both take one click.</li>
+<li><strong>Erasure and withdrawing consent:</strong> turn sync off (deletes synced copies) or delete your account (deletes everything except receipts, without your name or email, and the one-year security log described above). Both take one click.</li>
 <li><strong>Nomination:</strong> under the DPDP Act you may nominate someone to exercise these rights if you die or become unable to; email us with their name and contact details.</li>
 <li><strong>Objection and restriction</strong> (GDPR): email us.</li>
+<li>We answer requests about your rights within 30 days.</li>
 </ul>
 
 <h2>Grievances and complaints</h2>
-<p>Write to our grievance contact at <a href="mailto:connect@flow360.tech">connect@flow360.tech</a> with the subject "Privacy". We aim to reply within 7 days and to resolve the matter within 30 days. If you are not satisfied, you can complain to the Data Protection Board of India; if you are in the UK, to the Information Commissioner's Office (ico.org.uk); if you are in the EU, to your national data protection authority.</p>
+<p>Write to our grievance contact at <a href="mailto:connect@flow360.tech">connect@flow360.tech</a> with the subject "Privacy". We acknowledge your message within 48 hours and resolve it within 30 days. If you are not satisfied, you can complain to the Data Protection Board of India; if you are in the UK, to the Information Commissioner's Office (ico.org.uk); if you are in the EU, to your national data protection authority.</p>
 
 <h2>If something goes wrong</h2>
-<p>If a personal data breach affects you, we will email you without delay with what happened, when, the likely consequences, what we have done, what you can do, and who to contact. We will report it to the Data Protection Board of India, and, where the GDPR applies, to the regulator within 72 hours.</p>
+<p>If a personal data breach affects you, we will email you without delay with what happened, when, the likely consequences, what we have done, what you can do, and who to contact. We will report it to the Data Protection Board of India within 72 hours of becoming aware of it, and, where the GDPR applies, to the regulator within 72 hours.</p>
 
 <h2>Inactive accounts</h2>
 <p>If you do not sign in for 12 months, we delete your account, synced data and files automatically. Accounts with an active Pro plan are kept until the plan ends. Your account page shows the date. Deleted data may stay in Cloudflare's automatic database backups for up to 30 days before it is gone for good.</p>
 
 <h2>Children</h2>
-<p>QMS Tools is a professional tool for adults. Accounts are not for anyone under 18.</p>
+<p>QMS Tools is a professional tool for adults. Accounts are not for anyone under 18: you confirm you are 18 or over when you sign in.</p>
 
 <h2>Changes</h2>
 <p>If we change how we use your data, we will update this notice, change its version, and ask you to agree again on your account page before sync continues.</p>
