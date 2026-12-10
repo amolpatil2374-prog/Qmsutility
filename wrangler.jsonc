@@ -26,8 +26,9 @@
   "vars": {
     "GOOGLE_CLIENT_ID": "665762762623-pnuhju0um2gadkbh5882hg9tm68fptoe.apps.googleusercontent.com",
     "PAYMENTS_LIVE": "0",
-    // ISO consultation bookings (worker/consult.js). "1" opens them once Razorpay keys and ADMIN_EMAILS exist.
-    "CONSULT_OPEN": "0",
+    // ISO consultation bookings (worker/consult.js). Open once the ADMIN_EMAILS secret exists and migration
+    // 0002 is applied; free first hour only until the Razorpay secrets are added too.
+    "CONSULT_OPEN": "1",
     "FILES_OPEN": "1",
     "FILE_MAX_MB": "25",
     "FILE_QUOTA_MB": "100",

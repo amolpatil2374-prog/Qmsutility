@@ -2,14 +2,14 @@
 
 Page: https://qmstools.flow360.tech/iso-consultant/ — admin: https://qmstools.flow360.tech/consult-admin/
 
-Bookings stay closed ("Bookings open soon") until every item below is done. `consultReady()` in
-`worker/consult.js` checks them; the admin page works before that, so slots can be added first.
+`CONSULT_OPEN` is "1" in wrangler.jsonc. Bookings open as soon as steps 1 and 2 are done: until the
+Razorpay secrets exist (step 3) visitors can book only their company's **free first hour**; paid hours
+show "open soon". `consultReady()` in `worker/consult.js` checks all this.
 
-## 1. Database table (once)
-```
-npx wrangler d1 migrations apply qmstools --remote
-```
-This adds `consult_slots` and `bookings` (migrations/0002_consultations.sql).
+## 1. Database tables (once)
+Either run `npx wrangler d1 migrations apply qmstools --remote`, or open Cloudflare dashboard → Storage &
+databases → D1 → qmstools → Console, paste the whole of migrations/0002_consultations.sql and run it.
+This adds `consult_slots`, `bookings` and `free_claims`.
 
 ## 2. Admin account (Cloudflare dashboard → Workers → qmsutility → Settings → Variables and secrets)
 - Add a **secret** `ADMIN_EMAILS` = the Google email you sign in with (several: comma-separated).
@@ -22,8 +22,8 @@ This adds `consult_slots` and `bookings` (migrations/0002_consultations.sql).
   events `payment.captured` and `order.paid`, same webhook secret.
 - Test with `rzp_test_` keys first. Live keys only after the seller details on /privacy/ and /terms/ are complete.
 
-## 4. Open bookings
-Set `CONSULT_OPEN` to `"1"` in wrangler.jsonc (in a PR) and merge.
+## 4. Close bookings
+To close bookings, set `CONSULT_OPEN` to `"0"` in wrangler.jsonc (or as a dashboard variable).
 
 ## Running a booking
 1. A confirmed booking appears on /consult-admin/ with the booker's name, email, topic and question.

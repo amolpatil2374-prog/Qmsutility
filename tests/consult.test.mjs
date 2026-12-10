@@ -95,11 +95,16 @@ test('the shown price and the charged price come from one catalogue', () => {
 
 test('bookings stay closed until every piece is in place', () => {
   const full = { CONSULT_OPEN: '1', RAZORPAY_KEY_ID: 'rzp_test_1', RAZORPAY_KEY_SECRET: 's', RAZORPAY_WEBHOOK_SECRET: 'w', DB: {}, GOOGLE_CLIENT_ID: 'c', GOOGLE_CLIENT_SECRET: 's', ADMIN_EMAILS: 'a@example.com' };
-  assert.deepEqual(consultReady(full), { ready: true, missing: [], mode: 'test' });
-  assert.deepEqual(consultReady({ ...full, CONSULT_OPEN: '0' }).missing, ['CONSULT_OPEN']);
+  assert.deepEqual(consultReady(full), { ready: true, payments: true, missing: [], mode: 'test' });
+  assert.deepEqual(consultReady({ ...full, CONSULT_OPEN: '0' }), { ready: false, payments: false, missing: ['CONSULT_OPEN'], mode: null });
   assert.deepEqual(consultReady({ ...full, ADMIN_EMAILS: ' ' }).missing, ['ADMIN_EMAILS']);
-  assert.deepEqual(consultReady({ ...full, RAZORPAY_KEY_ID: 'nope' }).missing, ['RAZORPAY_KEY_ID_FORMAT']);
   assert.deepEqual(consultReady({ ...full, GOOGLE_CLIENT_SECRET: '' }).missing, ['ACCOUNTS']);
+  // Without Razorpay: open for the free first hour only.
+  const noPay = consultReady({ ...full, RAZORPAY_KEY_ID: '', RAZORPAY_KEY_SECRET: '', RAZORPAY_WEBHOOK_SECRET: '' });
+  assert.equal(noPay.ready, true);
+  assert.equal(noPay.payments, false);
+  assert.equal(noPay.mode, null);
+  assert.deepEqual(consultReady({ ...full, RAZORPAY_KEY_ID: 'nope' }), { ready: true, payments: false, missing: ['RAZORPAY_KEY_ID_FORMAT'], mode: null });
 });
 
 // ---------- Worker flow ----------
@@ -436,4 +441,23 @@ test('a late cancellation uses up the free hour; contact details are erased afte
   assert.equal(row.details, null);
   assert.equal(row.company_name, 'Shree Precision Tools Pvt. Ltd.');
   assert.equal(row.gstin, '27AAPFU0939F1ZV');
+});
+
+test('before Razorpay is set up, only the free first hour can be booked', async () => {
+  const ctx = await setup({ extra: { RAZORPAY_KEY_ID: '', RAZORPAY_KEY_SECRET: '', RAZORPAY_WEBHOOK_SECRET: '' } });
+  const { slots } = await withSlots(ctx, ['10:00', '11:00']);
+  const pub = await (await ctx.call('/api/consult/slots')).json();
+  assert.equal(pub.open, true);
+  assert.equal(pub.freeOnly, true);
+  assert.equal(pub.slots.length, 2);
+  const a = await ctx.signIn('a@example.com');
+  const paid = await ctx.call('/api/consult/book', { method: 'POST', cookie: a, body: form(slots[0].id) });
+  assert.equal(paid.status, 503);
+  assert.equal((await paid.json()).error, 'paid_closed');
+  assert.equal((await ctx.call('/api/consult/book', { method: 'POST', cookie: a, body: form(slots[0].id, { hours: 2, claimFree: true }) })).status, 503);
+  const f = await (await ctx.call('/api/consult/book', { method: 'POST', cookie: a, body: form(slots[0].id, { claimFree: true }) })).json();
+  assert.equal(f.booking.status, 'paid');
+  assert.equal(f.booking.amount, 0);
+  assert.equal(ctx.orders.size, 0);
+  assert.equal((await ctx.call('/api/consult/verify', { method: 'POST', cookie: a, body: {} })).status, 503);
 });

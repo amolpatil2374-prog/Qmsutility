@@ -18,7 +18,8 @@
 //   POST /api/consult/admin/slot-delete  { id }                  remove a free slot
 //   POST /api/consult/admin/booking      { id, action: 'meet'|'done'|'cancel'|'refunded', meetLink? }
 //
-// Bookings open only when consultReady() finds everything in place (see the list in it). The admin
+// Bookings open when consultReady() finds CONSULT_OPEN, Google sign-in and ADMIN_EMAILS in place. Until the
+// Razorpay keys are added too (payments: false), only the free first hour (1 hour) can be booked. The admin
 // routes work before that, so slots can be set up first.
 import { json, error, nowIso, newId, sameOrigin, readJson, sha256, POLICY_VERSION } from './http.js';
 import { currentUser, accountsEnabled } from './auth.js';
@@ -34,15 +35,17 @@ const hashKeys = (keys) => Promise.all(keys.map((k) => sha256(`consult-free:${k}
 
 /** What is still missing before visitors can book and pay. */
 export function consultReady(env) {
-  const missing = [];
+  const missing = [], paymentsMissing = [];
   if (env.CONSULT_OPEN !== '1') missing.push('CONSULT_OPEN');
-  for (const k of ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'RAZORPAY_WEBHOOK_SECRET']) if (!env[k]) missing.push(k);
-  const id = String(env.RAZORPAY_KEY_ID || '');
-  const mode = id.startsWith('rzp_test_') ? 'test' : id.startsWith('rzp_live_') ? 'live' : null;
-  if (env.RAZORPAY_KEY_ID && !mode) missing.push('RAZORPAY_KEY_ID_FORMAT');
   if (!accountsEnabled(env)) missing.push('ACCOUNTS');
   if (!adminEmails(env).length) missing.push('ADMIN_EMAILS');
-  return { ready: missing.length === 0, missing, mode };
+  for (const k of ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'RAZORPAY_WEBHOOK_SECRET']) if (!env[k]) paymentsMissing.push(k);
+  const id = String(env.RAZORPAY_KEY_ID || '');
+  const keyMode = id.startsWith('rzp_test_') ? 'test' : id.startsWith('rzp_live_') ? 'live' : null;
+  if (env.RAZORPAY_KEY_ID && !keyMode) paymentsMissing.push('RAZORPAY_KEY_ID_FORMAT');
+  const ready = missing.length === 0;
+  const payments = ready && paymentsMissing.length === 0;
+  return { ready, payments, missing: [...missing, ...paymentsMissing], mode: payments ? keyMode : null };
 }
 
 export const adminEmails = (env) => String(env.ADMIN_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
@@ -132,12 +135,12 @@ export async function handleConsult(request, env, { fetchImpl = fetch, now = () 
           WHERE s.starts_at >= ? AND s.starts_at <= ? AND (s.booking_id IS NULL OR b.id IS NULL
             OR b.status IN ('expired', 'cancelled', 'refund_due', 'refunded') OR (b.status = 'held' AND b.hold_until < ?))
           ORDER BY s.starts_at LIMIT 300`).bind(lead, horizon, t).all()).results || [] : [];
-      return json({ open: state.ready, mode: state.ready ? state.mode : null, price: { inr: CONSULT.inr, listInr: CONSULT.listInr, minutes: CONSULT.minutes, maxHours: CONSULT.maxHours },
+      return json({ open: state.ready, payments: state.payments, freeOnly: state.ready && !state.payments, mode: state.mode, price: { inr: CONSULT.inr, listInr: CONSULT.listInr, minutes: CONSULT.minutes, maxHours: CONSULT.maxHours },
         slots: rows.map((r) => ({ id: r.id, startsAt: r.starts_at, minutes: r.minutes })) });
     }
 
     if (path === '/api/consult/webhook' && method === 'POST') {
-      if (!state.ready) return json({ ignored: true, reason: 'closed' });
+      if (!state.payments) return json({ ignored: true, reason: 'closed' });
       const raw = await request.text();
       if (!(await verifyWebhookSignature(raw, request.headers.get('x-razorpay-signature'), env.RAZORPAY_WEBHOOK_SECRET))) return json({ error: 'Bad signature' }, 400);
       const evt = JSON.parse(raw);
@@ -171,6 +174,7 @@ export async function handleConsult(request, env, { fetchImpl = fetch, now = () 
       const req = checkRequest(b);
       if (!req.ok) return error(400, 'form', req.error);
       const claimFree = CONSULT.freeFirstHour && b.claimFree === true;
+      if (!state.payments && !(claimFree && Number(b.hours || 1) === 1)) return error(503, 'paid_closed', "Paid hours open soon. For now you can book your company's free first hour (1 hour).");
       const co = checkCompany(b.company, { claimFree });
       if (!co.ok) return error(400, 'company', co.error);
       const keyHashes = claimFree ? await hashKeys(freeKeys(co.company, user.id)) : [];
@@ -231,7 +235,7 @@ export async function handleConsult(request, env, { fetchImpl = fetch, now = () 
     }
 
     if (path === '/api/consult/verify' && method === 'POST') {
-      if (!state.ready) return error(503, 'closed', 'Bookings are not open yet.');
+      if (!state.payments) return error(503, 'closed', 'Payments are not open yet.');
       const b = await readJson(request, 2000);
       if (!(await verifyCheckoutSignature(b.razorpay_order_id, b.razorpay_payment_id, b.razorpay_signature, env.RAZORPAY_KEY_SECRET))) return error(400, 'signature', 'Payment signature does not match.');
       const { order, payment } = await paidOrder(env, b.razorpay_order_id, b.razorpay_payment_id, fetchImpl);

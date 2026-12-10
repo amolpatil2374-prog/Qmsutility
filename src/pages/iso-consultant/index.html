@@ -125,7 +125,7 @@ const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
 const inIndia = tz === 'Asia/Kolkata' || tz === 'Asia/Calcutta';
 const localTime = (iso) => new Date(iso).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const when = (iso) => fmtIst(iso) + (inIndia ? '' : ` (${localTime(iso)} your time)`);
-let selected = null, open = false, mode = null;
+let selected = null, open = false, mode = null, freeOnly = false;
 
 function msg(html, tone = '') {
   // Messages show next to the Pay button while the booking forms are open, otherwise at the top.
@@ -160,10 +160,10 @@ $('details').addEventListener('input', () => { $('count').textContent = $('detai
 let allSlots = [];
 function renderHours() {
   if (!selected) return;
-  const max = [...Array(CONSULT.maxHours).keys()].map((i) => i + 1).filter((h) => consecutive(allSlots, selected.id, h)).pop() || 1;
+  const max = freeOnly ? 1 : [...Array(CONSULT.maxHours).keys()].map((i) => i + 1).filter((h) => consecutive(allSlots, selected.id, h)).pop() || 1;
   const cur = Math.min(Number($('hours').value) || 1, max);
   $('hours').innerHTML = [...Array(max).keys()].map((i) => `<option value="${i + 1}" ${i + 1 === cur ? 'selected' : ''}>${i + 1} hour${i ? 's' : ''}</option>`).join('');
-  $('hours-hint').textContent = max < CONSULT.maxHours ? `Up to ${max} hour${max > 1 ? 's' : ''} free from this time.` : '';
+  $('hours-hint').textContent = freeOnly ? 'Paid extra hours open soon.' : max < CONSULT.maxHours ? `Up to ${max} hour${max > 1 ? 's' : ''} free from this time.` : '';
   renderChosen();
 }
 function renderChosen() {
@@ -223,6 +223,7 @@ async function book(btn) {
   btn.disabled = true; msg('Holding your slot…');
   try {
     const o = await post('/api/consult/book', { slotId: selected.id, hours: Number($('hours').value) || 1, topic: req.topic, details: req.details, company: co.company, claimFree: claimFree() });
+    if (o.data.error === 'free_used' && freeOnly) { msg('Your company or account has already used its free hour. Paid hours open soon; please check back.', 'warn'); return; }
     if (o.data.error === 'free_used') { $('claim-free').checked = false; renderChosen(); msg(`${esc(o.data.message)} The price above now shows paid hours.`, 'warn'); return; }
     if (o.status === 200 && o.data.free) { booked(o.data.booking); return; }
     if (o.status === 401) { msg('Please <a href="/account/?next=/iso-consultant/">sign in with Google</a> first.', 'warn'); return; }
@@ -298,7 +299,11 @@ async function loadSlots() {
   try {
     const r = await fetch('/api/consult/slots', { credentials: 'same-origin' });
     const d = r.ok ? await r.json() : { open: false, slots: [] };
-    open = !!d.open; mode = d.mode;
+    open = !!d.open; mode = d.mode; freeOnly = !!d.freeOnly;
+    if (freeOnly) {
+      $('claim-free').checked = true; $('claim-free').disabled = true;
+      $('price-note').textContent = `Online video call (Google Meet). Right now you can book your company's free first hour; paid hours (${inr(CONSULT.inr)} per hour, GST included, standard rate ${inr(CONSULT.listInr)}) open soon.`;
+    }
     renderSlots(d.slots || []);
     $('test-mode').hidden = mode !== 'test';
   } catch { open = false; renderSlots([]); }
