@@ -112,7 +112,7 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), { status
 const auth = (env) => 'Basic ' + btoa(`${env.RAZORPAY_KEY_ID}:${env.RAZORPAY_KEY_SECRET}`);
 const shortRef = (orderId) => String(orderId).slice(-8);
 
-async function razorpay(env, path, init = {}, fetchImpl = fetch) {
+export async function razorpay(env, path, init = {}, fetchImpl = fetch) {
   const res = await fetchImpl(API + path, { ...init, headers: { authorization: auth(env), 'content-type': 'application/json', ...(init.headers || {}) } });
   if (!res.ok) throw new Error(`Razorpay ${path} answered ${res.status}`);
   return res.json();

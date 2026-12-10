@@ -6,7 +6,7 @@ export const enc = new TextEncoder();
 export const dec = new TextDecoder();
 
 // Bump when the privacy notice changes in a way that needs fresh consent.
-export const POLICY_VERSION = '2026-12-08';
+export const POLICY_VERSION = '2026-12-09.2';
 export const SESSION_DAYS = 30;
 export const INACTIVE_DAYS = 365;
 

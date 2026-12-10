@@ -462,3 +462,17 @@ input.cp-warn,td.cp-warn{background:#fff6df!important}
 .tick-list label{display:flex;gap:8px;align-items:flex-start;font-weight:400;cursor:pointer}
 .tick-list input{width:18px;height:18px;margin-top:2px;accent-color:var(--accent);flex:none}
 table.data tr.total td{border-top:2px solid var(--navy);background:#f6f6fb}
+/* ISO consultation booking */
+.consult-price{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 6px}
+.consult-price .now{font-size:2rem;font-weight:800;color:var(--ink)}
+.consult-price s{color:var(--muted);font-size:1.15rem}
+.consult-price .off{background:var(--ok-soft);color:var(--ok);border-radius:999px;padding:3px 10px;font-weight:700;font-size:.85rem}
+.slot-day{margin:14px 0 6px;font-weight:700;color:var(--ink);font-size:.95rem}
+.slot-list{display:flex;flex-wrap:wrap;gap:8px}
+.slot-list button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
+.slot-list button:hover{border-color:var(--accent)}
+.slot-list button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.consultant{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0}
+.consultant h3{margin:0 0 4px}
+.booking-row{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
+.booking-row .when{font-weight:700;color:var(--ink)}

@@ -14,7 +14,7 @@
 <div class="page-head"><div class="container">
   <div class="crumbs"><a href="/">All tools</a></div>
   <h1>Privacy notice</h1>
-  <p class="lead">Version 2026-12-08. Draft under legal review: the wording may change before payments open.</p>
+  <p class="lead">Version 2026-12-09.2 (adds consultation bookings). Draft under legal review: the wording may change before payments open.</p>
 </div></div>
 <main class="container">
 <div class="card card-pad overlap prose" style="max-width:820px">
@@ -43,6 +43,8 @@
 <tr><td>Synced data: workspace (parts, characteristics, limits, saved studies and the data in them), calibration register, report branding and logo, 8D draft and layouts</td><td>To give you the same data on every device</td><td>Until you delete it, turn sync off, or delete the account</td></tr>
 <tr><td>Count of how often you open each tool, per month (not what you enter)</td><td>To show "tools used" on your account page and improve the tools you use most</td><td>As for the account</td></tr>
 <tr><td>Pro plan, start and expiry; payment receipts (order id, payment id, plan, amount, currency, date)</td><td>To give you Pro, refunds and receipts, and for tax records</td><td>Plan: as for the account. Receipts: as long as Indian tax law requires (up to 8 years), with your name and email removed when you delete the account</td></tr>
+<tr><td>Consultation bookings: the time and length you booked, the topic you chose, the question you typed, your name, designation and phone (if given), your company's name, city, GSTIN, CIN/LLPIN and Udyam number (if given), the meeting link, status (paid, cancelled, refunded), and the Razorpay order and payment ids</td><td>To arrange the consultation, send you the meeting invitation, issue GST invoices, handle cancellations and refunds, and for tax records</td><td>Your question, topic, name, designation and phone: deleted 90 days after the meeting. Company details, booking record and receipt: as for receipts</td></tr>
+<tr><td>Free first hour check: one-way hashes (SHA-256) of the company's PAN (taken from the GSTIN), CIN/LLPIN, Udyam number, simplified company name, and your account id</td><td>To give each company the free first hour only once (our legitimate interest in preventing misuse of the offer)</td><td>3 years</td></tr>
 <tr><td>Encrypted Pro files and their encrypted names; the encrypted copy of your vault key</td><td>To store files you choose to keep with your account</td><td>Until you delete them or the account</td></tr>
 <tr><td>Session records (a one-way hash of your sign-in token) and a security log of sign-ins, deletions and vault changes</td><td>To keep you signed in and to investigate misuse</td><td>Sessions: 30 days after last use. Security log: 1 year</td></tr>
 </tbody></table></div>
@@ -64,8 +66,8 @@
 <h2>Who processes data for us</h2>
 <ul>
 <li><strong>Cloudflare</strong> hosts the site, the database and file storage. Cloudflare runs a global network, so your data may be processed outside India.</li>
-<li><strong>Google</strong> confirms your identity when you sign in.</li>
-<li><strong>Razorpay</strong> will handle payments once Pro payments open, under its own privacy policy. We never receive card, UPI or bank details.</li>
+<li><strong>Google</strong> confirms your identity when you sign in. If you book a consultation, the consultant sends you a Google Calendar invitation with a Google Meet link from Flow360's Google account, so Google receives your email address, the meeting time and the topic.</li>
+<li><strong>Razorpay</strong> will handle payments for Pro passes and consultations once payments open, under its own privacy policy. We never receive card, UPI or bank details.</li>
 </ul>
 <p>We do not sell, rent or share your data with anyone else, including your customers, suppliers or competitors, except where the law requires it.</p>
 
@@ -73,7 +75,7 @@
 <ul>
 <li><strong>Access and portability:</strong> download everything we hold from your account page (<em>Download my data</em>).</li>
 <li><strong>Correction:</strong> edit your data in the tools; your name and email update from Google each time you sign in.</li>
-<li><strong>Erasure and withdrawing consent:</strong> turn sync off (deletes synced copies) or delete your account (deletes everything except anonymised receipts). Both take one click.</li>
+<li><strong>Erasure and withdrawing consent:</strong> turn sync off (deletes synced copies) or delete your account (deletes everything except anonymised receipts and booking records; an upcoming paid consultation is cancelled with a full refund). Both take one click.</li>
 <li><strong>Nomination:</strong> under the DPDP Act you may nominate someone to exercise these rights if you die or become unable to; email us with their name and contact details.</li>
 <li><strong>Objection and restriction</strong> (GDPR): email us.</li>
 </ul>
