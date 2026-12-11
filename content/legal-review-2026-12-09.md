@@ -32,11 +32,11 @@ The "Draft under legal review" labels are removed. The pages carry a version dat
 
 ## Needs Amol (payments stay closed until done)
 
-1. **Legal name and type of business:** done. Sole proprietorship of Amol Patil, trading as Flow360.
+1. **Legal name and type of business:** done. Amol Arjun Patil, sole proprietor (Dhruv Enterprises), trading online as Flow360.
 2. **Geographic address:** the business address, not a P.O. box.
 3. **Grievance officer:** set to Amol Patil, Proprietor. Change it if someone else should be named.
 4. **Court city:** done. Mumbai.
-5. **GST:** done. Amol said on 2026-12-09 that rupee prices include 18% GST; the pricing page shows the GST part of each price. Still needed: the GSTIN, if registered, for tax invoices (ask your CA).
+5. **GST:** done. Rupee prices include 18% GST (Amol, 2026-12-09). GSTIN 27BGCPP5500K1ZD (legal name Amol Arjun Patil, trade name Dhruv Enterprises), taken from the GSTR-3B Amol sent on 2026-12-11. Ask your CA whether "Flow360" should be added to the registration as an additional trade name.
 6. **Optional:** a customer-care phone number.
 7. **Optional but recommended:** a one-off review of the four pages by a lawyer before real-money sales.
 

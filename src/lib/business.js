@@ -6,13 +6,13 @@
 // 2011, rule 5(9) (grievance officer); DPDP Act 2023 s.5 / DPDP Rules 2025 rule 3 (contact person).
 export const BUSINESS = {
   tradeName: 'Flow360',
-  legalName: 'Amol Patil', // proprietor (Amol, 2026-12-09: "Business is proprietary on my name")
-  entityType: 'sole proprietorship trading as Flow360',
+  legalName: 'Amol Arjun Patil', // proprietor; legal name as on GST registration (GSTR-3B Amol sent 2026-12-11)
+  entityType: 'sole proprietorship, Dhruv Enterprises, trading online as Flow360',
   address: '',            // geographic address of the business (not a P.O. box)
   email: 'connect@flow360.tech',
   phone: '',              // optional customer care number
-  grievanceOfficer: { name: 'Amol Patil', designation: 'Proprietor' },
-  gstin: '',              // optional, if GST registered
+  grievanceOfficer: { name: 'Amol Arjun Patil', designation: 'Proprietor' },
+  gstin: '27BGCPP5500K1ZD', // Maharashtra; registered trade name Dhruv Enterprises
   courtsCity: 'Mumbai',   // Amol, 2026-12-09; also written in src/pages/terms/index.html
 };
 
