@@ -1,0 +1,100 @@
+---
+title: Defect to Closed CAPA: A Corrective Action Workflow
+h1: From defect to closed corrective action: a practical CAPA workflow
+description: How to take a defect from first report to a corrective action you can prove worked: containment, root cause, action plan and effectiveness check.
+date: 2026-12-11
+pillar: problem-solving
+product: docflow
+summary: The nine steps from first report to a closed CAPA, with a worked shop-floor example and a numbers-based effectiveness check.
+---
+<p class="lead">Most corrective actions fail in the same two places: the team fixes the parts but not the cause, or it closes the CAPA without proof that the cause is gone. This guide walks one defect through every step, with the records an auditor will ask to see.</p>
+
+<nav class="toc" aria-label="On this page"><strong>On this page</strong>
+<ol>
+<li><a href="#terms">Correction, corrective action and preventive action</a></li>
+<li><a href="#when">When a defect needs a CAPA</a></li>
+<li><a href="#steps">The nine steps</a></li>
+<li><a href="#example">Worked example: oversize shafts</a></li>
+<li><a href="#effectiveness">Proving the action worked</a></li>
+<li><a href="#audit">What auditors look for</a></li>
+<li><a href="#sources">Sources</a></li>
+</ol></nav>
+
+<h2 id="terms">Correction, corrective action and preventive action</h2>
+<p>Three words get mixed up in almost every CAPA register, and the mix-up is the main reason actions do not stick.</p>
+<ul>
+<li><strong>Correction</strong> deals with the nonconforming product or situation you have now: sort the lot, rework the parts, replace the wrong drawing at the machine.</li>
+<li><strong>Corrective action</strong> removes the cause so the same problem does not happen again.</li>
+<li><strong>Preventive action</strong> removes the cause of a problem that has not happened yet. ISO 9001 no longer has a separate clause for it; it is handled through risk-based thinking in planning.</li>
+</ul>
+<p>ISO 9001 puts nonconformity and corrective action in its improvement section (clause 10.2 in the 2015 edition). In short, it expects you to react to the nonconformity, decide whether action on its cause is needed, find the cause, check whether similar problems exist or could happen elsewhere, act, review whether the action was effective, and keep records of all of it. The 2026 edition, published in September 2026, keeps this approach. Automotive suppliers working to IATF 16949 also have specific requirements for problem solving (10.2.3) and error-proofing (10.2.4).</p>
+
+<h2 id="when">When a defect needs a CAPA</h2>
+<p>Not every defect needs a full corrective action. A register where every scratched part opens a CAPA soon fills with actions nobody closes. Write down your own trigger rules and apply them the same way every time. A typical set:</p>
+<ul>
+<li>Any customer complaint or customer return.</li>
+<li>Any safety, regulatory or special characteristic failure.</li>
+<li>A repeat of the same defect within a set period, for example three times in 90 days.</li>
+<li>An internal reject rate above a threshold for that part or line.</li>
+<li>Major audit findings, internal or external.</li>
+</ul>
+<p>Defects below the trigger still get recorded and corrected. They feed the Pareto analysis that tells you which problems deserve a CAPA next month.</p>
+
+<h2 id="steps">The nine steps</h2>
+<table>
+<thead><tr><th>Step</th><th>What to do</th><th>Record to keep</th></tr></thead>
+<tbody>
+<tr><td>1. Record</td><td>Describe what was found, where, when, how many, and how it was detected. Facts, not guesses about cause.</td><td>Defect report with part, batch, quantity, photos</td></tr>
+<tr><td>2. Contain</td><td>Stop more bad parts reaching the next process or the customer: quarantine stock, sort work in progress, check goods in transit.</td><td>Containment quantities and results</td></tr>
+<tr><td>3. Correct</td><td>Decide what happens to the nonconforming parts: rework, repair, use under concession, or scrap.</td><td>Disposition and who approved it</td></tr>
+<tr><td>4. Decide</td><td>Apply your trigger rules. If a CAPA is needed, name an owner and a team.</td><td>CAPA number, owner, due date</td></tr>
+<tr><td>5. Find the root cause</td><td>Use 5 Why, a fishbone diagram or an is/is-not comparison. Look for why it happened and why it was not detected.</td><td>Analysis with evidence for each cause</td></tr>
+<tr><td>6. Check for similar cases</td><td>Could the same cause affect other parts, machines, shifts or sites?</td><td>List of other places checked</td></tr>
+<tr><td>7. Act</td><td>Change the process, not just the instruction. Prefer error-proofing to training and reminders.</td><td>Action plan with owners and dates; updated documents</td></tr>
+<tr><td>8. Verify effectiveness</td><td>Measure the result against a target you set before the action, over a set period.</td><td>Before and after data</td></tr>
+<tr><td>9. Close and learn</td><td>Update the FMEA, control plan, risk register and training. Then close.</td><td>Closure sign-off</td></tr>
+</tbody>
+</table>
+<div class="tool"><strong>Free tool: 8D report builder</strong>If your customer asks for an 8D report, the same steps map onto D0 to D8. <a href="tools:/8d-report-builder/">Build an 8D report in your browser</a> or read the <a href="tools:/guides/8d-problem-solving/">8D guide</a>.</div>
+
+<h2 id="example">Worked example: oversize shafts</h2>
+<div class="example"><p class="tag">Illustrative example, not real company data</p>
+<p><strong>Record.</strong> Final inspection rejects 37 shafts out of a lot of 2,400 because the bearing diameter is above the upper limit. That is a reject rate of 37 ÷ 2,400 × 1,000,000 = <strong>15,417 PPM</strong>.</p>
+<p><strong>Contain.</strong> The remaining stock of that part in the warehouse and at the grinding cell is quarantined and checked with a calibrated micrometer. No parts have shipped from the affected lot.</p>
+<p><strong>Correct.</strong> The 37 oversize shafts can be reground to size, so they are reworked, re-inspected and released.</p>
+<p><strong>Decide.</strong> Six months of reject records show the same defect is the biggest category: 112 of 200 rejects (56%) are oversize diameters. A CAPA is opened.</p>
+<p><strong>Root cause.</strong> A 5 Why analysis, checked against the machine log:</p>
+<ol>
+<li>Why oversize? The grinding wheel wear offset was not updated.</li>
+<li>Why not updated? The wheel was dressed at shift change and the offset reset was skipped.</li>
+<li>Why skipped? The shift handover checklist has no step for it, and the operator who dressed the wheel left at the end of the shift.</li>
+<li>Why was it not detected? The first-off check after dressing is only done at the start of a shift, not after a mid-shift dressing.</li>
+</ol>
+<p><strong>Similar cases.</strong> Two other grinders use the same dressing routine and have the same gap.</p>
+<p><strong>Act.</strong> The machine now blocks the cycle start after dressing until the offset is confirmed (error-proofing). A first-off check after every dressing is added to the control plan, and the bearing diameter is plotted on an individuals and moving range chart. All three grinders get the change.</p>
+</div>
+<div class="tool"><strong>Free tools for this example</strong><a href="tools:/pareto-chart/">Pareto chart</a> to rank defect categories, <a href="tools:/fishbone-diagram/">fishbone diagram</a> for causes, <a href="tools:/ppm-sigma-calculator/">PPM and sigma calculator</a> for reject rates, and <a href="tools:/control-chart/">control charts</a> to watch the diameter.</div>
+
+<h2 id="effectiveness">Proving the action worked</h2>
+<p>"No repeat so far" is not evidence. Decide what you will measure, what result counts as success, and for how long, <em>before</em> you implement the action. Then compare.</p>
+<p>In the shaft example the team set this test: zero oversize rejects across the next three months of production. Over that period 9,000 shafts were made with no oversize rejects.</p>
+<p>Zero defects in a sample does not prove the true rate is zero. A simple and widely used approximation, the "rule of three", says that if you see no events in <em>n</em> trials, the upper 95% confidence limit of the true rate is about 3 ÷ <em>n</em>. Here that is 3 ÷ 9,000 = 0.00033, or about <strong>333 PPM</strong>. You can say with 95% confidence that the reject rate is now below 333 PPM, compared with 15,417 PPM in the original lot. That is a statement an auditor or customer can check.</p>
+<p>For a measured characteristic you can go further and show capability. If the bearing diameter now has a Cpk at or above your customer's requirement, the cause is under control, not just quiet.</p>
+<div class="tool"><strong>Free tool: Cp and Cpk calculator</strong><a href="tools:/cpk-calculator/">Check process capability</a> from your after-action measurements, and read <a href="tools:/guides/process-capability/">how Cp, Cpk, Pp and Ppk differ</a>.</div>
+
+<h2 id="audit">What auditors look for</h2>
+<ul>
+<li><strong>Root cause that explains the evidence.</strong> "Operator error" or "training" as the cause, without asking why the process allowed the error, is the most common weak point.</li>
+<li><strong>Actions on the cause, not the symptom.</strong> Retraining alone rarely counts as corrective action when the process can be changed.</li>
+<li><strong>A link to risk.</strong> If the FMEA, control plan or risk register was not updated, the same failure can come back with the next new part.</li>
+<li><strong>Effectiveness with data.</strong> A target set in advance, and data after the change.</li>
+<li><strong>Timeliness.</strong> Actions left open for months without a reason on record.</li>
+</ul>
+
+<h2 id="sources">Sources</h2>
+<ul class="sources">
+<li>ISO 9001:2026, <em>Quality management systems: Requirements</em>, and the ISO news release of 16 September 2026 announcing it: <a href="https://www.iso.org/news/2026/09/ISO9001-2026">iso.org</a>. Clause numbers above refer to ISO 9001:2015 where stated.</li>
+<li>IATF 16949:2016, clauses 10.2.3 (problem solving) and 10.2.4 (error-proofing).</li>
+<li>Hanley J.A., Lippman-Hand A. "If nothing goes wrong, is everything all right? Interpreting zero numerators." <em>JAMA</em> 1983;249(13):1743-1745 (the rule of three).</li>
+<li>All figures in the worked example are illustrative.</li>
+</ul>

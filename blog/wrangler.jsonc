@@ -1,0 +1,18 @@
+// Cloudflare Worker `flow360-blog`: static assets only, no code, free plan.
+// Deploy from this folder: build command `cd .. && npm ci && npm run blog:build`, deploy `npx wrangler deploy`
+// (Workers Builds root directory: blog). It serves only paths under /blog/ on www.flow360.tech.
+//
+// The route below is OFF on purpose. Turning it on takes /blog/* away from the main site worker
+// (fragrant-sun-22d5), so do it only with Amol's OK and only once `npm run blog:check` reports all
+// legacy URLs served. Until then the Worker is reachable only on its workers.dev preview URL.
+{
+  "name": "flow360-blog",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  // "routes": [{ "pattern": "www.flow360.tech/blog/*", "zone_name": "flow360.tech" }],
+  "observability": { "enabled": false }
+}
