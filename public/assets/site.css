@@ -476,3 +476,23 @@ table.data tr.total td{border-top:2px solid var(--navy);background:#f6f6fb}
 .consultant h3{margin:0 0 4px}
 .booking-row{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
 .booking-row .when{font-weight:700;color:var(--ink)}
+/* Home page: consultation promo */
+.consult-promo.overlap{margin-top:-28px}
+.consult-promo{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center;position:relative;z-index:2;margin-bottom:8px;padding:28px 32px;border-radius:16px;color:#d8d7f2;text-decoration:none;
+  background:radial-gradient(600px 260px at 100% 0,rgba(94,234,212,.22),transparent 60%),linear-gradient(135deg,#4f46e5 0,#2c2785 55%,#12103a 100%);box-shadow:0 18px 40px rgba(18,16,58,.28);border:1px solid rgba(255,255,255,.12);transition:transform .15s,box-shadow .15s}
+.consult-promo:hover{transform:translateY(-2px);box-shadow:0 22px 48px rgba(18,16,58,.34);text-decoration:none}
+.consult-promo h2{color:#fff;font-size:1.8rem;margin:6px 0 8px}
+.consult-promo p{margin:0 0 12px;max-width:620px;color:#dcdaf7}
+.consult-promo ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.93rem}
+.consult-promo li{display:flex;align-items:center;gap:7px}
+.consult-promo li svg{width:16px;height:16px;color:#5eead4}
+.consult-promo s{opacity:.7}
+.cp-tag{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5eead4}
+.cp-offer{display:flex;flex-direction:column;align-items:center;gap:14px}
+.cp-free{display:flex;flex-direction:column;align-items:center;justify-content:center;width:150px;height:150px;border-radius:50%;background:#fff;color:var(--ink);box-shadow:0 0 0 6px rgba(94,234,212,.35);text-align:center;line-height:1.1}
+.cp-free span{font-weight:600;font-size:.95rem}
+.cp-free strong{font-size:2.3rem;font-weight:900;color:var(--ok);letter-spacing:.02em}
+.cp-free small{font-size:.8rem;color:var(--muted)}
+.cp-btn{background:#5eead4;color:#0d2b28;border-color:#5eead4;font-weight:700}
+.consult-promo:hover .cp-btn{background:#99f6e4}
+@media (max-width:720px){.consult-promo{grid-template-columns:1fr;padding:22px}.cp-offer{flex-direction:row;justify-content:space-between}.cp-free{width:110px;height:110px}.cp-free strong{font-size:1.7rem}.consult-promo h2{font-size:1.45rem}}
