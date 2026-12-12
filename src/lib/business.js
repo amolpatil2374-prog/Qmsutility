@@ -8,7 +8,7 @@ export const BUSINESS = {
   tradeName: 'Flow360',
   legalName: 'Amol Arjun Patil', // proprietor; legal name as on GST registration (GSTR-3B Amol sent 2026-12-11)
   entityType: 'sole proprietorship, Dhruv Enterprises, trading online as Flow360',
-  address: '',            // geographic address of the business (not a P.O. box)
+  address: '845, Barad Pada, Kasa, Palghar, Maharashtra 401607', // principal place of business, GST REG-06
   email: 'connect@flow360.tech',
   phone: '',              // optional customer care number
   grievanceOfficer: { name: 'Amol Arjun Patil', designation: 'Proprietor' },
