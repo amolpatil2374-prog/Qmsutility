@@ -20,7 +20,10 @@ export const CONSULT = Object.freeze({
   horizonDays: 90,        // admin can add slots up to this far ahead
   keepDetailsDays: 90,    // the visitor's question is deleted this long after the meeting
   maxUpcoming: 3,         // paid upcoming bookings per account
-  freeFirstHour: true,    // one free first hour per company (checked on PAN/CIN/LLPIN/Udyam, name and account)
+  freeFirstHour: true,
+  // Standing availability (Amol, 2026-12-12): every day, slots starting 07:00 to 23:00 IST (last ends at
+  // midnight). The Worker keeps slots for the next `daysAhead` days in place; the admin can remove any.
+  availability: Object.freeze({ weekdays: [0, 1, 2, 3, 4, 5, 6], times: ['07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00'], daysAhead: 30 }),    // one free first hour per company (checked on PAN/CIN/LLPIN/Udyam, name and account)
 });
 
 /**

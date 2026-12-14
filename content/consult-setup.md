@@ -2,19 +2,23 @@
 
 Page: https://qmstools.flow360.tech/iso-consultant/ — admin: https://qmstools.flow360.tech/consult-admin/
 
-`CONSULT_OPEN` is "1" in wrangler.jsonc. Bookings open as soon as steps 1 and 2 are done: until the
+`CONSULT_OPEN` is "1" in wrangler.jsonc. Bookings are open: until the
 Razorpay secrets exist (step 3) visitors can book only their company's **free first hour**; paid hours
 show "open soon". `consultReady()` in `worker/consult.js` checks all this.
 
-## 1. Database tables (once)
-Either run `npx wrangler d1 migrations apply qmstools --remote`, or open Cloudflare dashboard → Storage &
-databases → D1 → qmstools → Console, paste the whole of migrations/0002_consultations.sql and run it.
-This adds `consult_slots`, `bookings` and `free_claims`.
+## 1. Database tables
+Nothing to do: the Worker creates `consult_slots`, `bookings` and `free_claims` itself on first use
+(ensureSchema; same SQL as migrations/0002_consultations.sql, all IF NOT EXISTS).
 
-## 2. Admin account (Cloudflare dashboard → Workers → qmsutility → Settings → Variables and secrets)
-- Add a **secret** `ADMIN_EMAILS` = the Google email you sign in with (several: comma-separated).
-- Sign in on /account/ with that Google account, open /consult-admin/, and add slots.
-  Default: every hour 07:00–23:00 IST, every day, for the dates you pick. Untick days you don't work.
+## 2. Admin account
+`ADMIN_EMAIL_SHA256` in wrangler.jsonc holds the SHA-256 (base64url) of Amol's Google email, so the public
+repo has no address in it. To add an admin: append another hash (`node -e "console.log(require('crypto').createHash('sha256').update('name@example.com').digest('base64url'))"`),
+or add a dashboard **secret** `ADMIN_EMAILS` with plain addresses. Sign in on /account/ with that Google account, then open /consult-admin/.
+
+## Slots
+`CONSULT.availability` in src/lib/consult.js (every day, 07:00–23:00 IST starts) is kept filled for the
+next 30 days automatically (hourly on page loads, and by the daily job). Remove a time on /consult-admin/
+and it stays removed; add extra or removed times back with the form there.
 
 ## 3. Payments (same Razorpay account as Pro)
 - Secrets `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` (shared with Pro; see content/payments-setup.md).
