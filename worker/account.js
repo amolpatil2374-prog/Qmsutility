@@ -84,10 +84,10 @@ async function deleteFiles(env, userId) {
   } while (cursor);
 }
 
-export async function deleteUser(env, userId, reason = 'account_deleted') {
+export async function deleteUser(env, userId, reason = 'account_deleted', now = new Date()) {
   await deleteFiles(env, userId);
   await env.DB.batch([
-    ...(await forgetBookings(env, userId)),
+    ...(await forgetBookings(env, userId, now)),
     env.DB.prepare('DELETE FROM files WHERE user_id = ?').bind(userId),
     env.DB.prepare('DELETE FROM vault WHERE user_id = ?').bind(userId),
     env.DB.prepare('DELETE FROM docs WHERE user_id = ?').bind(userId),
@@ -95,12 +95,12 @@ export async function deleteUser(env, userId, reason = 'account_deleted') {
     env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(userId),
     env.DB.prepare('DELETE FROM entitlements WHERE user_id = ?').bind(userId),
     env.DB.prepare('UPDATE receipts SET user_id = NULL WHERE user_id = ?').bind(userId),
-    env.DB.prepare('DELETE FROM security_log WHERE user_id = ?').bind(userId),
     env.DB.prepare('DELETE FROM users WHERE id = ?').bind(userId),
   ]);
-  // The privacy notice promises that deletion leaves nothing but anonymised receipts, so the
-  // deletion itself is logged without the user id (only that one happened, and when).
-  await log(env, null, reason);
+  // The security log (internal user id, time, event; no name or email) is kept for one year, as
+  // DPDP Rules 2025 rule 8(3) requires for processing logs, then removed by dailyCleanup().
+  // The privacy notice says so. After deletion the id no longer links to any person in our data.
+  await log(env, userId, reason);
 }
 
 export async function handleAccount(request, env, { now = () => new Date() } = {}) {
@@ -143,7 +143,7 @@ export async function handleAccount(request, env, { now = () => new Date() } = {
     if (path === '/api/account/delete' && method === 'POST') {
       const b = await readJson(request, 1000);
       if (b.confirm !== 'DELETE') return error(400, 'confirm', 'Type DELETE to confirm.');
-      await deleteUser(env, user.id);
+      await deleteUser(env, user.id, 'account_deleted', now());
       return new Response(JSON.stringify({ ok: true }), { headers: clearCookies(new Headers({ 'content-type': 'application/json', 'cache-control': 'no-store' })) });
     }
 
@@ -291,7 +291,7 @@ export async function dailyCleanup(env, now = new Date()) {
   const today = t.slice(0, 10);
   const stale = await env.DB.prepare(`SELECT id FROM users WHERE last_seen_at < ?
     AND NOT EXISTS (SELECT 1 FROM entitlements e WHERE e.user_id = users.id AND e.exp >= ?) LIMIT 50`).bind(cutoff, today).all();
-  for (const u of stale.results || []) await deleteUser(env, u.id, 'inactive_deleted');
+  for (const u of stale.results || []) await deleteUser(env, u.id, 'inactive_deleted', now);
   await env.DB.prepare('DELETE FROM security_log WHERE at < ?').bind(daysFrom(now, -366)).run();
   await consultCleanup(env, now);
   return { deleted: (stale.results || []).length };

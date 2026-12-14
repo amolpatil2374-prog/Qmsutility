@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FMEA Calculator: RPN and AIAG-VDA Action Priority</title>
-<meta name="description" content="Score FMEA lines with RPN and AIAG-VDA Action Priority (H, M, L). Paste your worksheet from Excel, rank the risks and download a formatted Excel report.">
+<meta name="description" content="Score FMEA lines with RPN, a clear risk focus (act now, plan, watch) and AIAG-VDA Action Priority. Paste from Excel, rank risks, export to Excel.">
 <link rel="canonical" href="https://qmstools.flow360.tech/fmea-rpn-calculator/">
 <meta property="og:title" content="FMEA Calculator: RPN and AIAG-VDA Action Priority">
 <meta property="og:description" content="RPN and Action Priority for every FMEA line, ranked, with an Excel report. Free, in your browser.">
@@ -18,7 +18,7 @@
 <div class="page-head"><div class="container">
   <div class="crumbs"><a href="/">All tools</a> / Risk analysis</div>
   <h1>FMEA calculator: RPN and Action Priority</h1>
-  <p class="lead">Check one severity, occurrence and detection rating, or score a whole FMEA worksheet. Lines are ranked by AIAG-VDA Action Priority, with the RPN alongside.</p>
+  <p class="lead">Check one severity, occurrence and detection rating, or score a whole FMEA worksheet. Lines are ranked by risk focus, our own published rules, with the RPN and the AIAG-VDA Action Priority alongside.</p>
 </div></div>
 
 <main class="container">
@@ -29,7 +29,7 @@
       <div class="field"><label for="q-s">Severity (S)</label><input id="q-s" type="number" min="1" max="10" step="1" value="9" inputmode="numeric"></div>
       <div class="field"><label for="q-o">Occurrence (O)</label><input id="q-o" type="number" min="1" max="10" step="1" value="3" inputmode="numeric"></div>
       <div class="field"><label for="q-d">Detection (D)</label><input id="q-d" type="number" min="1" max="10" step="1" value="7" inputmode="numeric"></div>
-      <div class="quick-out"><span class="ap-badge" id="q-ap">–</span><span><strong id="q-rpn">–</strong> RPN</span></div>
+      <div class="quick-out"><span class="ap-badge" id="q-fo" title="Risk focus">–</span><span class="ap-badge" id="q-ap" title="AIAG-VDA Action Priority">–</span><span><strong id="q-rpn">–</strong> RPN</span></div>
     </div>
     <p class="hint" id="q-meaning"></p>
 
@@ -38,6 +38,7 @@
       <div class="field"><label for="title">FMEA title</label><input id="title" type="text" maxlength="120" placeholder="e.g. PFMEA, housing machining line 2"></div>
       <div class="field"><label for="thr">Your RPN action limit (optional)</label><input id="thr" type="number" min="1" max="1000" step="1" placeholder="e.g. 100" inputmode="numeric"><span class="hint">Only to compare with AP. Leave blank if you don't use one.</span></div>
     </div>
+    <div class="field"><label for="rank">Rank lines by</label><select id="rank" class="select"><option value="focus">Risk focus (act now, plan, watch)</option><option value="ap">AIAG-VDA Action Priority (H, M, L)</option></select><span class="hint">Use Action Priority if your customer requires the AIAG-VDA method.</span></div>
     <details class="paste-box">
       <summary>Paste rows from Excel</summary>
       <p class="hint">Columns in this order: step, failure mode, effect, S, cause, prevention controls, O, detection controls, D, then optionally action, owner, target date. A header row is skipped.</p>
@@ -55,12 +56,12 @@
   <div class="outputs" aria-live="polite">
     <p class="panel-title">3. Ranked risks</p>
     <div class="kpis four">
-      <div class="kpi"><div class="value bad" id="r-h">–</div><div class="label">High (H)</div></div>
-      <div class="kpi"><div class="value" id="r-m" style="color:#a06b00">–</div><div class="label">Medium (M)</div></div>
-      <div class="kpi"><div class="value good" id="r-l">–</div><div class="label">Low (L)</div></div>
+      <div class="kpi"><div class="value bad" id="r-h">–</div><div class="label" id="l-h">Act now</div></div>
+      <div class="kpi"><div class="value" id="r-m" style="color:#a06b00">–</div><div class="label" id="l-m">Plan</div></div>
+      <div class="kpi"><div class="value good" id="r-l">–</div><div class="label" id="l-l">Watch</div></div>
       <div class="kpi"><div class="value" id="r-max">–</div><div class="label">Highest RPN</div></div>
     </div>
-    <div class="table-scroll"><table class="data compact"><thead><tr><th>#</th><th>AP</th><th class="num">RPN</th><th class="num">S</th><th class="num">O</th><th class="num">D</th><th>Failure mode</th><th>Cause</th><th>Action</th></tr></thead><tbody id="tbl"></tbody></table></div>
+    <div class="table-scroll"><table class="data compact"><thead><tr><th>#</th><th>Focus</th><th>AP</th><th class="num">RPN</th><th class="num">S</th><th class="num">O</th><th class="num">D</th><th>Failure mode</th><th>Cause</th><th>Action</th></tr></thead><tbody id="tbl"></tbody></table></div>
     <div class="alert" id="msg" role="status"></div>
     <div class="actions" style="margin-top:14px">
       <button type="button" class="btn primary" id="xlsx"><!--ICON:table-->Download Excel</button>
@@ -75,15 +76,20 @@
   <div class="prose">
     <h2>How to use this tool</h2>
     <ol class="steps">
-      <li><strong>Quick check:</strong> enter one S, O and D rating to see its Action Priority and RPN.</li>
+      <li><strong>Quick check:</strong> enter one S, O and D rating to see its risk focus, Action Priority and RPN.</li>
       <li><strong>Worksheet:</strong> add a line for each failure mode and cause, or paste the rows from your Excel FMEA. Rate S, O and D from 1 to 10 using your company's rating tables.</li>
-      <li><strong>Work down the ranked list.</strong> Every H line needs an action, or a written reason why the current controls are enough. M lines should get one.</li>
+      <li><strong>Work down the ranked list.</strong> Every "Act now" line needs an action before the next build. "Plan" lines need an owner and date, or a written reason why the current controls are enough. If you rank by Action Priority, every H line needs an action or a justification.</li>
       <li><strong>Re-rate after actions</strong> and save to your workspace so you can show how the risk came down.</li>
     </ol>
 
     <h2 data-section="formula">Formula</h2>
     <pre class="formula">RPN = Severity × Occurrence × Detection          (each rated 1 to 10, so RPN is 1 to 1,000)
+E   = Occurrence × Detection                    (1 to 100: how likely the failure is to happen and escape)
+Risk focus = Act now  if  S ≥ 9 and E ≥ 12,  or  S ≥ 7 and E ≥ 48,  or  S ≥ 4 and E ≥ 81
+             Plan     if  S ≥ 9,  or  S ≥ 7 and E ≥ 12,  or  S ≥ 4 and E ≥ 30,  or  S ≥ 2 and E ≥ 64,  or  S ≥ 4 and O ≥ 8
+             Watch    otherwise
 AP  = lookup of (S, O, D) in the AIAG &amp; VDA Action Priority table → High, Medium or Low</pre>
+    <p><strong>Risk focus</strong> is QMS Tools' own method, written for this site. Severity sets how much escape risk you can accept: a severity 9–10 effect (safety or a legal requirement) always gets at least a plan, and needs action as soon as E reaches 12. Frequent failures (O 8 or more) get a plan even when they are caught, because detection is then the only barrier and scrap costs money. Raising any rating never lowers the focus. It is a decision aid, not a customer requirement: if your customer specifies the AIAG-VDA method, rank by Action Priority.</p>
     <p>RPN gives the three ratings equal weight, so S 10, O 2, D 2 (RPN 40) ranks below S 4, O 5, D 5 (RPN 100), even though the first can hurt someone. The 2019 AIAG &amp; VDA FMEA Handbook replaced RPN with Action Priority, which looks at severity first, then occurrence, then detection.</p>
     <div class="table-scroll"><table class="data compact">
       <thead><tr><th>Severity</th><th>Occurrence</th><th>D 7–10</th><th>D 5–6</th><th>D 2–4</th><th>D 1</th></tr></thead>
@@ -98,6 +104,7 @@ AP  = lookup of (S, O, D) in the AIAG &amp; VDA Action Priority table → High, 
       <tbody><tr><td class="num">8</td><td class="num">1</td><td class="num">5</td><td class="num">40</td><td>L</td></tr><tr><td class="num">9</td><td class="num">3</td><td class="num">7</td><td class="num">189</td><td>H</td></tr></tbody>
     </table>
     <p>For the first line, 8 × 1 × 5 = 40. Occurrence is 1, so the AP table gives Low whatever the severity. For the second line, 9 × 3 × 7 = 189. Severity 9–10, occurrence 2–3 and detection 7–10 give High, so an action is needed.</p>
+    <p>Risk focus for the same lines: the first has E = 1 × 5 = 5. Severity is 8, below 9, and E is below 12, so it is <strong>Watch</strong>. The second has E = 3 × 7 = 21. Severity is 9 or more and E is at least 12, so it is <strong>Act now</strong>. Both methods agree here. Where they differ, for example S 9, O 2, D 5 (Low in AP), risk focus asks for a <strong>Plan</strong>, because every safety-level effect gets a documented decision.</p>
 
     <h2>Common mistakes</h2>
     <ul>
@@ -108,6 +115,7 @@ AP  = lookup of (S, O, D) in the AIAG &amp; VDA Action Priority table → High, 
 
     <h2 data-section="sources">Sources</h2>
     <ul class="sources">
+      <li>Risk focus: QMS Tools' own rules, shown in full above. They are not taken from any handbook, and unit tests check them in all 1,000 combinations of ratings.</li>
       <li>Action Priority table and RPN: AIAG &amp; VDA, <em>FMEA Handbook</em>, 1st edition (2019), with the June 2020 errata. Cross-checked against <a href="https://relyence.com/help/user-guide/fmea-ap.html" rel="nofollow">Relyence, "FMEA AP (Action Priority)"</a>.</li>
       <li>Worked example: <a href="https://journals.pan.pl/Content/125641/PDF/6_833_int.pdf" rel="nofollow">Barsalou, M. (2022), "Investigation into a Potential Reduction of FMEA Efforts Using Action Priority", Management and Production Engineering Review 13(4), 59–71</a>.</li>
     </ul>
@@ -127,7 +135,7 @@ AP  = lookup of (S, O, D) in the AIAG &amp; VDA Action Priority table → High, 
 </main>
 <!--FOOTER-->
 <script type="module">
-import { actionPriority, rpn, analyse, parsePaste, AP_TABLE, AP_MEANING, COLUMNS, S_BANDS, O_BANDS } from '/assets/js/lib/fmea.js';
+import { actionPriority, riskFocus, rpn, analyse, parsePaste, AP_TABLE, AP_MEANING, FOCUS_LABEL, FOCUS_MEANING, COLUMNS, S_BANDS, O_BANDS } from '/assets/js/lib/fmea.js';
 import { writeXlsx, reportSheet, XLSX_MIME } from '/assets/js/lib/xlsx.js';
 import { $, esc, download, msg, today } from '/assets/js/lib/ui.js';
 import { createWorkspace } from '/assets/js/lib/workspace.js';
@@ -142,15 +150,18 @@ const EXAMPLE = [
 const out = $('msg'), box = $('rows');
 let last = null;
 const badge = (ap) => (ap ? `<span class="ap-badge ap-${ap}">${ap}</span>` : '<span class="muted">–</span>');
+const fbadge = (f) => (f ? `<span class="ap-badge fo-${f}">${FOCUS_LABEL[f]}</span>` : '<span class="muted">–</span>');
 
 // Reference AP table in the method section.
 $('ap-table').innerHTML = S_BANDS.map((sb, si) => O_BANDS.map((ob, oi) => `<tr>${oi === 0 ? `<td rowspan="5"><strong>${sb[0] === sb[1] ? sb[0] : sb.join('–')}</strong></td>` : ''}<td>${ob[0] === ob[1] ? ob[0] : ob.join('–')}</td>${[...AP_TABLE[si][oi]].map((a) => `<td>${badge(a)}</td>`).join('')}</tr>`).join('')).join('');
 
 function quick() {
   const s = $('q-s').value, o = $('q-o').value, d = $('q-d').value, ap = actionPriority(s, o, d), r = rpn(s, o, d);
-  $('q-ap').className = 'ap-badge' + (ap ? ' ap-' + ap : ''); $('q-ap').textContent = ap || '–';
+  const fo = riskFocus(s, o, d);
+  $('q-fo').className = 'ap-badge' + (fo ? ' fo-' + fo : ''); $('q-fo').textContent = fo ? FOCUS_LABEL[fo] : '–';
+  $('q-ap').className = 'ap-badge' + (ap ? ' ap-' + ap : ''); $('q-ap').textContent = ap ? `AP ${ap}` : '–';
   $('q-rpn').textContent = r ?? '–';
-  $('q-meaning').textContent = ap ? AP_MEANING[ap] : 'Enter whole numbers from 1 to 10.';
+  $('q-meaning').textContent = ap ? `${FOCUS_MEANING[fo]} (AIAG-VDA: ${AP_MEANING[ap]})` : 'Enter whole numbers from 1 to 10.';
 }
 
 const FIELDS = [['step', 'Item / step', 'text'], ['mode', 'Failure mode', 'text'], ['effect', 'Effect', 'text'], ['s', 'S', 'num'], ['cause', 'Cause', 'text'], ['prevention', 'Prevention controls', 'text'], ['o', 'O', 'num'], ['detection', 'Detection controls', 'text'], ['d', 'D', 'num'], ['action', 'Recommended action', 'text'], ['owner', 'Owner', 'text'], ['due', 'Target date', 'date']];
@@ -168,30 +179,34 @@ function read() { return [...box.querySelectorAll('.fmea-row')].map((d) => Objec
 function run() {
   quick();
   const rows = read(), thrV = $('thr').value.trim(), thr = thrV && +thrV > 0 ? +thrV : null;
-  const a = analyse(rows, { rpnThreshold: thr });
-  [...box.children].forEach((d, i) => { const r = a.rows[i]; d.querySelector('.fmea-n').textContent = `Line ${i + 1}`; d.querySelector('.fmea-score').innerHTML = r.ap ? `${badge(r.ap)} RPN ${r.rpn}` : '<span class="muted">rate S, O and D</span>'; d.classList.toggle('is-h', r.ap === 'H'); });
-  $('r-h').textContent = a.H; $('r-m').textContent = a.M; $('r-l').textContent = a.L; $('r-max').textContent = a.maxRpn ?? '–';
-  $('tbl').innerHTML = a.ranked.map((r) => `<tr><td>${r.index + 1}</td><td>${badge(r.ap)}</td><td class="num">${r.rpn ?? '–'}</td><td class="num">${esc(r.s)}</td><td class="num">${esc(r.o)}</td><td class="num">${esc(r.d)}</td><td>${esc(r.mode)}</td><td>${esc(r.cause)}</td><td>${r.ap === 'H' && !r.action ? '<span class="bad-text">Action needed</span>' : esc(r.action)}</td></tr>`).join('') || '<tr><td colspan="9" class="muted">Add a line to start.</td></tr>';
+  const byAp = $('rank').value === 'ap';
+  const a = analyse(rows, { rpnThreshold: thr, rankBy: byAp ? 'ap' : 'focus' });
+  const top = (r) => (byAp ? r.ap === 'H' : r.focus === 'act');
+  [...box.children].forEach((d, i) => { const r = a.rows[i]; d.querySelector('.fmea-n').textContent = `Line ${i + 1}`; d.querySelector('.fmea-score').innerHTML = r.ap ? `${fbadge(r.focus)} ${badge(r.ap)} RPN ${r.rpn}` : '<span class="muted">rate S, O and D</span>'; d.classList.toggle('is-h', top(r)); });
+  [['h', byAp ? 'High (H)' : 'Act now', byAp ? a.H : a.act], ['m', byAp ? 'Medium (M)' : 'Plan', byAp ? a.M : a.plan], ['l', byAp ? 'Low (L)' : 'Watch', byAp ? a.L : a.watch]].forEach(([k, label, n]) => { $('l-' + k).textContent = label; $('r-' + k).textContent = n; });
+  $('r-max').textContent = a.maxRpn ?? '–';
+  $('tbl').innerHTML = a.ranked.map((r) => `<tr><td>${r.index + 1}</td><td>${fbadge(r.focus)}</td><td>${badge(r.ap)}</td><td class="num">${r.rpn ?? '–'}</td><td class="num">${esc(r.s)}</td><td class="num">${esc(r.o)}</td><td class="num">${esc(r.d)}</td><td>${esc(r.mode)}</td><td>${esc(r.cause)}</td><td>${top(r) && !r.action ? '<span class="bad-text">Action needed</span>' : esc(r.action)}</td></tr>`).join('') || '<tr><td colspan="10" class="muted">Add a line to start.</td></tr>';
   const notes = [];
   const bad = rows.filter((r) => ['s', 'o', 'd'].some((k) => r[k] !== '' && !/^(10|[1-9])$/.test(r[k]))).length;
   if (bad) notes.push(`${bad} line(s) have a rating that is not a whole number from 1 to 10.`);
   if (a.incomplete && !bad) notes.push(`${a.incomplete} line(s) still need S, O and D.`);
-  const noAction = a.rows.filter((r) => r.ap === 'H' && !r.action).length;
-  if (noAction) notes.push(`${noAction} High line(s) have no recommended action yet. Add one, or record why the current controls are enough.`);
+  const noAction = a.rows.filter((r) => top(r) && !r.action).length;
+  if (noAction) notes.push(`${noAction} ${byAp ? 'High' : '"Act now"'} line(s) have no recommended action yet. Add one, or record why the current controls are enough.`);
   if (a.hiddenBySeverity) notes.push(`${a.hiddenBySeverity} High line(s) are below your RPN limit of ${thr}. An RPN limit alone would have missed them.`);
   msg(out, notes.join(' ') || (a.scored ? 'Every line is scored.' : ''), noAction || bad ? 'warn' : '');
-  last = { a, rows, thr, title: $('title').value.trim() || 'FMEA risk ranking' };
+  last = { a, rows, thr, byAp, title: $('title').value.trim() || 'FMEA risk ranking' };
 }
 
 function excel() {
   if (!last) return;
-  const { a, thr, title } = last;
+  const { a, thr, title, byAp } = last;
   const num = (v) => (/^\d+$/.test(String(v)) ? +v : v);
   const sheet = reportSheet({ name: 'FMEA', title, width: 15, landscape: true, blocks: [
-    { heading: 'Summary', kv: [['Lines scored', `${a.scored} of ${a.total}`, 'text'], ['Action Priority High / Medium / Low', `${a.H} / ${a.M} / ${a.L}`, 'text'], ['Highest RPN', a.maxRpn ?? '–', 'int'], ...(thr ? [['RPN action limit (yours)', thr, 'int'], ['High AP lines below that limit', a.hiddenBySeverity, 'int']] : [])] },
-    { heading: 'Worksheet, ranked by Action Priority', columns: [{ header: 'Line', fmt: 'int', width: 6 }, ...COLUMNS.slice(0, 9).map(([k, h]) => ({ header: h, width: ['s', 'o', 'd'].includes(k) ? 5 : 22, fmt: ['s', 'o', 'd'].includes(k) ? 'int' : 'wrap' })), { header: 'RPN', fmt: 'int', width: 7 }, { header: 'AP', width: 6 }, { header: 'Recommended action', width: 26, fmt: 'wrap' }, { header: 'Owner', width: 14 }, { header: 'Target date', width: 12 }],
-      rows: a.ranked.map((r) => [r.index + 1, r.step, r.mode, r.effect, num(r.s), r.cause, r.prevention, num(r.o), r.detection, num(r.d), r.rpn ?? '', r.ap ?? '', r.action, r.owner, r.due]),
-      rowStyle: (row) => ({ H: 'bad', M: 'warn', L: null })[row[11]] ?? null, highlightCols: [11] },
+    { heading: 'Summary', kv: [['Lines scored', `${a.scored} of ${a.total}`, 'text'], ['Risk focus Act now / Plan / Watch', `${a.act} / ${a.plan} / ${a.watch}`, 'text'], ['Action Priority High / Medium / Low', `${a.H} / ${a.M} / ${a.L}`, 'text'], ['Highest RPN', a.maxRpn ?? '–', 'int'], ...(thr ? [['RPN action limit (yours)', thr, 'int'], ['High AP lines below that limit', a.hiddenBySeverity, 'int']] : [])] },
+    { heading: `Worksheet, ranked by ${byAp ? 'Action Priority' : 'risk focus'}`, columns: [{ header: 'Line', fmt: 'int', width: 6 }, ...COLUMNS.slice(0, 9).map(([k, h]) => ({ header: h, width: ['s', 'o', 'd'].includes(k) ? 5 : 22, fmt: ['s', 'o', 'd'].includes(k) ? 'int' : 'wrap' })), { header: 'RPN', fmt: 'int', width: 7 }, { header: 'AP', width: 6 }, { header: 'Risk focus', width: 10 }, { header: 'Recommended action', width: 26, fmt: 'wrap' }, { header: 'Owner', width: 14 }, { header: 'Target date', width: 12 }],
+      rows: a.ranked.map((r) => [r.index + 1, r.step, r.mode, r.effect, num(r.s), r.cause, r.prevention, num(r.o), r.detection, num(r.d), r.rpn ?? '', r.ap ?? '', r.focus ? FOCUS_LABEL[r.focus] : '', r.action, r.owner, r.due]),
+      rowStyle: byAp ? (row) => ({ H: 'bad', M: 'warn', L: null })[row[11]] ?? null : (row) => ({ 'Act now': 'bad', Plan: 'warn' })[row[12]] ?? null, highlightCols: [byAp ? 11 : 12] },
+    { text: 'Risk focus (QMS Tools method), with E = O × D: Act now if S ≥ 9 and E ≥ 12, S ≥ 7 and E ≥ 48, or S ≥ 4 and E ≥ 81. Plan if S ≥ 9, S ≥ 7 and E ≥ 12, S ≥ 4 and E ≥ 30, S ≥ 2 and E ≥ 64, or S ≥ 4 and O ≥ 8. Otherwise Watch.' },
     { text: 'RPN = S × O × D. AP from the AIAG & VDA FMEA Handbook (2019) Action Priority table for DFMEA and PFMEA. H: action needed or justify current controls. M: action should be identified or controls justified. L: action could be identified.' },
   ] });
   download(writeXlsx([sheet], { title }), `fmea-${today()}.xlsx`, XLSX_MIME);
@@ -209,12 +224,12 @@ $('print').addEventListener('click', () => window.print());
 $('save').addEventListener('click', () => {
   if (!last) return;
   const { a, rows, title, thr } = last;
-  const res = createWorkspace().addEntry({ tool: 'fmea', charId: null, title, summary: { lines: a.total, high: a.H, medium: a.M, low: a.L, maxRpn: a.maxRpn }, inputs: { rows: rows.slice(0, 200), thr } });
+  const res = createWorkspace().addEntry({ tool: 'fmea', charId: null, title, summary: { lines: a.total, high: a.H, medium: a.M, low: a.L, act: a.act, plan: a.plan, watch: a.watch, maxRpn: a.maxRpn }, inputs: { rows: rows.slice(0, 200), thr, rankBy: last.byAp ? 'ap' : 'focus' } });
   $('saved').textContent = res.ok ? `Saved to your workspace at ${new Date().toLocaleTimeString()}.` : 'Your browser blocked saving (private mode or storage full).';
 });
 const study = new URLSearchParams(location.search).get('study');
 const saved = study && createWorkspace().history({ tool: 'fmea' }).find((e) => e.id === study);
-if (saved) { $('title').value = saved.title; $('thr').value = saved.inputs?.thr ?? ''; loadRows(saved.inputs?.rows || [], true); }
+if (saved) { $('title').value = saved.title; $('thr').value = saved.inputs?.thr ?? ''; $('rank').value = saved.inputs?.rankBy === 'ap' ? 'ap' : 'focus'; loadRows(saved.inputs?.rows || [], true); }
 else $('example').click();
 </script>
 </body>
