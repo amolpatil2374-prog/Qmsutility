@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Measurement Uncertainty Explained: GUM Budget, k and U</title>
+<meta name="description" content="How ISO/IEC 17025 labs estimate measurement uncertainty with the GUM: Type A and B, distributions, sensitivity coefficients, degrees of freedom, k and U.">
+<link rel="canonical" href="https://qmstools.flow360.tech/guides/measurement-uncertainty/">
+<meta property="og:title" content="Measurement Uncertainty Explained: GUM Budget, k and U">
+<meta property="og:description" content="Build an uncertainty budget step by step and report the expanded uncertainty the way accreditation bodies expect.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Measurement uncertainty explained", "author": {"@type": "Organization", "name": "Flow360"}, "publisher": {"@type": "Organization", "name": "Flow360"}, "datePublished": "2026-12-09", "mainEntityOfPage": "https://qmstools.flow360.tech/guides/measurement-uncertainty/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head short"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / <a href="/guides/">Guides</a> / ISO 17025</div>
+  <h1>Measurement uncertainty explained</h1>
+  <p class="lead">A measurement result is not complete without a statement of how far the true value may lie from it. ISO/IEC 17025 asks labs to evaluate that uncertainty, and the GUM gives the method. Here is the method step by step. Build your own budget with the <a href="/measurement-uncertainty-calculator/">measurement uncertainty calculator</a>.</p>
+</div></div>
+
+<main class="container">
+<section class="block guide article">
+  <article class="prose">
+    <nav class="toc" aria-label="On this page"><strong>On this page</strong>
+      <a href="#what">What uncertainty is</a><a href="#model">Step 1: the model</a><a href="#typea">Step 2: Type A</a><a href="#typeb">Step 3: Type B and distributions</a><a href="#combine">Step 4: combine</a><a href="#dof">Step 5: degrees of freedom and k</a><a href="#report">Step 6: report</a><a href="#example">Worked example</a><a href="#mistakes">Common mistakes</a><a href="#faq">Questions</a>
+    </nav>
+
+    <h2 id="what">What uncertainty is</h2>
+    <p>Uncertainty is a range around the result that is expected to contain the value of the quantity being measured with a stated probability, usually about 95 %. It is not the same as error. The error is the difference from the true value, which you never know exactly. If you know a correction (for example from the reference standard's certificate), you apply it; the uncertainty then describes what is left that you cannot correct.</p>
+    <p>ISO/IEC 17025:2017 clause 7.6 asks labs to identify the contributions to uncertainty and evaluate them, and calibration labs to evaluate it for all calibrations. The accepted method is the <em>Guide to the expression of uncertainty in measurement</em> (GUM, JCGM 100:2008). For calibration, EA-4/02 explains how to apply it, and ILAC P14 sets the rules for reporting.</p>
+
+    <h2 id="model">Step 1: write the model</h2>
+    <p>Write down how the result y is calculated from its inputs x₁, x₂, …: y = f(x₁, x₂, …). Include the corrections you don't apply, with a value of zero, because their uncertainty still counts. For a weight compared with a reference weight:</p>
+    <pre class="formula">m_X = m_S + δm_D + δm + δm_C + δB
+m_S reference mass   δm_D drift of the reference   δm observed difference   δm_C comparator effects   δB air buoyancy</pre>
+    <p>Each term becomes one row of the budget. The <strong>sensitivity coefficient</strong> cᵢ = ∂f/∂xᵢ says how much y changes per unit change of xᵢ. In a simple sum it is 1 (or −1). When an input is in a different unit, for example temperature feeding a length, cᵢ converts it: a 50 mm steel gauge with expansion coefficient 11.5 × 10⁻⁶ /°C has c = 50 mm × 11.5 × 10⁻⁶ /°C = 0.575 µm/°C.</p>
+
+    <h2 id="typea">Step 2: Type A, from repeated readings</h2>
+    <p>Type A means evaluated by statistics from a series of readings. Take n readings, work out the experimental standard deviation s, and divide by the square root of the number of readings averaged in the result:</p>
+    <pre class="formula">s = √( Σ(xⱼ − x̄)² ÷ (n − 1) )        u = s ÷ √m        ν = n − 1</pre>
+    <p>m is usually n. But if the customer's instrument will be read once in use, or you report a single reading, use m = 1. With few readings the estimate of s is itself uncertain, which is why ν = n − 1 degrees of freedom are carried into step 5. A pooled standard deviation from many earlier runs of the same method has many degrees of freedom and can be used with a small n today.</p>
+
+    <h2 id="typeb">Step 3: Type B, and which distribution to use</h2>
+    <p>Type B means everything else: certificates, specifications, resolution, handbook data, experience. You turn each into a standard uncertainty by dividing by a factor that depends on what you know about it:</p>
+    <div class="table-scroll"><table class="data">
+      <thead><tr><th>What you know</th><th>Distribution</th><th>u =</th><th>Typical sources</th></tr></thead>
+      <tbody>
+        <tr><td>An expanded uncertainty U and its k</td><td>Normal</td><td>U ÷ k</td><td>Reference standard's calibration certificate</td></tr>
+        <tr><td>Limits ±a, any value inside equally likely</td><td>Rectangular</td><td>a ÷ √3</td><td>Specifications, maximum permissible error, drift limits, temperature limits</td></tr>
+        <tr><td>Limits ±a, values near the middle more likely</td><td>Triangular</td><td>a ÷ √6</td><td>Difference of two rectangular effects of similar size</td></tr>
+        <tr><td>Limits ±a, values near the ends more likely</td><td>U-shaped</td><td>a ÷ √2</td><td>Cyclic temperature, RF mismatch</td></tr>
+        <tr><td>Resolution r of a digital display</td><td>Rectangular, ±r/2</td><td>r ÷ (2√3)</td><td>Last digit of the instrument</td></tr>
+      </tbody>
+    </table></div>
+    <p>If a certificate states U "for a coverage probability of about 95 %" without k, k = 2 is the usual assumption. If a specification gives only limits, rectangular is the safe choice when you have no other information.</p>
+    <p>A Type B estimate normally has infinite degrees of freedom. If you doubt the estimate itself, the GUM (G.4.2) gives ν ≈ ½ × (Δu ÷ u)⁻²: if you think the uncertainty is reliable to about 25 %, ν ≈ 8.</p>
+
+    <h2 id="combine">Step 4: combine</h2>
+    <p>Multiply each standard uncertainty by its sensitivity coefficient and add the squares:</p>
+    <pre class="formula">uᵢ(y) = |cᵢ| · u(xᵢ)        u_c(y) = √( u₁(y)² + u₂(y)² + … )</pre>
+    <p>This root-sum-square applies when inputs are independent. If two inputs are correlated, for example two gauges calibrated against the same reference, the GUM adds covariance terms (section 5.2); the simplest safe approach is to treat the shared part as a single input. Look at the share each source has of u_c²: the largest one or two usually decide the result, and they are where improvement pays.</p>
+
+    <h2 id="dof">Step 5: effective degrees of freedom and the coverage factor</h2>
+    <p>The expanded uncertainty is U = k · u_c. For about 95 % coverage, k = 2 is fine only when u_c is reliably known. When a Type A component with few readings has a large share, the Welch-Satterthwaite formula gives the effective degrees of freedom:</p>
+    <pre class="formula">ν_eff = u_c⁴ ÷ Σ( uᵢ(y)⁴ ÷ νᵢ )</pre>
+    <p>Round ν_eff down to a whole number and look up k for 95.45 % (EA-4/02 Annex E):</p>
+    <div class="table-scroll"><table class="data">
+      <thead><tr><th>ν_eff</th><th class="num">1</th><th class="num">2</th><th class="num">3</th><th class="num">4</th><th class="num">5</th><th class="num">6</th><th class="num">8</th><th class="num">10</th><th class="num">20</th><th class="num">50</th><th class="num">∞</th></tr></thead>
+      <tbody><tr><td>k</td><td class="num">13.97</td><td class="num">4.53</td><td class="num">3.31</td><td class="num">2.87</td><td class="num">2.65</td><td class="num">2.52</td><td class="num">2.37</td><td class="num">2.28</td><td class="num">2.13</td><td class="num">2.05</td><td class="num">2.00</td></tr></tbody>
+    </table></div>
+    <p>These are values of Student's t-distribution; the <a href="/measurement-uncertainty-calculator/">calculator</a> works them out for any ν and also for 95 % and 99 %.</p>
+    <p><strong>One dominant rectangular term.</strong> If one rectangular contribution is much larger than all the others together (EA-4/02 uses u_R ÷ u₁ ≤ 0.3), the result is close to rectangular, not normal. A rectangular distribution has no values beyond ±√3·u, so k = 2 overstates the interval. EA-4/02 example S9 uses k = 0.95 × √3 = 1.65 in this case. This is common when a low-resolution instrument is calibrated.</p>
+
+    <h2 id="report">Step 6: report the result</h2>
+    <ul>
+      <li>State the result as y ± U with units, and say that U is the standard uncertainty multiplied by k, giving a coverage probability of about 95 %. ILAC P14 requires k and the coverage probability on the certificate.</li>
+      <li>Give U to at most two significant digits, and round the result to the same decimal place. Round at the end, not at each step. Rounding up is allowed and is the cautious choice.</li>
+      <li>An accredited lab may not report a U smaller than its <a href="/guides/cmc-calibration-measurement-capability/">CMC</a> for that point.</li>
+    </ul>
+
+    <h2 id="example">Worked example</h2>
+    <p>EA-4/02 example S2 calibrates a 10 kg weight against a reference. The reference certificate gives U = 45 mg (k = 2), so u = 22.5 mg. Drift since calibration is within ±15 mg, rectangular: 8.66 mg. The comparator's pooled standard deviation is 25 mg and three comparisons are averaged: 25 ÷ √3 = 14.4 mg. Eccentricity and magnetic effects are within ±10 mg, and air buoyancy within ±1 × 10⁻⁶ of 10 kg = ±10 mg, both rectangular: 5.77 mg each.</p>
+    <pre class="formula">u_c = √(22.5² + 8.66² + 14.4² + 5.77² + 5.77²) = 29.2 mg        U = 2 × 29.2 = 58 mg
+Result: 10 000.025 g ± 58 mg (k = 2, about 95 %)</pre>
+    <p>The reference standard is 59 % of u_c², so a better reference would help most. Load this example, and two others that test ν_eff and the dominant-term rule, in the <a href="/measurement-uncertainty-calculator/">calculator</a>.</p>
+
+    <h2 id="mistakes">Common mistakes</h2>
+    <ul>
+      <li><strong>Counting the reference standard twice:</strong> using its certificate U and its maximum permissible error for the same effect.</li>
+      <li><strong>Dividing a certificate U by √3:</strong> a certificate U is normal; divide by its k.</li>
+      <li><strong>Forgetting the device under test:</strong> its resolution and repeatability belong in the budget.</li>
+      <li><strong>Using s instead of s ÷ √n</strong> when the result is a mean, or s ÷ √n when it is a single reading.</li>
+      <li><strong>Always using k = 2</strong> with only three or four readings dominating the budget.</li>
+      <li><strong>Reporting five digits of U.</strong> Two significant digits is the limit.</li>
+    </ul>
+
+    <h2 id="faq">Questions</h2>
+    <h3>What is the difference between Type A and Type B?</h3>
+    <p>Only how the standard uncertainty is evaluated: Type A by statistics on repeated readings, Type B by any other means. Once evaluated they are treated the same way. Type B is not "systematic" and Type A is not "random".</p>
+    <h3>Is uncertainty the same as the tolerance or accuracy of the instrument?</h3>
+    <p>No. The instrument's specification (maximum permissible error) is one input, usually rectangular. Uncertainty belongs to a particular measurement result and includes the reference, the method, the environment and the instrument.</p>
+    <h3>Do testing labs need uncertainty as well as calibration labs?</h3>
+    <p>Yes, ISO/IEC 17025 clause 7.6.3 asks testing labs to evaluate it, but allows a simpler approach where the test method prevents a rigorous calculation, for example from validation and precision data.</p>
+    <h3>When can I use k = 2 without calculating ν_eff?</h3>
+    <p>When no single component with few degrees of freedom dominates. EA-4/02 accepts k = 2 when the distribution is close to normal and u_c is reliable, which in practice means no dominant Type A term from fewer than about 10 readings.</p>
+
+    <h2 id="sources">Sources</h2>
+    <ul class="sources">
+      <li><a href="https://www.bipm.org/en/doi/10.59161/jcgm100-2008e" rel="nofollow">JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement</a>, BIPM.</li>
+      <li><a href="https://european-accreditation.org/?p=1383" rel="nofollow">EA-4/02 M:2022, Evaluation of the Uncertainty of Measurement in Calibration</a>, European co-operation for Accreditation (example S2, S9 and Annex E).</li>
+      <li><a href="https://ilac.org/latest_ilac_news/revised-ilac-p14-published/" rel="nofollow">ILAC P14:09/2020, ILAC Policy for Measurement Uncertainty in Calibration</a>.</li>
+      <li>ISO/IEC 17025:2017, <em>General requirements for the competence of testing and calibration laboratories</em>, clause 7.6 (referred to, not reproduced).</li>
+    </ul>
+  </article>
+  <aside class="side">
+    <div class="card tool-cta">
+      <h3>Build your budget</h3>
+      <p>Type A and B inputs, ν_eff, k and U, with an Excel budget for your records.</p>
+      <a class="btn primary" href="/measurement-uncertainty-calculator/">Open the uncertainty calculator</a>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>More guides</h3>
+      <ul><li><a href="/guides/cmc-calibration-measurement-capability/">CMC explained</a></li><li><a href="/guides/calibration-management/">Calibration management</a></li><li><a href="/guides/gauge-rr-msa/">Gauge R&amp;R and MSA</a></li><li><a href="/guides/">All guides</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+</body>
+</html>

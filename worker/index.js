@@ -6,10 +6,12 @@
 //   FILES  R2 bucket `qmstools-files`   encrypted Pro files                        (optional)
 //   GOOGLE_CLIENT_ID (variable), GOOGLE_CLIENT_SECRET (secret)                    (required for sign-in)
 //   PAYMENTS_LIVE "1" + Razorpay secrets + matching pass keys open worker/payments.js  (off until Razorpay is ready)
+//   CONSULT_OPEN "1" + Razorpay secrets + ADMIN_EMAILS secret + a consultant in src/lib/consult.js open bookings
 //   FILES_OPEN "1" lets every signed-in user use the vault during the launch; FILE_* limits in MB.
 import * as auth from './auth.js';
 import { handleAccount, dailyCleanup } from './account.js';
 import { handle as handlePayments, PAYMENT_ROUTES } from './payments.js';
+import { handleConsult } from './consult.js';
 import { error } from './http.js';
 
 const SECURITY_HEADERS = {
@@ -34,6 +36,8 @@ export async function route(request, env, opts = {}) {
   if (p === '/api/auth/logout' && request.method === 'POST') return auth.logout(request, env);
   // payments.js answers 503 on every route but /api/pay/config until paymentsReady() is true.
   if (PAYMENT_ROUTES.includes(p)) return handlePayments(request, env, opts);
+  // ISO consultation bookings: closed until consultReady() in consult.js is true (admin routes work before).
+  if (p.startsWith('/api/consult/')) return handleConsult(request, env, opts);
   return handleAccount(request, env, opts);
 }
 

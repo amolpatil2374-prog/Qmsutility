@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CMC Calculator: ISO 17025 Calibration Capability</title>
+<meta name="description" content="Turn your uncertainty budgets into a CMC statement for your scope: single value, linear or root-sum-square, checked against ILAC P14 and your certificates.">
+<link rel="canonical" href="https://qmstools.flow360.tech/cmc-calculator/">
+<meta property="og:title" content="CMC Calculator: ISO 17025 Calibration Capability">
+<meta property="og:description" content="Fit a CMC expression over your measurement range from your uncertainty budgets, rounded and checked against ILAC P14.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"CMC Calculator (Calibration and Measurement Capability)","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"url":"https://qmstools.flow360.tech/cmc-calculator/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / Measurement systems</div>
+  <h1>CMC calculator for calibration labs</h1>
+  <p class="lead">Enter the expanded uncertainty your lab achieves at points across a range, or pick saved uncertainty budgets. Get the smallest CMC expression that covers every point, in a form ILAC P14 accepts, and check certificate uncertainties against it.</p>
+</div></div>
+
+<main class="container">
+<div class="pro-note" data-pro-gate hidden></div>
+<div class="card tool overlap vertical" data-tool="cmc">
+  <form class="inputs" id="form" novalidate autocomplete="off">
+    <div class="ub-sec">
+      <p class="panel-title">1. Scope line</p>
+      <div class="ub-row4">
+        <div class="field"><label for="title">Parameter / measurand</label><input id="title" type="text" maxlength="120" placeholder="e.g. DC voltage, source"></div>
+        <div class="field"><label for="unit">Unit</label><input id="unit" type="text" maxlength="20" placeholder="e.g. V, mm, °C"></div>
+        <div class="field"><label for="method">Instrument / method</label><input id="method" type="text" maxlength="120" placeholder="e.g. Multifunction calibrator, direct"></div>
+        <div class="field"><label for="rel">Show the relative term as</label><select id="rel" class="select"><option value="micro">× 10⁻⁶ of X</option><option value="percent">% of X</option></select></div>
+      </div>
+    </div>
+
+    <div class="ub-sec">
+      <p class="panel-title">2. Uncertainty at points across the range</p>
+      <div class="row2">
+        <div class="field"><label for="points">Points: X, U (≈95 %), optional sub-range name</label>
+          <textarea id="points" rows="7" style="min-height:150px" spellcheck="false" placeholder="X&#9;U&#9;Range&#10;1&#9;0.00012&#9;1 V range&#10;10&#9;0.00032&#9;1 V range"></textarea>
+          <span class="hint">One row per point, pasted from Excel. U is the expanded uncertainty for the best existing device at that X. Rows with the same range name are fitted together. <span id="parsed"></span></span></div>
+        <div>
+          <p class="field" style="margin-bottom:6px"><strong>Saved uncertainty budgets</strong></p>
+          <div id="saved-list" class="hint">No saved budgets with a nominal value yet. Save some from the <a href="/measurement-uncertainty-calculator/">uncertainty calculator</a>.</div>
+          <div class="actions"><button type="button" class="btn small" id="add-saved" hidden>Add selected as points</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ub-sec">
+      <p class="panel-title">3. Expression and rounding</p>
+      <div class="ub-row4">
+        <div class="field"><label for="form-sel">CMC form</label><select id="form-sel" class="select"><option value="auto">Best fit (tightest form)</option><option value="constant">Single value: a</option><option value="linear">Linear: a + b·X</option><option value="rss">Root-sum-square: √(a² + (b·X)²)</option><option value="relative">Relative: b·X</option></select></div>
+        <div class="field"><label for="round">Coefficients to 2 significant digits</label><select id="round" class="select"><option value="up">Round up (CMC never below a point)</option><option value="usual">Usual rounding</option></select></div>
+      </div>
+    </div>
+
+    <div class="ub-sec" style="margin-bottom:0">
+      <p class="panel-title">4. ILAC P14 checks for this CMC</p>
+      <ul class="tick-list" id="checks">
+        <li><label><input type="checkbox" data-c="best"> The points include the contribution of the best existing device to be calibrated (its resolution, repeatability and other reasonable contributions).</label></li>
+        <li><label><input type="checkbox" data-c="cov"> Each U is an expanded uncertainty with about 95 % coverage, and k is stated.</label></li>
+        <li><label><input type="checkbox" data-c="unit"> U is in the unit of the measurand or relative to it, without "ppm" or "ppb".</label></li>
+        <li><label><input type="checkbox" data-c="range"> Every range is closed (has both limits) and linear interpolation between the points is valid.</label></li>
+        <li><label><input type="checkbox" data-c="cert"> Certificates for this range will not state an uncertainty smaller than the CMC.</label></li>
+      </ul>
+      <div class="actions">
+        <button type="button" class="btn" id="example">Load example</button>
+        <button type="button" class="btn" id="reset"><!--ICON:reset-->Clear</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="outputs" aria-live="polite">
+    <p class="panel-title">5. CMC</p>
+    <div class="result-hero"><div><div class="label" id="r-label">CMC (expanded, ≈95 %)</div><div class="value" style="font-size:1.6rem" id="r-cmc">–</div></div><div style="text-align:right"><div class="label">Covers every point</div><div class="value" style="font-size:1.25rem" id="r-ok">–</div></div></div>
+    <div class="table-scroll"><table class="data compact"><thead><tr><th>Sub-range</th><th class="num">From</th><th class="num">To</th><th>Form</th><th>CMC expression</th><th class="num">Mean margin</th></tr></thead><tbody id="ranges"></tbody></table></div>
+    <div class="chart" id="chart"></div>
+    <div class="table-scroll"><table class="data compact" style="margin-top:12px"><thead><tr><th>Sub-range</th><th class="num">X</th><th class="num">Your U</th><th class="num">CMC at X</th><th class="num">Margin</th><th>Check</th></tr></thead><tbody id="tbl"></tbody></table></div>
+    <details class="paste-box" style="margin-top:12px"><summary>Compare all forms</summary><div class="table-scroll"><table class="data compact"><thead><tr><th>Sub-range</th><th>Form</th><th class="num">a</th><th class="num">b</th><th class="num">Mean margin over points</th></tr></thead><tbody id="alts"></tbody></table></div></details>
+
+    <p class="panel-title" style="margin-top:16px">Check a certificate uncertainty</p>
+    <div class="cmc-check">
+      <div class="field"><label for="cx">X on the certificate</label><input id="cx" type="number" step="any" inputmode="decimal"></div>
+      <div class="field"><label for="cu">U on the certificate</label><input id="cu" type="number" min="0" step="any" inputmode="decimal"></div>
+      <div class="field"><label>CMC at X</label><div class="quick-out" id="cc">–</div></div>
+      <div class="field"><label>Result</label><div class="quick-out" id="cr">–</div></div>
+    </div>
+    <div class="alert" id="msg" role="status"></div>
+    <div class="actions" style="margin-top:14px">
+      <button type="button" class="btn primary" id="xlsx" data-pro-only><!--ICON:table-->Download Excel</button>
+      <button type="button" class="btn" id="save">Save to workspace</button>
+      <button type="button" class="btn" id="print"><!--ICON:print-->Print / save PDF</button>
+    </div>
+    <p class="saved" id="saved"></p>
+  </div>
+</div>
+
+<section class="block guide">
+  <div class="prose">
+    <h2>How to use this tool</h2>
+    <ol class="steps">
+      <li><strong>Work out U at several points</strong> across each range with the <a href="/measurement-uncertainty-calculator/">uncertainty calculator</a>: at least the bottom, the top and one or two points between. Use the best existing device the lab calibrates, not an ideal one with no resolution or repeatability.</li>
+      <li><strong>Save each budget with its nominal value</strong>, then tick them here, or paste X and U from Excel. Give rows a sub-range name if the instrument switches ranges.</li>
+      <li><strong>Pick the form.</strong> "Best fit" tries a single value, a relative term, linear and root-sum-square, and takes the simplest one that fits within 1 % of the tightest.</li>
+      <li><strong>Read the expression</strong> and copy it into your scope. Coefficients are rounded to two significant digits; "round up" keeps the CMC at or above every point.</li>
+      <li><strong>Check certificates</strong>: enter X and U from a certificate to confirm it does not claim less than the CMC.</li>
+    </ol>
+
+    <h2 data-section="formula">Formula</h2>
+    <pre class="formula">Allowed forms (ILAC P14:09/2020 §4.2): a single value, a range, an explicit function of X, a matrix, a graph.
+  Single value       CMC = a
+  Relative           CMC = b · |X|
+  Linear             CMC = a + b · |X|
+  Root-sum-square    CMC = √( a² + (b · X)² )
+
+Fit: the smallest curve of the chosen form that is not below any point (Xᵢ, Uᵢ):
+  minimise  Σ CMC(Xᵢ)   subject to  CMC(Xᵢ) ≥ Uᵢ,  a ≥ 0,  b ≥ 0
+  (linear in a, b; for root-sum-square, linear in a², b²). The optimum lies on a line through two points
+  or on one of the axes, so every such line is tested.
+Rounding: a and b to 2 significant digits (rounded up by default).   Margin = CMC(Xᵢ) − Uᵢ
+Certificate check (ILAC P14 §5.5): U on the certificate ≥ CMC(X)</pre>
+
+    <h2 data-section="example">Worked example</h2>
+    <p>A lab has these expanded uncertainties for DC voltage on its 100 V range: 1.2 mV at 10 V, 2.0 mV at 50 V and 3.5 mV at 100 V. (Press <em>Load example</em>; the figures are illustrative, not from a real scope.)</p>
+    <ul>
+      <li><strong>Single value:</strong> a = 3.5 mV covers everything but overstates the 10 V point almost three times.</li>
+      <li><strong>Linear through 10 V and 100 V:</strong> b = (3.5 − 1.2) ÷ 90 = 0.025556 mV/V, a = 1.2 − 10 × 0.025556 = 0.94444 mV. At 50 V this gives 2.222 mV ≥ 2.0 mV, so it covers all three points. Rounded up: <strong>CMC = 0.95 mV + 26 × 10⁻⁶ · X</strong>.</li>
+      <li><strong>Root-sum-square</strong> fits even closer: √((1.2 mV)² + (34 × 10⁻⁶ · X)²) after rounding up. This is what "Best fit" picks.</li>
+    </ul>
+    <p>The price of a simple curve: the lab achieves 2.0 mV at 50 V, but the CMC there is 2.08 mV (root-sum-square) or 2.25 mV (linear). A certificate at 50 V may not state U = 2.0 mV, because ILAC P14 §5.5 does not allow an uncertainty smaller than the CMC. If that matters, add points or split the range so the curve follows the points more closely.</p>
+
+    <h2 data-section="sources">Sources</h2>
+    <ul class="sources">
+      <li>CMC definition, allowed forms, best existing device, certificate rule: <a href="https://ilac.org/latest_ilac_news/revised-ilac-p14-published/" rel="nofollow">ILAC P14:09/2020, ILAC Policy for Measurement Uncertainty in Calibration</a>, sections 2, 4 and 5.</li>
+      <li>Expanded uncertainty and coverage: <a href="https://european-accreditation.org/?p=1383" rel="nofollow">EA-4/02 M:2022, Evaluation of the Uncertainty of Measurement in Calibration</a>, and <a href="https://www.bipm.org/en/doi/10.59161/jcgm100-2008e" rel="nofollow">JCGM 100:2008 (GUM)</a>.</li>
+    </ul>
+  </div>
+  <aside class="side">
+    <div class="card guide-card" style="margin-bottom:16px">
+      <h3>Read the guide</h3>
+      <p><a href="/guides/cmc-calibration-measurement-capability/">CMC explained</a>: what goes into a CMC, how to express it and how it limits your certificates.</p>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h3>QMS Tools Pro</h3>
+      <p>This is a Pro tool. Pro also brands Excel and PDF reports with your logo. <a href="/pricing/">See plans</a>.</p>
+    </div>
+    <div class="card">
+      <h3>Related tools</h3>
+      <ul><li><a href="/measurement-uncertainty-calculator/">Measurement uncertainty calculator</a></li><li><a href="/calibration-due-date-tracker/">Calibration tracker</a></li><li><a href="/gauge-rr-calculator/">Gauge R&amp;R calculator</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+<script type="module">
+import { parsePoints, fitCmc, cmcAt, cmcText, checkCertificate, FORMS } from '/assets/js/lib/cmc.js';
+import { writeXlsx, reportSheet, XLSX_MIME } from '/assets/js/lib/xlsx.js';
+import { $, esc, download, msg, today } from '/assets/js/lib/ui.js';
+import { createWorkspace } from '/assets/js/lib/workspace.js';
+
+const EXAMPLE = 'X\tU\tRange\n1\t0.00012\t10 V range\n5\t0.00020\t10 V range\n10\t0.00032\t10 V range\n10\t0.0012\t100 V range\n50\t0.0020\t100 V range\n100\t0.0035\t100 V range';
+const out = $('msg');
+const SHORT = { constant: 'Single value', linear: 'Linear', rss: 'Root-sum-square', relative: 'Relative' };
+const COLORS = ['#4f46e5', '#0f8a5f', '#c0362c', '#a06b00', '#6b6a85'];
+let last = null;
+const p6 = (x) => (Number.isFinite(x) ? Number(x.toPrecision(6)) : x);
+const g4 = (x) => (Number.isFinite(x) ? Number(x.toPrecision(4)).toString() : '–');
+const pct = (x) => (Number.isFinite(x) ? (x * 100).toFixed(1) + '%' : '–');
+
+function savedBudgets() {
+  return createWorkspace().history({ tool: 'uncertainty' }).filter((e) => Number.isFinite(e.summary?.nominal) && Number.isFinite(e.summary?.U));
+}
+function listSaved() {
+  const list = savedBudgets();
+  if (!list.length) return;
+  $('saved-list').innerHTML = `<ul class="tick-list">${list.slice(0, 40).map((e) => `<li><label><input type="checkbox" value="${esc(e.id)}"> ${esc(e.title)}: X = ${g4(e.summary.nominal)}, U = ${esc(e.summary.Utext || g4(e.summary.U))} ${esc(e.summary.unit || '')}</label></li>`).join('')}</ul>`;
+  $('add-saved').hidden = false;
+}
+
+function chart(ranges, unit) {
+  const ok = ranges.filter((r) => r.rounded);
+  if (!ok.length) return '';
+  const xs = ok.flatMap((r) => [r.xmin, r.xmax]), ys = ok.flatMap((r) => r.rows.flatMap((p) => [p.U, p.cmc]));
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y1 = Math.max(...ys) * 1.1;
+  const W = 640, H = 260, L = 64, R = 16, T = 14, B = 34;
+  const sx = (x) => L + (x1 === x0 ? 0.5 : (x - x0) / (x1 - x0)) * (W - L - R), sy = (y) => H - B - (y / y1) * (H - T - B);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="CMC curve and points">`;
+  for (let i = 0; i <= 4; i++) { const y = (y1 * i) / 4; svg += `<line x1="${L}" x2="${W - R}" y1="${sy(y)}" y2="${sy(y)}" stroke="#ecebf4"/><text x="${L - 6}" y="${sy(y) + 4}" text-anchor="end">${Number(y.toPrecision(2))}</text>`; }
+  for (let i = 0; i <= 4; i++) { const x = x0 + ((x1 - x0) * i) / 4; svg += `<text x="${sx(x)}" y="${H - 14}" text-anchor="middle">${Number(x.toPrecision(3))}</text>`; }
+  svg += `<text x="${W - R}" y="${H - 2}" text-anchor="end">X${unit ? ' (' + esc(unit) + ')' : ''}</text>`;
+  ok.forEach((r, i) => {
+    const c = COLORS[i % COLORS.length];
+    const pts = Array.from({ length: 41 }, (_, j) => { const x = r.xmin + ((r.xmax - r.xmin) * j) / 40; return `${sx(x).toFixed(1)},${sy(cmcAt(r.rounded, x)).toFixed(1)}`; });
+    svg += `<polyline points="${pts.join(' ')}" fill="none" stroke="${c}" stroke-width="2"/>`;
+    r.rows.forEach((p) => { svg += `<circle cx="${sx(p.x)}" cy="${sy(p.U)}" r="4" fill="#fff" stroke="${c}" stroke-width="2"/>`; });
+  });
+  return svg + '</svg>';
+}
+
+function clear(text, cls) { $('r-cmc').textContent = '–'; $('r-ok').textContent = '–'; $('r-ok').className = 'value'; ['ranges', 'tbl', 'alts'].forEach((id) => ($(id).innerHTML = '')); $('chart').innerHTML = ''; last = null; msg(out, text, cls); certCheck(); }
+
+function run() {
+  const p = parsePoints($('points').value);
+  $('parsed').textContent = p.points.length ? `${p.points.length} point(s) read.` : '';
+  if (!p.points.length) return clear(p.errors.join('. ') || 'Paste points (X and U) or add saved budgets.', $('points').value.trim() ? 'err' : 'warn');
+  const unit = $('unit').value.trim(), rel = $('rel').value;
+  const res = fitCmc(p.points, { form: $('form-sel').value, round: $('round').value });
+  const good = res.ranges.filter((r) => r.rounded);
+  if (!good.length) return clear(res.errors.join('. ') + '.', 'err');
+  const name = (r) => r.range || 'Whole range';
+  $('r-cmc').textContent = good.length === 1 ? cmcText(good[0].rounded, unit, rel) : `${good.length} sub-ranges`;
+  $('r-label').textContent = good.length === 1 ? `CMC, ${g4(good[0].xmin)} to ${g4(good[0].xmax)} ${unit} (expanded, ≈95 %)` : 'CMC (expanded, ≈95 %)';
+  const allOk = good.every((r) => r.ok);
+  $('r-ok').textContent = allOk ? 'Yes' : 'No'; $('r-ok').className = 'value ' + (allOk ? 'good' : 'bad');
+  $('ranges').innerHTML = good.map((r) => `<tr><td>${esc(name(r))}</td><td class="num">${g4(r.xmin)}</td><td class="num">${g4(r.xmax)}</td><td>${SHORT[r.rounded.form]}</td><td><strong>${esc(cmcText(r.rounded, unit, rel))}</strong></td><td class="num">${pct(r.fit.excess)}</td></tr>`).join('');
+  $('chart').innerHTML = chart(res.ranges, unit);
+  $('tbl').innerHTML = good.flatMap((r) => r.rows.map((x) => `<tr><td>${esc(name(r))}</td><td class="num">${g4(x.x)}</td><td class="num">${g4(x.U)}</td><td class="num">${g4(x.cmc)}</td><td class="num">${g4(x.margin)}</td><td class="${x.ok ? 'good' : 'bad-text'}">${x.ok ? 'Covered' : 'CMC below U'}</td></tr>`)).join('');
+  $('alts').innerHTML = good.flatMap((r) => r.alternatives.map((f) => `<tr${f.form === r.fit.form ? ' class="sel"' : ''}><td>${esc(name(r))}</td><td>${FORMS[f.form]}</td><td class="num">${g4(f.a)}</td><td class="num">${g4(f.b)}</td><td class="num">${pct(f.excess)}</td></tr>`)).join('');
+  const notes = [...res.errors];
+  good.forEach((r) => {
+    if (!r.ok) notes.push(`${name(r)}: after usual rounding the CMC is below U at some points. Use "Round up" or claim the higher value.`);
+    if (r.points.length < 3 && r.rounded.form !== 'constant') notes.push(`${name(r)}: only ${r.points.length} point(s). Use at least the two ends and one point between them, so the shape of the curve is known.`);
+  });
+  const unticked = [...document.querySelectorAll('#checks input')].filter((c) => !c.checked).length;
+  if (unticked) notes.push(`${unticked} of 5 ILAC P14 checks not ticked yet.`);
+  msg(out, notes.join(' ') || 'Every point is covered and all ILAC P14 checks are ticked.', notes.length ? 'warn' : '');
+  last = { res, good, unit, rel, title: $('title').value.trim() || 'CMC', method: $('method').value.trim() };
+  certCheck();
+}
+function certCheck() {
+  const x = $('cx').value.trim(), u = $('cu').value.trim();
+  if (!last || x === '' || u === '') { $('cc').textContent = '–'; $('cr').textContent = '–'; return; }
+  const r = checkCertificate(last.good, +x, +u);
+  $('cc').textContent = r.cmc !== undefined ? `${g4(r.cmc)} ${last.unit}` : '–';
+  $('cr').innerHTML = r.ok === null ? `<span class="bad-text">Outside the CMC ranges</span>` : r.ok ? '<span class="good">OK: U ≥ CMC</span>' : '<span class="bad-text">Not allowed: U &lt; CMC</span>';
+  $('cr').title = r.reason;
+}
+
+function excel() {
+  if (!last) return;
+  const { good, unit, rel, title, method } = last;
+  const checks = [...document.querySelectorAll('#checks input')].map((c) => [c.closest('label').textContent.trim(), c.checked ? 'Yes' : 'Not confirmed', 'text', c.checked ? undefined : undefined]);
+  const name = (r) => r.range || 'Whole range';
+  const blocks = [
+    { heading: 'Scope line', kv: [['Parameter / measurand', title, 'text'], ['Instrument / method', method || '', 'text'], ['Unit', unit, 'text'], ['Coverage', 'Expanded uncertainty, coverage probability ≈95 %', 'text']] },
+    { heading: 'CMC', columns: [{ header: 'Sub-range', width: 22 }, { header: 'From', width: 11 }, { header: 'To', width: 11 }, { header: 'Form', width: 16 }, { header: 'CMC expression', width: 40 }, { header: 'a', width: 11 }, { header: 'b', width: 12 }],
+      rows: good.map((r) => [name(r), r.xmin, r.xmax, SHORT[r.rounded.form], cmcText(r.rounded, unit, rel), r.rounded.a, r.rounded.b]) },
+    { heading: 'Points', columns: [{ header: 'Sub-range', width: 22 }, { header: 'X' }, { header: 'Your U' }, { header: 'CMC at X' }, { header: 'Margin' }, { header: 'Check', width: 14 }],
+      rows: good.flatMap((r) => r.rows.map((x) => [name(r), x.x, x.U, p6(x.cmc), p6(x.margin), x.ok ? 'Covered' : 'CMC below U'])), rowStyle: (row) => (row[5] === 'Covered' ? null : 'bad') },
+    { heading: 'ILAC P14 checks', kv: checks },
+    { text: 'Method: smallest expression of the chosen form not below any point; coefficients to two significant digits. Rules: ILAC P14:09/2020 §2, §4 (CMC forms, best existing device, units) and §5.5 (certificate U not smaller than the CMC).' },
+  ];
+  const sheet = reportSheet({ name: 'CMC', title: `CMC: ${title}`, width: 7, blocks });
+  download(writeXlsx([sheet], { title: `CMC: ${title}` }), `cmc-${today()}.xlsx`, XLSX_MIME);
+}
+
+$('form').addEventListener('input', run);
+$('form').addEventListener('change', run);
+['cx', 'cu'].forEach((id) => $(id).addEventListener('input', certCheck));
+$('add-saved').addEventListener('click', () => {
+  const ids = [...$('saved-list').querySelectorAll('input:checked')].map((c) => c.value);
+  const rows = savedBudgets().filter((e) => ids.includes(e.id)).map((e) => `${e.summary.nominal}\t${e.summary.U}\t${(e.summary.unit ? e.summary.unit + ' ' : '')}saved`);
+  if (!rows.length) return msg(out, 'Tick one or more saved budgets first.', 'warn');
+  const cur = $('points').value.trim();
+  $('points').value = (cur ? cur + '\n' : '') + rows.join('\n');
+  if (!$('unit').value) $('unit').value = savedBudgets().find((e) => ids.includes(e.id))?.summary.unit || '';
+  run();
+});
+$('example').addEventListener('click', () => { $('points').value = EXAMPLE; $('title').value = 'DC voltage, source (illustrative)'; $('unit').value = 'V'; $('method').value = 'Multifunction calibrator, direct'; $('form-sel').value = 'auto'; $('round').value = 'up'; $('cx').value = '50'; $('cu').value = '0.002'; run(); });
+$('reset').addEventListener('click', () => { ['points', 'title', 'unit', 'method', 'cx', 'cu'].forEach((id) => ($(id).value = '')); document.querySelectorAll('#checks input').forEach((c) => (c.checked = false)); run(); $('points').focus(); });
+$('xlsx').addEventListener('click', excel);
+$('print').addEventListener('click', () => window.print());
+$('save').addEventListener('click', () => {
+  if (!last) return;
+  const { good, unit, rel, title } = last;
+  const res = createWorkspace().addEntry({ tool: 'cmc', charId: null, title, summary: { ranges: good.length, ok: good.every((r) => r.ok), cmc: good.length === 1 ? cmcText(good[0].rounded, unit, rel) : `${good.length} sub-ranges`, unit },
+    inputs: { points: $('points').value.slice(0, 20000), unit, rel, method: $('method').value, form: $('form-sel').value, round: $('round').value, checks: [...document.querySelectorAll('#checks input')].map((c) => c.checked) } });
+  $('saved').textContent = res.ok ? `Saved to your workspace at ${new Date().toLocaleTimeString()}.` : 'Your browser blocked saving (private mode or storage full).';
+});
+
+listSaved();
+const study = new URLSearchParams(location.search).get('study');
+const saved = study && createWorkspace().history({ tool: 'cmc' }).find((e) => e.id === study);
+if (saved) {
+  const i = saved.inputs || {};
+  $('title').value = saved.title; $('points').value = i.points || ''; $('unit').value = i.unit || ''; $('rel').value = i.rel || 'micro'; $('method').value = i.method || '';
+  $('form-sel').value = i.form || 'auto'; $('round').value = i.round || 'up';
+  (i.checks || []).forEach((v, n) => { const c = document.querySelectorAll('#checks input')[n]; if (c) c.checked = !!v; });
+  run();
+} else $('example').click();
+</script>
+</body>
+</html>

@@ -58,6 +58,7 @@ function breadcrumb(info) {
   if (info.urlPath === '/') return null;
   const items = [{ name: 'All tools', item: `${SITE}/` }];
   if (info.isGuide) items.push({ name: 'Guides', item: `${SITE}/guides/` });
+  if (info.urlPath.startsWith('/iso-9001-documents/') && info.urlPath !== '/iso-9001-documents/') items.push({ name: 'ISO 9001 documents', item: `${SITE}/iso-9001-documents/` });
   items.push({ name: info.h1, item: SITE + info.urlPath });
   return { '@context': 'https://schema.org', '@type': 'BreadcrumbList',
     itemListElement: items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, ...x })) };

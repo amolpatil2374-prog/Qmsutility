@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CMC Explained: Calibration and Measurement Capability</title>
+<meta name="description" content="What a CMC is under ILAC P14, what it must include, how to express it over a range, and why certificates may not claim a smaller uncertainty.">
+<link rel="canonical" href="https://qmstools.flow360.tech/guides/cmc-calibration-measurement-capability/">
+<meta property="og:title" content="CMC Explained: Calibration and Measurement Capability">
+<meta property="og:description" content="How calibration labs work out and express their CMC for a scope of accreditation, following ILAC P14.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "CMC (calibration and measurement capability) explained", "author": {"@type": "Organization", "name": "Flow360"}, "publisher": {"@type": "Organization", "name": "Flow360"}, "datePublished": "2026-12-09", "mainEntityOfPage": "https://qmstools.flow360.tech/guides/cmc-calibration-measurement-capability/"}</script>
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head short"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a> / <a href="/guides/">Guides</a> / ISO 17025</div>
+  <h1>CMC explained: calibration and measurement capability</h1>
+  <p class="lead">An accredited calibration lab's scope lists, for each parameter and range, the smallest uncertainty it can offer customers: its CMC. Here is what goes into a CMC, how to express it and how it limits your certificates. Fit your own with the <a href="/cmc-calculator/">CMC calculator</a>.</p>
+</div></div>
+
+<main class="container">
+<section class="block guide article">
+  <article class="prose">
+    <nav class="toc" aria-label="On this page"><strong>On this page</strong>
+      <a href="#what">What a CMC is</a><a href="#include">What it must include</a><a href="#steps">Working it out</a><a href="#forms">Expressing it over a range</a><a href="#certs">CMC and certificates</a><a href="#example">Worked example</a><a href="#faq">Questions</a>
+    </nav>
+
+    <h2 id="what">What a CMC is</h2>
+    <p>ILAC P14 defines a CMC as a calibration and measurement capability available to customers under normal conditions, as described in a lab's scope of accreditation (or, for national metrology institutes, in the BIPM key comparison database). In practice it is the smallest expanded uncertainty, at about 95 % coverage, that the lab can achieve in a routine calibration of a given parameter over a given range.</p>
+    <p>"Normal conditions" matters: it is what the lab does day to day with its usual staff, equipment and method, not a one-off best effort. Accreditation bodies such as NABL, UKAS and A2LA assess the CMC from the lab's uncertainty budgets and check it during audits and proficiency testing.</p>
+
+    <h2 id="include">What a CMC must include</h2>
+    <ul>
+      <li><strong>The reference standards and method</strong>: certificate uncertainty, drift, environment, the method's repeatability and reproducibility (from your own validation data).</li>
+      <li><strong>The best existing device</strong> to be calibrated. ILAC P14 requires the CMC to include the contributions of a real, commercially available device of the type in the scope, for example its resolution and its short-term repeatability. A CMC calculated for an imaginary perfect device is not acceptable.</li>
+      <li><strong>Expanded uncertainty at about 95 %</strong>, with the coverage factor known.</li>
+      <li><strong>Units</strong> the same as the measurand, or relative to it (such as % or µV/V). ILAC P14 does not accept "ppm" or "ppb".</li>
+    </ul>
+    <p>What a CMC does not include: contributions from a particular customer's instrument that are worse than the best existing device, and effects the lab cannot know about, such as transport damage.</p>
+
+    <h2 id="steps">Working it out</h2>
+    <ol>
+      <li>Write an <a href="/guides/measurement-uncertainty/">uncertainty budget</a> for the calibration, using the best existing device for the device-under-test terms.</li>
+      <li>Evaluate it at several points across each range: both ends and at least one point between, more if the uncertainty does not change smoothly.</li>
+      <li>Express the results in one of the allowed forms (below), making sure the expression is not smaller than the budget at any point.</li>
+      <li>Round to at most two significant digits, and keep the budgets as evidence for the assessor.</li>
+    </ol>
+
+    <h2 id="forms">Expressing it over a range</h2>
+    <p>ILAC P14 (section 4.2) lets a lab state the uncertainty as a single value valid over the range, a range of values (with linear interpolation valid between them), an explicit function of the measurand, a matrix, or a graph with enough resolution to read two significant digits. Open intervals such as "U &lt; 0.1 mm" or "&gt; 10 V" are not allowed. Common functions are:</p>
+    <div class="table-scroll"><table class="data">
+      <thead><tr><th>Form</th><th>Expression</th><th>Fits when</th></tr></thead>
+      <tbody>
+        <tr><td>Single value</td><td>U = a</td><td>Uncertainty hardly changes over the range, for example resolution-dominated</td></tr>
+        <tr><td>Relative</td><td>U = b · X</td><td>Everything scales with the value, for example a ratio standard</td></tr>
+        <tr><td>Linear</td><td>U = a + b · X</td><td>A fixed part plus a proportional part, common in electrical and dimensional scopes</td></tr>
+        <tr><td>Root-sum-square</td><td>U = √(a² + (b · X)²)</td><td>The fixed and proportional parts are independent; it follows budgets more closely than linear</td></tr>
+      </tbody>
+    </table></div>
+    <p>Write b as a relative value, for example "0.95 mV + 26 µV/V" or "0.95 mV + 0.0026 % of reading", never as ppm. If one expression would overstate a large part of the range, split it into sub-ranges.</p>
+
+    <h2 id="certs">CMC and certificates</h2>
+    <p>The CMC is a floor, not a ceiling. ILAC P14 section 5.5 says an accredited lab shall not report an uncertainty smaller than the CMC for that point. A certificate for a customer's device usually has a larger uncertainty than the CMC, because the device is worse than the best existing device: its resolution, repeatability or stability add to the budget. The uncertainty on the certificate replaces the best-device contributions with those of the actual device.</p>
+    <p>A conservative CMC curve has a cost: wherever it lies above your actual capability, every certificate must quote at least the curve. Fitting the curve closely, or splitting the range, keeps it honest without giving away capability.</p>
+
+    <h2 id="example">Worked example</h2>
+    <p>A lab's budgets for DC voltage on a 100 V range give U = 1.2 mV at 10 V, 2.0 mV at 50 V and 3.5 mV at 100 V (illustrative figures). A straight line through the end points has slope (3.5 − 1.2) ÷ 90 = 0.0256 mV/V and intercept 0.944 mV. At 50 V it gives 2.22 mV, above the 2.0 mV budget, so it covers every point. Rounded up to two significant digits: <strong>CMC = 0.95 mV + 26 µV/V × X</strong>. A root-sum-square curve, √((1.2 mV)² + (34 µV/V × X)²), fits closer: 2.08 mV at 50 V. Either way, a certificate at 50 V must state at least the CMC at 50 V. The <a href="/cmc-calculator/">CMC calculator</a> does this fit for each form and checks certificate values.</p>
+
+    <h2 id="faq">Questions</h2>
+    <h3>Is the CMC the same as the best measurement capability (BMC)?</h3>
+    <p>BMC was the older term used by accreditation bodies. ILAC and the CIPM agreed to use CMC for both accredited labs and national metrology institutes, and ILAC P14 uses CMC throughout.</p>
+    <h3>Can the uncertainty on a certificate be smaller than the CMC?</h3>
+    <p>Not on an accredited certificate. If your budget for a particular job comes out smaller, report the CMC value, or apply to the accreditation body to change your scope with evidence.</p>
+    <h3>What if no device exists that is good enough to show the CMC?</h3>
+    <p>The notes to ILAC P14 section 4.3 deal with this case, and with best-device contributions that can be separated from the rest. Ask your accreditation body how they want it shown in your scope.</p>
+
+    <h2 id="sources">Sources</h2>
+    <ul class="sources">
+      <li><a href="https://ilac.org/latest_ilac_news/revised-ilac-p14-published/" rel="nofollow">ILAC P14:09/2020, ILAC Policy for Measurement Uncertainty in Calibration</a>, sections 2.1, 4 and 5.</li>
+      <li><a href="https://european-accreditation.org/?p=1383" rel="nofollow">EA-4/02 M:2022, Evaluation of the Uncertainty of Measurement in Calibration</a>.</li>
+      <li><a href="https://www.bipm.org/en/doi/10.59161/jcgm100-2008e" rel="nofollow">JCGM 100:2008 (GUM)</a>, BIPM.</li>
+    </ul>
+  </article>
+  <aside class="side">
+    <div class="card tool-cta">
+      <h3>Fit your CMC</h3>
+      <p>Points or saved budgets in, the tightest allowed expression out, with a certificate check.</p>
+      <a class="btn primary" href="/cmc-calculator/">Open the CMC calculator</a>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>More guides</h3>
+      <ul><li><a href="/guides/measurement-uncertainty/">Measurement uncertainty explained</a></li><li><a href="/guides/calibration-management/">Calibration management</a></li><li><a href="/guides/gauge-rr-msa/">Gauge R&amp;R and MSA</a></li><li><a href="/guides/">All guides</a></li></ul>
+    </div>
+  </aside>
+</section>
+<!--CTA-->
+</main>
+<!--FOOTER-->
+</body>
+</html>

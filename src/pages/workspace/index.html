@@ -71,7 +71,8 @@ const $ = (id) => document.getElementById(id);
 const f = (x, d = 2) => (Number.isFinite(x) ? x.toFixed(d) : '–');
 const TOOLS = { cpk: ['Cp / Cpk', '/cpk-calculator/'], pareto: ['Pareto chart', '/pareto-chart/'], fishbone: ['Fishbone diagram', '/fishbone-diagram/'], fmea: ['FMEA', '/fmea-rpn-calculator/'], grr: ['Gauge R&R', '/gauge-rr-calculator/'], calibration: ['Calibration', '/calibration-due-date-tracker/'],
   attribute: ['Attribute agreement', '/attribute-agreement-analysis/'], controlplan: ['Control plan', '/control-plan-builder/'], spcdash: ['SPC dashboard', '/spc-dashboard/'],
-  ppap: ['PPAP pack', '/ppap-pack/'], supplierppm: ['Supplier PPM dashboard', '/supplier-ppm-dashboard/'] };
+  ppap: ['PPAP pack', '/ppap-pack/'], supplierppm: ['Supplier PPM dashboard', '/supplier-ppm-dashboard/'],
+  uncertainty: ['Uncertainty budget', '/measurement-uncertainty-calculator/'], cmc: ['CMC', '/cmc-calculator/'] };
 const ws = createWorkspace();
 const note = (text, cls = '') => { $('msg').className = 'alert ' + cls; $('msg').textContent = text; };
 
@@ -83,6 +84,8 @@ function keyResult(e) {
   if (e.tool === 'fishbone') return `${s.causes} causes in ${s.categories} categories`;
   if (e.tool === 'fmea') return `${s.lines} lines: ${s.high} High, ${s.medium} Medium, ${s.low} Low; max RPN ${s.maxRpn ?? '–'}`;
   if (e.tool === 'grr') return `%GRR ${p(s.pctGrr)}${Number.isFinite(s.pctTol) ? ', %tol ' + p(s.pctTol) : ''}, ndc ${s.ndc ?? '–'}`;
+  if (e.tool === 'uncertainty') return `U = ${s.Utext ?? f(s.U, 4)}${s.unit ? ' ' + s.unit : ''} (k = ${f(s.k)})${Number.isFinite(s.nominal) ? ' at ' + s.nominal : ''}`;
+  if (e.tool === 'cmc') return `${s.cmc || '–'}${s.ok === false ? ' · a point is above the CMC' : ''}`;
   if (e.tool === 'calibration') return `${s.overdue} overdue, ${s.dueSoon} due soon of ${s.instruments}`;
   if (e.tool === 'ppap') return `${s.complete} of ${s.required} elements complete; ${s.dimsNg} dimension(s) NOT OK; ${s.ready ? 'ready' : 'not ready'}`;
   if (e.tool === 'controlplan') return `${s.lines} lines, ${s.special} special; ${s.gaps} gap(s)`;
