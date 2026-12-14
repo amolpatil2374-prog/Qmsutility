@@ -2,7 +2,7 @@
 // printed / PDF page header when Pro is active in this browser, and marks Pro-only areas.
 // For signed-in users it also syncs browser data with the account, takes the Pro pass from the
 // account and counts which tools are used. Signed-out visitors make no server calls.
-import { proStatus, savedBrand, brandForExport, savedPass, savePass, LAUNCH_FREE } from './pro.js';
+import { proStatus, savedBrand, brandForExport, savedPass, savePass, freeNow, payConfig, PRO_FREE } from './pro.js';
 import { setBrand } from './xlsx.js';
 import { hasSession, getMe, startSync, recordUsage } from './account.js';
 
@@ -46,7 +46,8 @@ async function account() {
 
 export const ready = (async () => {
   try { await account(); } catch { /* the page works without the account */ }
-  const status = await proStatus();
+  const free = PRO_FREE === 'until-live' ? freeNow(await payConfig()) : freeNow(null);
+  const status = await proStatus({ launchFree: free });
   document.documentElement.dataset.pro = status.active ? status.via : 'off';
   const brand = status.active ? savedBrand() : null;
   setBrand(brand ? brandForExport(brand) : null);
@@ -59,7 +60,7 @@ export const ready = (async () => {
   // Pro-only tools: <div data-pro-gate> shows a notice; content stays usable while launch is free.
   for (const el of document.querySelectorAll('[data-pro-gate]')) {
     el.innerHTML = status.active
-      ? (status.via === 'launch' && LAUNCH_FREE
+      ? (status.via === 'launch'
         ? '<span class="pro-badge">Pro</span> Free during launch. <a href="/pricing/">See Pro plans</a>.'
         : `<span class="pro-badge">Pro</span> Active until ${esc(status.exp)}. <a href="/pro/">Branding settings</a>.`)
       : '<span class="pro-badge">Pro</span> This is a Pro tool. <a href="/pricing/">Get a Pro pass</a> or <a href="/pro/">enter your pass</a>.';

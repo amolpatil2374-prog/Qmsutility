@@ -57,3 +57,20 @@ test('branding is cleaned and the logo becomes PNG bytes', () => {
   const e = brandForExport(b);
   assert.deepEqual([...e.logo.png], [137, 80, 78, 71]);
 });
+
+import { freeNow, payConfig, PRO_FREE } from '../src/lib/pro.js';
+test('Pro is free until the Worker takes live payments (PRO_FREE until-live)', () => {
+  assert.equal(PRO_FREE, 'until-live');
+  assert.equal(freeNow(null), true);                                   // config unreachable: nobody can pay
+  assert.equal(freeNow({ live: false, mode: null }), true);            // payments off
+  assert.equal(freeNow({ live: true, mode: 'test' }), true);           // Razorpay test keys
+  assert.equal(freeNow({ live: true, mode: 'live' }), false);          // real payments: paywall on
+  assert.equal(freeNow({ live: true, mode: 'live' }, true), true);     // forced free
+  assert.equal(freeNow({ live: false }, false), false);                // forced paywall
+});
+test('payConfig reads /api/pay/config and treats failures as unknown', async () => {
+  const ok = async () => ({ ok: true, json: async () => ({ live: true, mode: 'live' }) });
+  assert.deepEqual(await payConfig(ok), { live: true, mode: 'live' });
+  assert.equal(await payConfig(async () => ({ ok: false })), null);
+  assert.equal(await payConfig(async () => { throw new Error('offline'); }), null);
+});

@@ -1,7 +1,7 @@
 // Payment endpoints for QMS Tools Pro, mounted by worker/index.js.
 // The order, verify, webhook and recover routes answer only when paymentsReady() says every piece
 // is in place: PAYMENTS_LIVE "1", the three Razorpay secrets, a pass-signing private key whose public
-// half matches PASS_PUBLIC_KEY in src/lib/pro.js, an order store, and (for live keys) LAUNCH_FREE off.
+// half matches PASS_PUBLIC_KEY in src/lib/pro.js, an order store, and (for live keys) PRO_FREE not set to always free.
 // Otherwise they answer 503.
 //
 // GET /api/pay/config  -> { live, mode: 'test'|'live'|null, keyId? }  (always mounted; the pricing page
@@ -20,7 +20,7 @@
 // Accounts: when accounts are on (D1 + Google sign-in), buying needs a signed-in user. The user id
 // goes into the Razorpay order notes at /api/order (server side, so it cannot be changed by the
 // buyer), and a verified payment records a Pro entitlement and a receipt on that account.
-import { PLANS, planById, signPass, expiryFor, PASS_PUBLIC_KEY, LAUNCH_FREE } from '../src/lib/pro.js';
+import { PLANS, planById, signPass, expiryFor, PASS_PUBLIC_KEY, PRO_FREE } from '../src/lib/pro.js';
 import { currentUser, accountsEnabled } from './auth.js';
 
 const API = 'https://api.razorpay.com/v1';
@@ -85,7 +85,7 @@ export function keysMatch(privateJwkText, publicJwk) {
  * Can this Worker take payments? Lists what is missing, so the switch-on cannot half-work
  * (for example payments taken but passes that no browser can check).
  */
-export function paymentsReady(env, publicKeyJwk = PASS_PUBLIC_KEY, launchFree = LAUNCH_FREE) {
+export function paymentsReady(env, publicKeyJwk = PASS_PUBLIC_KEY, alwaysFree = PRO_FREE === true) {
   const missing = [];
   if (env.PAYMENTS_LIVE !== '1') missing.push('PAYMENTS_LIVE');
   for (const k of ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'RAZORPAY_WEBHOOK_SECRET', 'PASS_PRIVATE_KEY']) if (!env[k]) missing.push(k);
@@ -95,8 +95,8 @@ export function paymentsReady(env, publicKeyJwk = PASS_PUBLIC_KEY, launchFree = 
   const id = String(env.RAZORPAY_KEY_ID || '');
   const mode = id.startsWith('rzp_test_') ? 'test' : id.startsWith('rzp_live_') ? 'live' : null;
   if (env.RAZORPAY_KEY_ID && !mode) missing.push('RAZORPAY_KEY_ID_FORMAT');
-  // Real money only once the site stops saying Pro is free (test-mode keys may run during the launch).
-  if (mode === 'live' && launchFree) missing.push('LAUNCH_FREE');
+  // No real money while Pro is set to always free. With 'until-live', live keys are what switch the paywall on.
+  if (mode === 'live' && alwaysFree) missing.push('PRO_FREE');
   return { ready: missing.length === 0, missing, mode };
 }
 
