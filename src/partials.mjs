@@ -15,9 +15,11 @@ export const icons = {
 };
 
 export const header = `<div class="print-brand print-only"><strong>QMS Tools by Flow360</strong><span>qmstools.flow360.tech</span></div>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header"><div class="container">
 <a class="brand" href="/"><span class="mark">QT</span><span>QMS Tools <small>by Flow360</small></span></a>
-<nav class="nav" aria-label="Main">
+<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+<nav class="nav" id="site-nav" aria-label="Main">
 <a href="/">All tools</a><a href="/control-chart/">SPC</a><a href="/cpk-calculator/">Cp / Cpk</a><a href="/aql-sampling-plan/">AQL</a><a href="/8d-report-builder/">8D</a><a href="/guides/">Guides</a><a href="/workspace/">My workspace</a><a href="/pricing/">Pro</a><a href="/account/" data-account-link>Sign in</a>
 <a class="cta" href="https://www.flow360.tech/">Flow360 QMS</a>
 </nav></div></header>`;
@@ -34,4 +36,5 @@ export const footer = `<footer class="site-footer"><div class="container">
 </div>
 <div class="legal">© 2026 Flow360. Results are for information; check important figures against your own procedures.</div>
 </div></footer>
-<script type="module" src="/assets/js/lib/pro-boot.js"></script>`;
+<script type="module" src="/assets/js/lib/pro-boot.js"></script>
+<script type="module" src="/assets/js/lib/site-ui.js"></script>`;

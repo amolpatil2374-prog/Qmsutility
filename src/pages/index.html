@@ -22,22 +22,23 @@
   <span class="badge"><!--ICON:book-->Formulas cited and tested</span>
   <span class="badge"><!--ICON:print-->Print or save results as PDF</span>
 </div>
+<div class="tool-search" role="search">
+  <label for="tool-q">Find a tool</label>
+  <input id="tool-q" type="search" placeholder="Try Cpk, AQL, FMEA, gauge, 8D…" autocomplete="off" aria-controls="tool-grid">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+</div>
 </div></section>
 
 <main class="container">
-<a class="consult-promo overlap" href="/iso-consultant/">
+<a class="consult-promo" href="/iso-consultant/">
   <div class="cp-main">
     <span class="cp-tag">Expert help · Online video call</span>
     <h2>Book an ISO consultant</h2>
-    <p>Talk through your questions on ISO 9001, IATF 16949, ISO 17025, audits, QA/QC work and quality tools with an experienced consultant, on Google Meet.</p>
-    <ul>
-      <li><!--ICON:check--><span>Pick a time that suits you, 7 AM to midnight IST</span></li>
-      <li><!--ICON:check--><span>Then ₹500 per hour <s>₹2,000</s>, GST included</span></li>
-    </ul>
+    <p>Questions on ISO 9001, IATF 16949, ISO 17025, audits or QA/QC work? Talk them through on Google Meet, 7 AM to midnight IST. Then ₹500 per hour <s>₹2,000</s>, GST included.</p>
   </div>
   <div class="cp-offer">
-    <div class="cp-free"><span>First hour</span><strong>FREE</strong><small>for your company</small></div>
-    <span class="btn cp-btn">Book your free hour →</span>
+    <span class="cp-free">First hour free for your company</span>
+    <span class="btn primary">Book your free hour →</span>
   </div>
 </a>
 <section class="block" id="recent" hidden>
@@ -46,8 +47,9 @@
   <p class="muted">Saved in this browser. Nothing is uploaded unless you <a href="/account/">sign in</a> to sync.</p></div>
 </section>
 <section class="block">
-  <div class="section-title"><h2>Tools</h2><p>Free, no sign-up</p></div>
-  <div class="grid">
+  <div class="section-title"><h2 id="tools">Tools</h2><p>Free, no sign-up</p></div>
+  <p class="tool-empty" id="tool-empty" role="status" hidden>No tool matches that search. Try a shorter word, or browse the <a href="/guides/">guides</a>.</p>
+  <div class="grid" id="tool-grid">
     <a class="card tool-card" href="/oee-calculator/">
       <span class="icon"><!--ICON:gauge--></span><span class="tag">Production</span>
       <h3>OEE calculator</h3>
@@ -211,6 +213,20 @@
 <script type="module">
 import { createWorkspace } from '/assets/js/lib/workspace.js';
 import { esc } from '/assets/js/lib/ui.js';
+const q = document.getElementById('tool-q');
+const cards = [...document.querySelectorAll('#tool-grid .tool-card')];
+q.addEventListener('input', () => {
+  const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+  let shown = 0;
+  for (const c of cards) {
+    const ok = words.every((w) => c.textContent.toLowerCase().includes(w));
+    c.hidden = !ok; if (ok) shown++;
+  }
+  document.getElementById('tool-empty').hidden = shown > 0;
+});
+q.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { const first = cards.find((c) => !c.hidden); if (first) { e.preventDefault(); location.href = first.href; } }
+});
 const f = (x) => (Number.isFinite(x) ? x.toFixed(2) : '–');
 const list = createWorkspace().history({ tool: 'cpk', limit: 5 });
 if (list.length) {

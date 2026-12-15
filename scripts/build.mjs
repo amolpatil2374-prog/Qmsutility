@@ -17,6 +17,8 @@ function renderPage(raw, urlPath, srcFile, out) {
   const nav = header.replace(`href="${urlPath}">`, `href="${urlPath}" aria-current="page">`);
   let html = raw.replace('<!--HEADER-->', nav).replace('<!--FOOTER-->', footer).replace('<!--CTA-->', ctaBand).replace(/<!--BUSINESS-->/g, businessBlock());
   html = html.replace(/<!--ICON:(\w+)-->/g, (_, k) => { if (!icons[k]) throw new Error(`unknown icon ${k} in ${srcFile}`); return icons[k]; });
+  // Target for the "Skip to content" link in the header.
+  if (!/<main[^>]*\bid=/.test(html)) html = html.replace(/<main\b/, '<main id="main" tabindex="-1"');
   const page = enhance(html, urlPath, { srcFile });
   pages.push(page);
   mkdirSync(dirname(out), { recursive: true });
