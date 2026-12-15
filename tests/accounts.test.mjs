@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { makeD1, makeR2 } from './helpers/fakes.mjs';
 import { route } from '../worker/index.js';
 import { checkIdToken, sealState, openState } from '../worker/auth.js';
@@ -235,9 +236,12 @@ test('export and one-click delete: everything goes except anonymised receipts', 
   assert.equal(t.env.FILES.objects.size, 0);
   const rc = t.env.DB.rows('SELECT * FROM receipts');
   assert.equal(rc.length, 1); assert.equal(rc[0].user_id, null);
-  assert.equal(t.env.DB.rows('SELECT * FROM security_log WHERE user_id = ?', uid).length, 0, 'no security log rows keep the deleted id');
-  assert.deepEqual(t.env.DB.rows('SELECT user_id, event FROM security_log').filter((r) => r.event === 'account_deleted'), [{ user_id: null, event: 'account_deleted' }]);
-  assert.ok(!JSON.stringify(t.env.DB.rows('SELECT * FROM security_log')).includes(uid), 'the deleted id appears nowhere in the log');
+  // Security log kept one year (DPDP Rules 2025, rule 8(3)); it holds no name or email, and the id
+  // no longer matches any user row.
+  const logRows = t.env.DB.rows('SELECT * FROM security_log');
+  assert.ok(logRows.some((r) => r.user_id === uid && r.event === 'account_deleted'));
+  assert.ok(!JSON.stringify(logRows).includes('eng@example.com'), 'no email in the security log');
+  assert.equal(t.env.DB.rows('SELECT * FROM users WHERE id = ?', uid).length, 0);
   assert.equal((await t.call('/api/me', { cookie })).status, 401);
 });
 
@@ -296,4 +300,16 @@ test('a verified payment unlocks Pro on the account, with a receipt and a pass',
   const check = await verifyPass(me.pro.pass, await crypto.subtle.exportKey('jwk', keys.publicKey), NOW);
   assert.equal(check.ok, true);
   assert.equal(check.plan, 'year');
+});
+
+test('request log lines hold no personal data', async () => {
+  const { logLine } = await import('../worker/index.js');
+  const req = new Request('https://qmstools.flow360.tech/api/auth/google/callback?code=4/secret-code&state=abc', { headers: { cookie: '__Host-qt_sid=tok', 'cf-connecting-ip': '203.0.113.9' } });
+  const line = logLine(req, 302, 12);
+  assert.deepEqual(line, { method: 'GET', path: '/api/auth/google/callback', status: 302, ms: 12 });
+  assert.equal(logLine(new Request('https://x.test/api/files/f_abcdefghijklmnopqrst'), 200, 1).path, '/api/files/:id');
+  const text = JSON.stringify(logLine(req, 500, 3, new Error('boom')));
+  for (const secret of ['secret-code', 'tok', '203.0.113.9']) assert.ok(!text.includes(secret), secret);
+  const cfg = JSON.parse(readFileSync('wrangler.jsonc', 'utf8').replace(/^\s*\/\/.*$/gm, ''));
+  assert.equal(cfg.observability.logs.invocation_logs, false, 'automatic invocation logs (headers, IPs) stay off');
 });

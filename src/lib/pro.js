@@ -15,6 +15,10 @@ export const PLANS = [
 ];
 export const planById = (id) => PLANS.find((p) => p.id === id) || null;
 
+// Rupee prices INCLUDE GST at 18% (Amol, 2026-12-09). GST part of an inclusive price, in rupees, 2 dp.
+export const GST_RATE = 0.18;
+export const gstIncluded = (inr) => Math.round((inr - inr / (1 + GST_RATE)) * 100) / 100;
+
 // The one switch for the Pro paywall (Amol, 2026-12-12: "free until Razorpay is active").
 //   'until-live' (default): every Pro feature is free until the Worker takes real payments, that is until
 //                 /api/pay/config answers { live: true, mode: 'live' }. Test keys keep Pro free. Nothing
