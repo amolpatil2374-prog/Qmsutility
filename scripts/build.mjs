@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import { walk, htmlPages } from './lib.mjs';
 import { header, footer, ctaBand, icons, SITE } from '../src/partials.mjs';
 import { enhance, SITE_NAME } from '../src/seo.mjs';
+import { businessBlock } from '../src/lib/business.js';
 import { isoDocPages } from './isodocs-pages.mjs';
 
 const pages = [];
@@ -14,7 +15,7 @@ cpSync('src/lib', 'dist/assets/js/lib', { recursive: true });
 
 function renderPage(raw, urlPath, srcFile, out) {
   const nav = header.replace(`href="${urlPath}">`, `href="${urlPath}" aria-current="page">`);
-  let html = raw.replace('<!--HEADER-->', nav).replace('<!--FOOTER-->', footer).replace('<!--CTA-->', ctaBand);
+  let html = raw.replace('<!--HEADER-->', nav).replace('<!--FOOTER-->', footer).replace('<!--CTA-->', ctaBand).replace(/<!--BUSINESS-->/g, businessBlock());
   html = html.replace(/<!--ICON:(\w+)-->/g, (_, k) => { if (!icons[k]) throw new Error(`unknown icon ${k} in ${srcFile}`); return icons[k]; });
   const page = enhance(html, urlPath, { srcFile });
   pages.push(page);

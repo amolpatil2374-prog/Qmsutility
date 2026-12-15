@@ -57,3 +57,11 @@ test('branding is cleaned and the logo becomes PNG bytes', () => {
   const e = brandForExport(b);
   assert.deepEqual([...e.logo.png], [137, 80, 78, 71]);
 });
+
+test('rupee prices include 18% GST: the GST part of each price', async () => {
+  const { gstIncluded, PLANS } = await import('../src/lib/pro.js');
+  // ₹49 incl. 18% GST: base 49 / 1.18 = 41.53, GST 7.47. ₹999: base 846.61, GST 152.39.
+  assert.equal(gstIncluded(49), 7.47);
+  assert.equal(gstIncluded(999), 152.39);
+  for (const p of PLANS) assert.ok(Math.abs(gstIncluded(p.inr) - p.inr * 0.18 / 1.18) < 0.006, p.id);
+});

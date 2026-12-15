@@ -22,6 +22,7 @@
 // buyer), and a verified payment records a Pro entitlement and a receipt on that account.
 import { PLANS, planById, signPass, expiryFor, PASS_PUBLIC_KEY, LAUNCH_FREE } from '../src/lib/pro.js';
 import { currentUser, accountsEnabled } from './auth.js';
+import { businessMissing } from '../src/lib/business.js';
 
 const API = 'https://api.razorpay.com/v1';
 const enc = new TextEncoder();
@@ -85,7 +86,7 @@ export function keysMatch(privateJwkText, publicJwk) {
  * Can this Worker take payments? Lists what is missing, so the switch-on cannot half-work
  * (for example payments taken but passes that no browser can check).
  */
-export function paymentsReady(env, publicKeyJwk = PASS_PUBLIC_KEY, launchFree = LAUNCH_FREE) {
+export function paymentsReady(env, publicKeyJwk = PASS_PUBLIC_KEY, launchFree = LAUNCH_FREE, sellerMissing = businessMissing()) {
   const missing = [];
   if (env.PAYMENTS_LIVE !== '1') missing.push('PAYMENTS_LIVE');
   for (const k of ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'RAZORPAY_WEBHOOK_SECRET', 'PASS_PRIVATE_KEY']) if (!env[k]) missing.push(k);
@@ -97,6 +98,8 @@ export function paymentsReady(env, publicKeyJwk = PASS_PUBLIC_KEY, launchFree = 
   if (env.RAZORPAY_KEY_ID && !mode) missing.push('RAZORPAY_KEY_ID_FORMAT');
   // Real money only once the site stops saying Pro is free (test-mode keys may run during the launch).
   if (mode === 'live' && launchFree) missing.push('LAUNCH_FREE');
+  // E-Commerce Rules 2020: seller name, address and grievance officer must be published before selling.
+  if (mode === 'live' && sellerMissing.length) missing.push('BUSINESS_DETAILS');
   return { ready: missing.length === 0, missing, mode };
 }
 
@@ -216,6 +219,7 @@ export async function handle(request, env, { fetchImpl = fetch, now = () => new 
     }
     return json({ error: 'Not found' }, 404);
   } catch (e) {
+    console.error({ payments: url.pathname, error: String(e && e.message || e).slice(0, 200) });
     return json({ error: 'Payment service error. Please try again, or write to connect@flow360.tech with your order id.' }, 502);
   }
 }
