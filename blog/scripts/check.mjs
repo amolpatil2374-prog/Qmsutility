@@ -16,7 +16,7 @@ if (!existsSync(join(TOOLS_DIST, 'index.html'))) errors.push('qmstools dist/ mis
 const sitemap = readFileSync(join(DIST, 'blog/sitemap.xml'), 'utf8');
 for (const { file, urlPath } of htmlPages(DIST)) {
   const h = readFileSync(file, 'utf8');
-  const is404 = urlPath === '/404.html';
+  const is404 = urlPath === '/blog/404.html';
   const title = h.match(/<title>([^<]*)<\/title>/)?.[1].replace(/&amp;/g, '&') ?? '';
   const desc = h.match(/<meta name="description" content="([^"]*)"/)?.[1].replace(/&amp;/g, '&') ?? '';
   if (!title || title.length > 60) errors.push(`${urlPath}: title length ${title.length} (1-60)`);
@@ -49,6 +49,5 @@ for (const { file, urlPath } of htmlPages(DIST)) {
 }
 
 const missing = LEGACY_SLUGS.filter((s) => !existsSync(join(DIST, 'blog', s, 'index.html')));
-console.log(`legacy URLs served: ${LEGACY_SLUGS.length - missing.length}/${LEGACY_SLUGS.length}` +
-  (missing.length ? ` (not ready for the www.flow360.tech/blog/* route yet; missing: ${missing.join(', ')})` : ' (ready for route)'));
+for (const s of missing) errors.push(`old www.flow360.tech URL /blog/${s}/ is not served (it would break)`);
 fail(errors, 'blog:check');

@@ -2,7 +2,7 @@
 export const ORIGIN = 'https://www.flow360.tech';
 export const BASE = '/blog/';
 export const SITE_NAME = 'Flow360 Quality Blog';
-export const AUTHOR = 'Flow360 Quality Team'; // Replace with Amol's name and real credentials once he gives them.
+// No personal author names on articles (Amol, 2026-12-15). Articles are published as Flow360.
 
 // Outbound destinations. Every outbound link carries UTM tags so analytics can show which articles send visitors.
 export const TOOLS = 'https://qmstools.flow360.tech';
@@ -24,8 +24,7 @@ export const PRODUCTS = {
   testqms: { name: 'TestQMS', text: 'For ISO/IEC 17025 testing labs: from sample receipt through to a controlled test report.' },
 };
 
-// Articles that the current www.flow360.tech/blog/ already serves. The blog Worker must serve every one of
-// these slugs before its route goes live, or old links would break.
+// Articles the old www.flow360.tech/blog/ served. The blog must keep serving every one of these slugs.
 export const LEGACY_SLUGS = [
   'why-paper-qms-fails', 'document-control-one-live-revision', 'what-is-a-digital-workflow', 'low-cost-digitization',
   'digitization-and-audits', 'digitizing-a-nabl-lab', 'defect-to-capa', 'what-to-digitize-first',

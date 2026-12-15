@@ -1,10 +1,10 @@
 // Builds the Flow360 QMS blog into blog/dist/blog/... (served at www.flow360.tech/blog/ by the Worker in
 // blog/wrangler.jsonc). Posts are blog/posts/<slug>.html: a front-matter block, then the article HTML.
 // Link shorthands in posts: tools:/path/ (qmstools), zed:/path (zedisoqms.com), app:/ (the app), post:<slug>.
-import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, cpSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ORIGIN, BASE, SITE_NAME, AUTHOR, TOOLS, ZED, APP, PILLARS, PRODUCTS, utm } from '../site.mjs';
+import { ORIGIN, BASE, SITE_NAME, TOOLS, ZED, APP, PILLARS, PRODUCTS, utm } from '../site.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'dist');
@@ -112,7 +112,7 @@ function postPage(post, all) {
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Flow360</a> / <a href="${BASE}">Blog</a> / <a href="${BASE}#${meta.pillar}">${pillar.name}</a></nav>
   <article class="prose">
     <h1>${esc(meta.h1)}</h1>
-    <p class="byline">By ${AUTHOR} · Published ${fmtDate(meta.date)}${meta.updated !== meta.date ? ` · Updated ${fmtDate(meta.updated)}` : ''}</p>
+    <p class="byline">Published ${fmtDate(meta.date)}${meta.updated !== meta.date ? ` · Updated ${fmtDate(meta.updated)}` : ''}</p>
 ${expandLinks(post.body, meta.slug)}
 ${productBox(meta)}
   </article>
@@ -122,7 +122,7 @@ ${productBox(meta)}
     {
       '@context': 'https://schema.org', '@type': 'BlogPosting', headline: meta.h1, description: meta.description,
       datePublished: meta.date, dateModified: meta.updated, mainEntityOfPage: canonical,
-      author: { '@type': 'Organization', name: AUTHOR, url: ORIGIN + '/' },
+      author: { '@type': 'Organization', name: 'Flow360', url: ORIGIN + '/' },
       publisher: { '@type': 'Organization', name: 'Flow360', url: ORIGIN + '/' },
       articleSection: pillar.name,
     },
@@ -185,7 +185,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   write('blog/index.html', indexPage(all));
   write('blog/sitemap.xml', sitemap(all));
   write('blog/feed.xml', feed(all));
-  write('404.html', notFound());
-  cpSync(join(ROOT, 'static', '_headers'), join(OUT, '_headers'));
+  write('blog/404.html', notFound());
   console.log(`blog build: ${all.length} post(s) -> blog/dist/blog/`);
 }
