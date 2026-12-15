@@ -29,6 +29,9 @@
     // ISO consultation bookings (worker/consult.js). Open once the ADMIN_EMAILS secret exists and migration
     // 0002 is applied; free first hour only until the Razorpay secrets are added too.
     "CONSULT_OPEN": "1",
+    // Consultation admin: SHA-256 (base64url) of the admin's lower-case Google email, so no address is in
+    // this public repo. More admins: comma-separated, or the ADMIN_EMAILS secret with plain addresses.
+    "ADMIN_EMAIL_SHA256": "5BilyafmChPnoa0qMv7dw3oYZZxrYmJ9wt0APl5QmAg",
     "FILES_OPEN": "1",
     "FILE_MAX_MB": "25",
     "FILE_QUOTA_MB": "100",

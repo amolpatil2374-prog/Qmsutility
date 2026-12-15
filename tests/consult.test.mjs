@@ -4,7 +4,9 @@ import { createHmac } from 'node:crypto';
 import { makeD1 } from './helpers/fakes.mjs';
 import { route } from '../worker/index.js';
 import { dailyCleanup } from '../worker/account.js';
-import { consultReady, checkConsultOrder } from '../worker/consult.js';
+import { consultReady, checkConsultOrder, ensureSchema, ensureSlots, emailHash } from '../worker/consult.js';
+import { readFileSync } from 'node:fs';
+import { CONSULT_SCHEMA } from '../worker/consult-schema.js';
 import {
   CONSULT, priceForHours, consecutive, gstinValid, cinValid, udyamValid, normCompany, checkCompany, freeKeys, istToUtc, utcToIst, fmtIst, expandPattern, cancelOutcome, bookable, checkRequest, icsFor, googleCalendarUrl, cleanMeetLink, consultantsReady,
 } from '../src/lib/consult.js';
@@ -111,7 +113,7 @@ test('bookings stay closed until every piece is in place', () => {
 
 async function setup({ now = new Date('2026-12-10T04:30:00.000Z'), extra = {} } = {}) {
   const env = {
-    DB: makeD1(), GOOGLE_CLIENT_ID: CLIENT, GOOGLE_CLIENT_SECRET: 'shh', CONSULT_OPEN: '1', ADMIN_EMAILS: 'Owner@Example.com',
+    DB: makeD1(), GOOGLE_CLIENT_ID: CLIENT, GOOGLE_CLIENT_SECRET: 'shh', CONSULT_OPEN: '1', ADMIN_EMAILS: 'Owner@Example.com', CONSULT_AUTOFILL: '0',
     RAZORPAY_KEY_ID: 'rzp_test_abc', RAZORPAY_KEY_SECRET: SECRET, RAZORPAY_WEBHOOK_SECRET: WH, ...extra,
   };
   const clock = { now };
@@ -292,7 +294,7 @@ test('consultant cancels: refund due and the slot is removed', async () => {
   assert.equal((await ctx.call('/api/consult/admin/booking', { method: 'POST', cookie: owner, body: { id: h.bookingId, action: 'cancel' } })).status, 200);
   const row = ctx.env.DB.rows('SELECT status, cancelled_by FROM bookings WHERE id = ?', h.bookingId)[0];
   assert.deepEqual(row, { status: 'refund_due', cancelled_by: 'consultant' });
-  assert.equal(ctx.env.DB.rows('SELECT * FROM consult_slots WHERE id = ?', slots[0].id).length, 0);
+  assert.equal(ctx.env.DB.rows('SELECT blocked FROM consult_slots WHERE id = ?', slots[0].id)[0].blocked, 1, 'removed from offer');
 });
 
 test('closed, or without consent to the current notice, nobody can book', async () => {
@@ -460,4 +462,48 @@ test('before Razorpay is set up, only the free first hour can be booked', async 
   assert.equal(f.booking.amount, 0);
   assert.equal(ctx.orders.size, 0);
   assert.equal((await ctx.call('/api/consult/verify', { method: 'POST', cookie: a, body: {} })).status, 503);
+});
+
+test('the Worker creates the tables itself; the embedded SQL matches the migration file', async () => {
+  assert.equal(CONSULT_SCHEMA, readFileSync('migrations/0002_consultations.sql', 'utf8'));
+  const db = makeD1();
+  db.rows('DROP TABLE consult_slots'); db.rows('DROP TABLE bookings'); db.rows('DROP TABLE free_claims');
+  await ensureSchema({ DB: db });
+  assert.equal(db.rows("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('consult_slots', 'bookings', 'free_claims')").length, 3);
+  // An old consult_slots table without the blocked column gets it.
+  const old = makeD1();
+  old.rows('DROP TABLE consult_slots');
+  old.rows('CREATE TABLE consult_slots (id TEXT PRIMARY KEY, starts_at TEXT NOT NULL UNIQUE, minutes INTEGER NOT NULL, booking_id TEXT, created_at TEXT NOT NULL)');
+  await ensureSchema({ DB: old });
+  assert.ok(old.rows('PRAGMA table_info(consult_slots)').some((c) => c.name === 'blocked'));
+});
+
+test('standing availability: every day 07:00-23:00 IST for 30 days; removed slots stay removed', async () => {
+  const ctx = await setup({ extra: { CONSULT_AUTOFILL: '1' } });
+  const added = await ensureSlots(ctx.env, ctx.clock.now, { force: true });
+  // 10 Dec 2026 10:00 IST now; lead time 3 h, so 10 Dec starts at 13:00 (11 slots), then 30 more days x 17.
+  assert.equal(added, 11 + 30 * 17);
+  const pub = await (await ctx.call('/api/consult/slots')).json();
+  assert.equal(pub.slots[0].startsAt, istToUtc('2026-12-10', '13:00'));
+  assert.equal(utcToIst(pub.slots.at(-1).startsAt).time, '23:00');
+  assert.equal(await ensureSlots(ctx.env, ctx.clock.now, { force: true }), 0, 'nothing twice');
+  const owner = await ctx.signIn('owner@example.com');
+  const target = pub.slots[5];
+  assert.equal((await ctx.call('/api/consult/admin/slot-delete', { method: 'POST', cookie: owner, body: { id: target.id } })).status, 200);
+  await ensureSlots(ctx.env, ctx.clock.now, { force: true });
+  const after = await (await ctx.call('/api/consult/slots')).json();
+  assert.ok(!after.slots.some((s) => s.startsAt === target.startsAt), 'not re-added');
+  // The admin can add it back.
+  const r = await (await ctx.call('/api/consult/admin/slots', { method: 'POST', cookie: owner, body: { startsAt: [target.startsAt] } })).json();
+  assert.equal(r.added, 1);
+  assert.ok((await (await ctx.call('/api/consult/slots')).json()).slots.some((s) => s.startsAt === target.startsAt));
+});
+
+test('admin by email hash: the repo holds only a SHA-256 of the address', async () => {
+  const ctx = await setup({ extra: { ADMIN_EMAILS: '', ADMIN_EMAIL_SHA256: await emailHash('Boss@Example.com') } });
+  assert.equal(consultReady(ctx.env).ready, true);
+  const boss = await ctx.signIn('boss@example.com');
+  const other = await ctx.signIn('other@example.com');
+  assert.equal((await ctx.call('/api/consult/admin', { cookie: boss })).status, 200);
+  assert.equal((await ctx.call('/api/consult/admin', { cookie: other })).status, 403);
 });
