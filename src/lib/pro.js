@@ -55,7 +55,7 @@ export async function payConfig(fetchImpl = globalThis.fetch, now = Date.now()) 
 
 // Public half of the pass-signing key (JWK). Filled in when Amol generates the key pair with
 // `node scripts/make-pass-keys.mjs`; the private half is stored only as a Cloudflare secret.
-export const PASS_PUBLIC_KEY = null;
+export const PASS_PUBLIC_KEY = { kty: 'EC', crv: 'P-256', x: '-DrstHpajypJ5cDcn5P0bBLTGkdwRqYKmfXGWlKHxMQ', y: 'qE_7WhnXME0WDS_YVeMa6bVlVf0hua0-7McgfIqsutc' };
 
 export const PASS_KEY = 'qmstools.pro.v1';
 export const BRAND_KEY = 'qmstools.brand.v1';
