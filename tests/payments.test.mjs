@@ -167,7 +167,7 @@ test('committed settings agree: payments on means a public key in the site', () 
 
 test('seller details block shows only real details and flags what is missing', async () => {
   const { businessBlock, businessMissing, BUSINESS } = await import('../src/lib/business.js');
-  const full = { ...BUSINESS, legalName: 'Acme Quality', entityType: 'sole proprietorship', address: '1 Main Road, Pune 411001', grievanceOfficer: { name: 'A. Person', designation: 'Proprietor' }, courtsCity: 'Pune' };
+  const full = { ...BUSINESS, showName: 'full', businessName: '', legalName: 'Acme Quality', entityType: 'sole proprietorship', address: '1 Main Road, Pune 411001', grievanceOfficer: { name: 'A. Person', designation: 'Proprietor' }, courtsCity: 'Pune' };
   assert.deepEqual(businessMissing(full), []);
   assert.match(businessBlock(full), /Acme Quality \(sole proprietorship\)/);
   assert.doesNotMatch(businessBlock(full), /will be listed here/);
@@ -176,6 +176,23 @@ test('seller details block shows only real details and flags what is missing', a
   assert.match(businessBlock(empty), /The registered business name, business address and grievance officer will be listed here/);
   assert.match(businessBlock({ ...full, address: '' }), /The business address will be listed here/);
   assert.match(businessBlock({ ...full, legalName: '<b>x</b>' }), /&lt;b&gt;x&lt;\/b&gt;/);
+});
+
+test('the proprietor name shows only where showName allows, and hiding it fully blocks live sales', async () => {
+  const { businessBlock, businessMissing, BUSINESS } = await import('../src/lib/business.js');
+  const b = { ...BUSINESS, legalName: 'Asha Rao', businessName: 'Rao Traders', grievanceOfficer: { name: 'Asha Rao', designation: 'Proprietor' } };
+  const count = (h) => (h.match(/Asha Rao/g) || []).length;
+  assert.equal(count(businessBlock({ ...b, showName: 'full' })), 2);
+  const g = businessBlock({ ...b, showName: 'grievance' });
+  assert.equal(count(g), 1, 'grievance mode names the officer only');
+  assert.match(g, /Rao Traders \(sole proprietorship\)/);
+  assert.deepEqual(businessMissing({ ...b, showName: 'grievance' }), []);
+  const n = businessBlock({ ...b, showName: 'none' });
+  assert.equal(count(n), 0);
+  assert.match(n, /Grievance Officer, Rao Traders, connect@flow360\.tech/);
+  assert.doesNotMatch(n, /will be listed here/);
+  assert.deepEqual(businessMissing({ ...b, showName: 'none' }), ['showName'], 'live keys are refused when no name is shown');
+  assert.notEqual(BUSINESS.showName, 'none', 'payments are live: hiding the name fully would switch checkout off');
 });
 
 test('a Razorpay failure tells the buyer which step failed and why, without secrets', async () => {

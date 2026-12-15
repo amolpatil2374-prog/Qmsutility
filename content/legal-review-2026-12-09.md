@@ -50,3 +50,13 @@ Send these in the chat and Claude will fill in src/lib/business.js. The build th
 - Refunds: 7 days, full amount. Duplicate charges refunded whenever reported.
 - No card, UPI or bank data stored. Payment webhook is HMAC-verified.
 - Encrypted vault: the server never sees keys or file names.
+
+## Update 2026-12-15: proprietor name on the site
+
+Amol asked to remove his name and keep trade names only. `showName` in src/lib/business.js now controls it.
+Default `'grievance'`: the business row shows "Dhruv Enterprises (sole proprietorship)" and the name appears
+once, as grievance officer. Consumer Protection (E-Commerce) Rules 2020 r.4(5) and the IT (SPDI) Rules 2011
+r.5(9) ask for the grievance officer's name. r.4(1)(a) asks for the entity's legal name, which for a
+proprietorship is the proprietor's name; the GSTIN shown on the page leads to it on the public GST portal.
+`'none'` hides the name entirely, and live payments are then refused (BUSINESS_DETAILS) because the rules
+are not met for selling. Another named person can be appointed grievance officer instead.
