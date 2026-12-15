@@ -117,7 +117,12 @@ const shortRef = (orderId) => String(orderId).slice(-8);
 
 export async function razorpay(env, path, init = {}, fetchImpl = fetch) {
   const res = await fetchImpl(API + path, { ...init, headers: { authorization: auth(env), 'content-type': 'application/json', ...(init.headers || {}) } });
-  if (!res.ok) throw new Error(`Razorpay ${path} answered ${res.status}`);
+  if (!res.ok) {
+    // Razorpay's own error description (e.g. "Authentication failed") says what went wrong and holds no secrets.
+    let why = '';
+    try { why = String((await res.json())?.error?.description || '').replace(/rzp_\w+/g, 'rzp_…').slice(0, 120); } catch { /* not JSON */ }
+    throw new Error(`Razorpay ${path.split('/').slice(0, 2).join('/')} answered ${res.status}${why ? `: ${why}` : ''}`);
+  }
   return res.json();
 }
 
@@ -156,6 +161,17 @@ export async function issueOnce(env, orderId, planId, now = new Date()) {
   const record = { plan: planId, exp, pass, issued: now.toISOString() };
   await store.put(orderId, record);
   return (await store.get(orderId)) || record;
+}
+
+/** A short, secret-free reason for a failed payment call, shown to the buyer and in the Worker log. */
+export function errorDetail(e) {
+  const m = String((e && e.message) || e || 'unknown');
+  if (/^Razorpay /.test(m)) return m.slice(0, 160);
+  if (/no such table/i.test(m)) return 'order store not set up (D1 migration missing)';
+  if (/D1_|SQLITE/i.test(m)) return 'order store error';
+  if (/JSON/.test(m) && /PASS|JWK|position|token/i.test(m)) return 'pass key could not be read';
+  if (/DataError|importKey|key/i.test(m) || (e && e.name === 'DataError')) return 'pass key could not be used';
+  return 'server error';
 }
 
 export const PAYMENT_ROUTES = ['/api/pay/config', '/api/order', '/api/verify', '/api/webhook', '/api/recover'];
@@ -219,8 +235,9 @@ export async function handle(request, env, { fetchImpl = fetch, now = () => new 
     }
     return json({ error: 'Not found' }, 404);
   } catch (e) {
-    console.error({ payments: url.pathname, error: String(e && e.message || e).slice(0, 200) });
-    return json({ error: 'Payment service error. Please try again, or write to connect@flow360.tech with your order id.' }, 502);
+    const detail = errorDetail(e);
+    console.error({ payments: url.pathname, error: detail });
+    return json({ error: `Payment service error (${url.pathname.replace('/api/', '')}: ${detail}). Please try again, or write to connect@flow360.tech with your order id.`, detail }, 502);
   }
 }
 
