@@ -19,11 +19,39 @@ export const planById = (id) => PLANS.find((p) => p.id === id) || null;
 export const GST_RATE = 0.18;
 export const gstIncluded = (inr) => Math.round((inr - inr / (1 + GST_RATE)) * 100) / 100;
 
-// While payments are not switched on, every Pro feature is open ("free during launch").
-// Set to false before live Razorpay keys go in: the Worker refuses live keys while this is true
-// (test keys may run during the launch).
+// The one switch for the Pro paywall (Amol, 2026-12-12: "free until Razorpay is active").
+//   'until-live' (default): every Pro feature is free until the Worker takes real payments, that is until
+//                 /api/pay/config answers { live: true, mode: 'live' }. Test keys keep Pro free. Nothing
+//                 else needs changing on go-live: adding the live Razorpay secrets turns the paywall on.
+//   true:         always free, and the Worker refuses live keys (no taking money for something free).
+//   false:        paywall on now, whatever the Worker says.
 // Whether checkout is open is decided by the Worker only: the pricing page asks /api/pay/config.
-export const LAUNCH_FREE = true;
+export const PRO_FREE = 'until-live';
+/** True while Pro may still be free (every setting but false). Kept for older imports. */
+export const LAUNCH_FREE = PRO_FREE !== false;
+
+/** Is Pro free right now, given the Worker's /api/pay/config answer (null when it could not be read)? */
+export function freeNow(payConfig, setting = PRO_FREE) {
+  if (setting === true) return true;
+  if (setting === false) return false;
+  return !(payConfig && payConfig.live === true && payConfig.mode === 'live');
+}
+
+const CONFIG_CACHE = 'qmstools.payconfig.v1';
+/** Read /api/pay/config once per 10 minutes per tab. Unreachable means no one can pay, so Pro stays free. */
+export async function payConfig(fetchImpl = globalThis.fetch, now = Date.now()) {
+  try {
+    const c = JSON.parse(globalThis.sessionStorage?.getItem(CONFIG_CACHE) || 'null');
+    if (c && now - c.at < 600000) return c.cfg;
+  } catch { /* no cache */ }
+  try {
+    const r = await fetchImpl('/api/pay/config', { headers: { accept: 'application/json' } });
+    if (!r.ok) return null;
+    const cfg = await r.json();
+    try { globalThis.sessionStorage?.setItem(CONFIG_CACHE, JSON.stringify({ at: now, cfg })); } catch { /* ignore */ }
+    return cfg;
+  } catch { return null; }
+}
 
 // Public half of the pass-signing key (JWK). Filled in when Amol generates the key pair with
 // `node scripts/make-pass-keys.mjs`; the private half is stored only as a Cloudflare secret.

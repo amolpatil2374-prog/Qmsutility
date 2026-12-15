@@ -22,7 +22,7 @@
 
 <main class="container">
 <div class="card card-pad overlap">
-  <p class="callout" id="launch"><span class="pro-badge">Pro</span> <strong>Free during launch.</strong> Payments are not open yet, so every Pro feature works without a pass. Set up your <a href="/pro/">company branding</a> now.</p>
+  <p class="callout" id="launch"><span class="pro-badge">Pro</span> <strong>Free during launch.</strong> Every Pro feature works without a pass until Razorpay payments go live. Set up your <a href="/pro/">company branding</a> now.</p>
   <p class="callout" id="test-mode" hidden><strong>Test mode.</strong> Payments use Razorpay's test system: no real money is taken, and test passes work only on this site's test setup.</p>
   <div class="field" id="cur-field" hidden><label for="currency">Pay in</label><select id="currency"><option value="INR">Indian rupees (₹)</option><option value="USD">US dollars (US$)</option></select></div>
   <div class="plans" id="plans"></div>
@@ -62,11 +62,11 @@
 </main>
 <!--FOOTER-->
 <script type="module">
-import { PLANS, LAUNCH_FREE, planById, savePass, gstIncluded } from '/assets/js/lib/pro.js';
+import { PLANS, freeNow, planById, savePass, gstIncluded } from '/assets/js/lib/pro.js';
 import { esc } from '/assets/js/lib/ui.js';
 const $ = (id) => document.getElementById(id);
 const per = { week: '7 days', month: '30 days', year: '1 year', team: '1 year, 5 people' };
-$('launch').hidden = !LAUNCH_FREE;
+$('launch').hidden = !freeNow(null);
 let pay = { live: false };
 
 function renderPlans() {
@@ -141,6 +141,7 @@ try {
   const r = await fetch('/api/pay/config', { credentials: 'same-origin' });
   if (r.ok) pay = await r.json();
 } catch { /* payments stay off */ }
+$('launch').hidden = !freeNow(pay);
 if (pay.live) {
   pay.signedIn = document.cookie.split('; ').includes('qt_in=1');
   $('cur-field').hidden = false;
