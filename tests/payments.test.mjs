@@ -177,3 +177,17 @@ test('seller details block shows only real details and flags what is missing', a
   assert.match(businessBlock({ ...full, address: '' }), /The business address will be listed here/);
   assert.match(businessBlock({ ...full, legalName: '<b>x</b>' }), /&lt;b&gt;x&lt;\/b&gt;/);
 });
+
+test('a Razorpay failure tells the buyer which step failed and why, without secrets', async () => {
+  const { handle: h, errorDetail } = await import('../worker/payments.js');
+  const t = await setup();
+  const fail = async () => Response.json({ error: { code: 'BAD_REQUEST_ERROR', description: 'Authentication failed for rzp_test_x' } }, { status: 401 });
+  const r = await h(new Request('https://qmstools.flow360.tech/api/order', { method: 'POST', body: JSON.stringify({ plan: 'week', currency: 'INR' }) }), t.env, { fetchImpl: fail, publicKeyJwk: t.pub });
+  assert.equal(r.status, 502);
+  const b = await r.json();
+  assert.equal(b.detail, 'Razorpay /orders answered 401: Authentication failed for rzp_…');
+  assert.match(b.error, /^Payment service error \(order: Razorpay \/orders answered 401/);
+  assert.doesNotMatch(JSON.stringify(b), new RegExp(SECRET));
+  assert.equal(errorDetail(new Error('D1_ERROR: no such table: orders')), 'order store not set up (D1 migration missing)');
+  assert.equal(errorDetail(new Error('boom')), 'server error');
+});
