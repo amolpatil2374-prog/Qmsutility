@@ -20,6 +20,9 @@ jobs:
       - run: npm run check:links      # internal links in dist/
       - run: npm run check:sitemap    # every page in sitemap, no 404s
       - run: npm run check:quality    # mechanical part of the quality gate
+      - run: npm run blog:build       # Flow360 blog (www.flow360.tech/blog/)
+      - run: npm run blog:test
+      - run: npm run blog:check       # blog SEO tags, links (incl. to qmstools), sitemap
   e2e:
     # Browser tests of the main journeys (tools, checkout in Razorpay test mode with a fake gateway,
     # mobile width, form labels). Playwright is installed here only, so the site keeps no dependencies.

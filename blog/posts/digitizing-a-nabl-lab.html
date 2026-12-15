@@ -1,0 +1,87 @@
+---
+title: Digitising a NABL Lab: ISO/IEC 17025 Records in Software
+h1: Digitising a NABL lab: which ISO/IEC 17025 records belong in software
+description: Which ISO/IEC 17025:2017 records a lab should move into software first, what clause 7.11 expects of lab software, and how to validate it.
+date: 2026-12-15
+pillar: labs
+product: calqms
+summary: The lab records that gain most from software, what ISO/IEC 17025 clause 7.11 expects of lab software, and a simple validation approach.
+---
+<p class="lead">A calibration or testing lab produces more records per job than almost any other kind of business: environmental conditions, equipment used, raw observations, calculations, uncertainty, review and the report itself. Accreditation bodies such as NABL assess labs against ISO/IEC 17025, and most findings trace back to records. This guide sorts lab records by how much they gain from software, and covers what the standard expects of the software itself.</p>
+
+<nav class="toc" aria-label="On this page"><strong>On this page</strong>
+<ol>
+<li><a href="#records">The records a 17025 lab keeps</a></li>
+<li><a href="#priority">What to move first</a></li>
+<li><a href="#software">What clause 7.11 expects of lab software</a></li>
+<li><a href="#validate">Validating spreadsheets and software</a></li>
+<li><a href="#example">Example: one calibration job</a></li>
+<li><a href="#sources">Sources</a></li>
+</ol></nav>
+
+<h2 id="records">The records a 17025 lab keeps</h2>
+<p>ISO/IEC 17025:2017 is the current edition. The records it calls for sit in several clauses:</p>
+<table>
+<thead><tr><th>Clause (2017)</th><th>Topic</th><th>Typical records</th></tr></thead>
+<tbody>
+<tr><td>6.2</td><td>Personnel</td><td>Competence requirements, training, authorisation to perform and sign</td></tr>
+<tr><td>6.4</td><td>Equipment</td><td>Equipment list, calibration status, intermediate checks, maintenance, faults</td></tr>
+<tr><td>7.5</td><td>Technical records</td><td>Original observations, derived data, who performed and checked each activity, environmental conditions</td></tr>
+<tr><td>7.7</td><td>Ensuring the validity of results</td><td>Proficiency testing, interlaboratory comparisons, control charts, replicate tests</td></tr>
+<tr><td>7.8</td><td>Reporting of results</td><td>Test reports and calibration certificates, amendments</td></tr>
+<tr><td>7.11</td><td>Control of data and information management</td><td>Software validation, access control, data transfer checks</td></tr>
+<tr><td>8.3, 8.4</td><td>Documents and records (option A)</td><td>Document control, record retention and protection</td></tr>
+</tbody>
+</table>
+<p>NABL adds its own policies and specific criteria on top of the standard. Check the current versions on the NABL website for your field.</p>
+
+<h2 id="priority">What to move first</h2>
+<p>Rank records by how often they are created and how much damage an error does.</p>
+<ol>
+<li><strong>Equipment and calibration status.</strong> Using an instrument past its due date invalidates every result it touched. A register with reminders is the cheapest big win. Start with the free <a href="tools:/calibration-due-date-tracker/">calibration due-date tracker</a>.</li>
+<li><strong>Calculations, uncertainty and the certificate or report.</strong> Hand-copied numbers between worksheet, uncertainty budget and certificate are the most common source of errors in certificates. Software that calculates once and fills the report removes the copying.</li>
+<li><strong>Technical records of each job.</strong> Observations, environment and who did and checked the work, captured at the time.</li>
+<li><strong>Validity of results.</strong> Control charts on check standards and proficiency testing results, so trends are seen early. <a href="tools:/control-chart/">Plot a control chart</a> from your check-standard data.</li>
+<li><strong>Personnel competence and authorisation.</strong> A matrix that the system checks before someone signs a report.</li>
+</ol>
+<div class="tool"><strong>Free tools for labs</strong><a href="tools:/measurement-uncertainty-calculator/">Measurement uncertainty budget</a> and <a href="tools:/cmc-calculator/">CMC calculator</a>, with guides on <a href="tools:/guides/measurement-uncertainty/">uncertainty</a> and <a href="tools:/guides/cmc-calibration-measurement-capability/">CMC</a>.</div>
+
+<h2 id="software">What clause 7.11 expects of lab software</h2>
+<p>Clause 7.11 covers any system used to collect, process, record, report or store data, including spreadsheets. In our own words, it expects the lab to:</p>
+<ul>
+<li>validate software for its intended use before it is used, and again after changes;</li>
+<li>protect data from unauthorised access and from tampering or loss;</li>
+<li>run the system in an environment that meets the supplier's or lab's specification;</li>
+<li>keep records of failures and the corrective actions taken;</li>
+<li>check calculations and data transfers in an appropriate, systematic way.</li>
+</ul>
+<p>Commercial off-the-shelf software in general use can be treated as sufficiently validated. Configured or custom software, and lab-built spreadsheets, need your own validation.</p>
+
+<h2 id="validate">Validating spreadsheets and software</h2>
+<ol>
+<li>Write down what the tool must do: inputs, calculations, outputs, rounding and limits.</li>
+<li>Prepare test cases with known answers, including edge cases and a worked example from a published reference or a hand calculation.</li>
+<li>Run them, compare results and record the outcome, the version tested and who checked it.</li>
+<li>Lock cells or configuration that users must not change, and control the file like a document.</li>
+<li>Repeat the relevant tests after any change, and keep the records.</li>
+</ol>
+<p>Every calculator on qmstools is tested this way against published worked examples, which is the same evidence an assessor will ask you for.</p>
+
+<h2 id="example">Example: one calibration job</h2>
+<div class="example"><p class="tag">Illustrative workflow</p>
+<ol>
+<li>Instrument received; job created with customer, item ID and requested points.</li>
+<li>The technician selects reference standards; the system refuses one that is overdue.</li>
+<li>Environmental conditions are recorded at the start; the system flags values outside the method's limits.</li>
+<li>Readings are entered at each point; corrections, error and uncertainty are calculated by the validated template.</li>
+<li>The system checks the result against the lab's accredited scope and CMC before the certificate can be issued.</li>
+<li>An authorised reviewer checks and signs; the certificate is generated from the same data, with no re-typing.</li>
+</ol>
+</div>
+<p>Calibration labs can see this workflow in <a href="zed:/">CalQMS</a>, and testing labs in <a href="zed:/">TestQMS</a>. For the audit side of digital records, read <a href="post:digitization-and-audits">how a digital QMS makes audits calmer</a>.</p>
+
+<h2 id="sources">Sources</h2>
+<ul class="sources">
+<li>ISO/IEC 17025:2017, <em>General requirements for the competence of testing and calibration laboratories</em>: <a href="https://www.iso.org/standard/66912.html">iso.org</a>. Clause titles as in the 2017 edition; requirements summarised in our own words.</li>
+<li>National Accreditation Board for Testing and Calibration Laboratories (NABL), India: <a href="https://nabl-india.org/">nabl-india.org</a>, for current NABL policies and specific criteria.</li>
+</ul>

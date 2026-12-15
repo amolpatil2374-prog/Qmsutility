@@ -1,5 +1,7 @@
 // Entry point of the `qmsutility` Cloudflare Worker (see wrangler.jsonc).
-// Static pages come from dist/ (env.ASSETS). Only /api/* reaches this code.
+// Static pages come from dist/ (env.ASSETS). Only /api/* and /blog/* reach this code.
+// /blog/* is the Flow360 blog (built from blog/, copied into dist/blog/ at deploy). It is served on
+// www.flow360.tech/blog/ through a route; any other host redirects there, so there is one canonical copy.
 //
 // Bindings and settings (all free tier):
 //   DB     D1 database `qmstools`       accounts, sync, Pro plans, receipts       (required for accounts)
@@ -26,9 +28,24 @@ function withHeaders(res) {
   return r;
 }
 
+export const BLOG_HOST = 'www.flow360.tech';
+
+export async function blog(request, env) {
+  const url = new URL(request.url);
+  if (url.hostname !== BLOG_HOST || url.pathname === '/blog') {
+    return Response.redirect(`https://${BLOG_HOST}/blog/${url.pathname.slice('/blog/'.length)}${url.search}`, 301);
+  }
+  if (!env.ASSETS) return new Response('Not found', { status: 404 });
+  const res = await env.ASSETS.fetch(request);
+  if (res.status !== 404) return res;
+  const nf = await env.ASSETS.fetch(new Request(new URL('/blog/404', url)));
+  return new Response(nf.status === 200 ? nf.body : 'Not found', { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } });
+}
+
 export async function route(request, env, opts = {}) {
   const url = new URL(request.url);
   const p = url.pathname;
+  if (p === '/blog' || p.startsWith('/blog/')) return blog(request, env);
   if (!p.startsWith('/api/')) return env.ASSETS ? env.ASSETS.fetch(request) : new Response('Not found', { status: 404 });
   if (p === '/api/auth/config') return auth.config(request, env);
   if (p === '/api/auth/google/start' && request.method === 'GET') return auth.start(request, env);

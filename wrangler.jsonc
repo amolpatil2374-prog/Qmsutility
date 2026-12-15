@@ -10,9 +10,17 @@
     "directory": "dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/blog", "/blog/*"]
   },
-  "routes": [{ "pattern": "qmstools.flow360.tech", "custom_domain": true }],
+  // Before each deploy: build the Flow360 blog and copy it into dist/blog/ (CI checks it separately).
+  "build": { "command": "npm run blog:build && node blog/scripts/merge.mjs" },
+  // www.flow360.tech/blog/* is the Flow360 blog (approved by Amol 2026-12-15: "just publish the blogs").
+  // The rest of www.flow360.tech stays on the main site worker fragrant-sun-22d5, which is not touched.
+  "routes": [
+    { "pattern": "qmstools.flow360.tech", "custom_domain": true },
+    { "pattern": "www.flow360.tech/blog", "zone_name": "flow360.tech" },
+    { "pattern": "www.flow360.tech/blog/*", "zone_name": "flow360.tech" }
+  ],
   "d1_databases": [
     {
       "binding": "DB",

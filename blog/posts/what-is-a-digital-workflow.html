@@ -1,0 +1,75 @@
+---
+title: What Is a Digital Workflow? A Guide for Quality Teams
+h1: What is a digital workflow, and where should a small team start?
+description: A digital workflow turns a form into steps, owners, approvals and reminders with an audit trail. How it works, an NCR example, and where to start.
+date: 2026-12-15
+pillar: digital-qms
+product: docflow
+summary: The five parts of a digital workflow, a nonconformance report mapped step by step, and how to pick your first one.
+---
+<p class="lead">"Digital workflow" gets used for everything from a shared spreadsheet to a full ERP system. For a quality team it means something specific: a piece of work moves through defined steps, each step has an owner, and the system records who did what and when. This guide explains the parts and shows how to design your first one.</p>
+
+<nav class="toc" aria-label="On this page"><strong>On this page</strong>
+<ol>
+<li><a href="#parts">The five parts of a workflow</a></li>
+<li><a href="#example">Example: a nonconformance report</a></li>
+<li><a href="#not">What a workflow is not</a></li>
+<li><a href="#first">Choosing your first workflow</a></li>
+<li><a href="#design">Design it on paper first</a></li>
+</ol></nav>
+
+<h2 id="parts">The five parts of a workflow</h2>
+<table>
+<thead><tr><th>Part</th><th>What it means</th><th>Paper equivalent</th></tr></thead>
+<tbody>
+<tr><td>Form</td><td>The fields that must be filled at each step, with checks (a batch number must exist, a quantity must be a number)</td><td>A printed form</td></tr>
+<tr><td>States</td><td>The stages the item passes through, such as Open, Contained, Under investigation, Closed</td><td>Which tray the paper is in</td></tr>
+<tr><td>Owners</td><td>Who must act at each state, by role rather than by name</td><td>"Send to QA"</td></tr>
+<tr><td>Rules</td><td>What must be true to move on: a field filled, an approval given, a due date set</td><td>A checklist on the back</td></tr>
+<tr><td>Trail</td><td>An automatic record of every change, approval and comment with time and user</td><td>Signatures and dates, if people remember</td></tr>
+</tbody>
+</table>
+<p>Notifications and reminders sit on top: when an item reaches your step, you are told; when it is overdue, your manager is told.</p>
+
+<h2 id="example">Example: a nonconformance report</h2>
+<div class="example"><p class="tag">Illustrative design</p>
+<table>
+<thead><tr><th>State</th><th>Owner</th><th>Must be filled to move on</th><th>Time limit</th></tr></thead>
+<tbody>
+<tr><td>1. Reported</td><td>Anyone</td><td>Part, batch, quantity, defect, photo</td><td>—</td></tr>
+<tr><td>2. Contained</td><td>Shift supervisor</td><td>Quantity quarantined, where, stock and WIP checked</td><td>4 hours</td></tr>
+<tr><td>3. Disposition</td><td>Quality engineer</td><td>Rework, use as is, return or scrap; approval for "use as is"</td><td>2 days</td></tr>
+<tr><td>4. CAPA decision</td><td>Quality engineer</td><td>Trigger rule applied; CAPA number if yes</td><td>2 days</td></tr>
+<tr><td>5. Closed</td><td>Quality manager</td><td>Disposition done, cost recorded</td><td>—</td></tr>
+</tbody>
+</table>
+<p>The value is in the rules. A report cannot be closed with an empty disposition, "use as is" cannot skip approval, and a report left at state 2 for more than four hours shows up on the supervisor's list. The trail answers an auditor's "who approved this?" in seconds.</p>
+</div>
+<p>When state 4 opens a CAPA, that starts a second workflow. <a href="post:defect-to-capa">From defect to closed corrective action</a> sets out its steps.</p>
+
+<h2 id="not">What a workflow is not</h2>
+<ul>
+<li><strong>A shared spreadsheet</strong> records status, but nothing stops a row being changed, nobody is reminded, and there is no reliable trail.</li>
+<li><strong>Email</strong> moves information but has no states, so items get lost in inboxes.</li>
+<li><strong>A scanned paper form</strong> is digital storage, not a digital workflow.</li>
+</ul>
+<p>All three are fine as stepping stones. The point at which they fail is when you need to know, without asking anyone, where every item is and who is holding it.</p>
+
+<h2 id="first">Choosing your first workflow</h2>
+<p>Pick one that is frequent, painful and simple. Good first choices for a manufacturer or lab:</p>
+<ul>
+<li><strong>Nonconformance reports:</strong> many per month, clear steps, and they feed the Pareto chart that tells you what to improve. <a href="tools:/pareto-chart/">Make a Pareto chart</a> from your existing log.</li>
+<li><strong>Document change requests:</strong> few steps, and they remove the wrong-revision risk. See <a href="post:document-control-one-live-revision">document control</a>.</li>
+<li><strong>Calibration due dates:</strong> a register with reminders. You can start today with the free <a href="tools:/calibration-due-date-tracker/">calibration tracker</a>.</li>
+</ul>
+<p>Leave complex, rare processes such as design changes or new product introduction until the team is used to the first workflows.</p>
+
+<h2 id="design">Design it on paper first</h2>
+<ol>
+<li>Draw the current process as boxes and arrows with the people involved. Include the unofficial steps.</li>
+<li>Remove steps that add nothing, such as a signature that nobody reads.</li>
+<li>Write the states, owners, required fields and time limits in a table like the one above.</li>
+<li>Run it on paper for two weeks. Fix what does not work.</li>
+<li>Only then build it in software, and keep the table as the specification.</li>
+</ol>
+<p>For the order to tackle workflows in, see <a href="post:what-to-digitize-first">what to digitise first: a 30-day plan</a>.</p>

@@ -16,6 +16,9 @@
     "check:quality": "node scripts/check-quality.mjs",
     "check": "npm run build && npm test && npm run check:seo && npm run check:links && npm run check:sitemap && npm run check:quality",
     "serve": "npx --yes serve dist",
-    "og": "node scripts/build.mjs && node scripts/make-og.mjs && node scripts/build.mjs"
+    "og": "node scripts/build.mjs && node scripts/make-og.mjs && node scripts/build.mjs",
+    "blog:build": "node blog/scripts/build.mjs",
+    "blog:check": "node blog/scripts/check.mjs",
+    "blog:test": "node --test blog/tests/*.test.mjs"
   }
 }
