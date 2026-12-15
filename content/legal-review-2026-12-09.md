@@ -60,3 +60,6 @@ r.5(9) ask for the grievance officer's name. r.4(1)(a) asks for the entity's leg
 proprietorship is the proprietor's name; the GSTIN shown on the page leads to it on the public GST portal.
 `'none'` hides the name entirely, and live payments are then refused (BUSINESS_DETAILS) because the rules
 are not met for selling. Another named person can be appointed grievance officer instead.
+Amol chose (2026-12-15) to appoint Swapnil Mahajan, Sales and Marketing Head, as grievance officer, so the
+proprietor's name no longer appears on the pages. He must answer complaints within 48 hours (acknowledge)
+and 1 month (resolve).

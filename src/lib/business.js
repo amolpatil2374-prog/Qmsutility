@@ -17,7 +17,7 @@ export const BUSINESS = {
   address: '845, Barad Pada, Kasa, Palghar, Maharashtra 401607', // principal place of business, GST REG-06
   email: 'connect@flow360.tech',
   phone: '',              // optional customer care number
-  grievanceOfficer: { name: 'Amol Arjun Patil', designation: 'Proprietor' },
+  grievanceOfficer: { name: 'Swapnil Mahajan', designation: 'Sales and Marketing Head' }, // Amol, 2026-12-15
   showName: 'grievance',
   gstin: '27BGCPP5500K1ZD', // Maharashtra; registered trade name Dhruv Enterprises
   courtsCity: 'Mumbai',   // Amol, 2026-12-09; also written in src/pages/terms/index.html
