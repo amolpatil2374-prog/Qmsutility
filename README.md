@@ -14,7 +14,7 @@ Separate from the Flow360 marketing site; nothing here touches www.flow360.tech.
 - `/pricing/`, `/pro/` (pass + branding, noindex), `/refund-policy/`
 - `/attribute-agreement-analysis/` and `/control-plan-builder/` are Pro tools
 - `src/lib/pro.js`: plan catalogue (approved prices), pass verification (ECDSA P-256), branding storage.
-  `LAUNCH_FREE` switches the paywall; checkout opens only when the Worker's /api/pay/config says payments are live.
+  `PRO_FREE` switches the paywall ('until-live': free until /api/pay/config reports live Razorpay payments); checkout opens only when the Worker's /api/pay/config says payments are live.
 - `src/lib/pro-boot.js` (loaded on every page) applies branding to Excel (`setBrand` in xlsx.js) and the print header.
 - `worker/payments.js`: Razorpay order / verify / webhook / recover endpoints for the Worker.
   Open only when PAYMENTS_LIVE is "1" AND secrets RAZORPAY_KEY_ID (rzp_test_ or rzp_live_), RAZORPAY_KEY_SECRET,

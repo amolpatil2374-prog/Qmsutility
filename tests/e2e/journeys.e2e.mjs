@@ -127,3 +127,19 @@ test('basic accessibility: every form field has a label and every image has alt 
   assert.deepEqual(problems, []);
   await ctx.close();
 });
+
+test('FMEA: ranks by risk focus by default and by AIAG-VDA AP on request', async () => {
+  const { page, ctx, errors } = await newPage();
+  await page.goto(`${srv.base}/fmea-rpn-calculator/`);
+  await page.waitForFunction(() => document.querySelectorAll('#tbl tr').length > 1);
+  assert.equal(await page.textContent('#q-fo'), 'Act now', 'quick check S9 O3 D7');
+  assert.equal(await page.textContent('#q-ap'), 'AP H');
+  assert.equal(await page.textContent('#l-h'), 'Act now');
+  await page.selectOption('#rank', 'ap');
+  assert.equal(await page.textContent('#l-h'), 'High (H)');
+  const dl = page.waitForEvent('download');
+  await page.click('#xlsx');
+  assert.match((await dl).suggestedFilename(), /^fmea-/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

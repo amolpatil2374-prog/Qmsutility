@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { priceFor, verifyCheckoutSignature, verifyWebhookSignature, checkOrder, handle, paymentsReady, keysMatch } from '../worker/payments.js';
 import { readFileSync } from 'node:fs';
-import { LAUNCH_FREE, PASS_PUBLIC_KEY } from '../src/lib/pro.js';
+import { PRO_FREE, PASS_PUBLIC_KEY } from '../src/lib/pro.js';
 import { verifyPass } from '../src/lib/pro.js';
 
 // Razorpay's documented checks: checkout signature = HMAC-SHA256(order_id + "|" + payment_id, key secret);
@@ -129,10 +129,13 @@ test('payments stay closed until every piece is in place', async () => {
     assert.equal(paymentsReady(env, t.pub).ready, false, k);
   }
   assert.ok(paymentsReady(t.env, null).missing.includes('PASS_PUBLIC_KEY'));
-  // Live keys need launch-free off; test keys may run during the launch.
+  // Live keys are refused only while Pro is set to always free; test keys may run any time.
   const live = { ...t.env, RAZORPAY_KEY_ID: 'rzp_live_x' };
-  assert.deepEqual(paymentsReady(live, t.pub, true).missing, ['LAUNCH_FREE']);
-  assert.deepEqual(paymentsReady(live, t.pub, false), { ready: true, missing: [], mode: 'live' });
+  assert.deepEqual(paymentsReady(live, t.pub, true, []).missing, ['PRO_FREE']);
+  assert.deepEqual(paymentsReady(live, t.pub, false, []), { ready: true, missing: [], mode: 'live' });
+  // Live sales also need the seller's legal name, address and grievance officer published.
+  assert.deepEqual(paymentsReady(live, t.pub, false, ['legalName']).missing, ['BUSINESS_DETAILS']);
+  assert.equal(paymentsReady(t.env, t.pub, true, ['legalName']).ready, true, 'test mode does not need them');
   assert.equal(paymentsReady(t.env, t.pub, true).ready, true);
   const other = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
   const otherPub = await crypto.subtle.exportKey('jwk', other.publicKey);
@@ -158,5 +161,19 @@ test('committed settings agree: payments on means a public key in the site', () 
   } else {
     assert.equal(cfg.vars.PAYMENTS_LIVE, '0');
   }
-  if (!LAUNCH_FREE) assert.ok(PASS_PUBLIC_KEY, 'with launch-free off, passes must be checkable');
+  if (PRO_FREE === false) assert.ok(PASS_PUBLIC_KEY, 'with the paywall forced on, passes must be checkable');
+  assert.ok([true, false, 'until-live'].includes(PRO_FREE));
+});
+
+test('seller details block shows only real details and flags what is missing', async () => {
+  const { businessBlock, businessMissing, BUSINESS } = await import('../src/lib/business.js');
+  const full = { ...BUSINESS, legalName: 'Acme Quality', entityType: 'sole proprietorship', address: '1 Main Road, Pune 411001', grievanceOfficer: { name: 'A. Person', designation: 'Proprietor' }, courtsCity: 'Pune' };
+  assert.deepEqual(businessMissing(full), []);
+  assert.match(businessBlock(full), /Acme Quality \(sole proprietorship\)/);
+  assert.doesNotMatch(businessBlock(full), /will be listed here/);
+  assert.ok(businessMissing({ ...full, address: ' ' }).includes('address'));
+  const empty = { ...BUSINESS, legalName: '', address: '', grievanceOfficer: { name: '', designation: '' } };
+  assert.match(businessBlock(empty), /The registered business name, business address and grievance officer will be listed here/);
+  assert.match(businessBlock({ ...full, address: '' }), /The business address will be listed here/);
+  assert.match(businessBlock({ ...full, legalName: '<b>x</b>' }), /&lt;b&gt;x&lt;\/b&gt;/);
 });

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { checkPlan, fromFmea, COLUMNS, emptyRow } from '../src/lib/controlplan.js';
-import { actionPriority } from '../src/lib/fmea.js';
+import { riskFocus, FOCUS_LABEL } from '../src/lib/fmea.js';
 
 const full = { opNo: '20', process: 'Finish turning', machine: 'CNC lathe L-04', charNo: '3', product: 'Bearing seat diameter', processChar: '', special: 'SC', spec: 'Ø25.000 ± 0.010', technique: 'Air gauge', size: '5', freq: 'Every 2 h', method: 'X̄-R chart', reaction: 'Stop, quarantine since last good check, adjust offset, inform QA' };
 
@@ -29,10 +29,10 @@ test('error-proofing needs no sample size or frequency', () => {
 });
 
 test('FMEA lines import with severity and AP, and severity 9-10 is flagged for review', () => {
-  const rows = fromFmea([{ step: 'Press bearing', mode: 'Bearing not fully seated', effect: 'Noise, early failure', s: '9', cause: 'Press force low', prevention: 'Force monitor', o: '4', detection: 'Height gauge 100%', d: '3' }], { apOf: actionPriority });
+  const rows = fromFmea([{ step: 'Press bearing', mode: 'Bearing not fully seated', effect: 'Noise, early failure', s: '9', cause: 'Press force low', prevention: 'Force monitor', o: '4', detection: 'Height gauge 100%', d: '3' }], { apOf: (s, o, d) => FOCUS_LABEL[riskFocus(s, o, d)] });
   assert.equal(rows[0].process, 'Press bearing'); assert.equal(rows[0].processChar, 'Press force low');
   assert.equal(rows[0].method, 'Force monitor; Height gauge 100%');
-  assert.match(rows[0].note, /^From FMEA: S9 O4 D3 AP H$/);
+  assert.match(rows[0].note, /^From FMEA: S9 O4 D3, risk focus Act now$/);
   const r = checkPlan(rows);
   assert.ok(r.issues.some((x) => x.field === 'special' && /severity 9/.test(x.text)));
 });

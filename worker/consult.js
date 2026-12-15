@@ -24,7 +24,8 @@
 import { json, error, nowIso, newId, sameOrigin, readJson, sha256, POLICY_VERSION } from './http.js';
 import { currentUser, accountsEnabled } from './auth.js';
 import { razorpay, verifyCheckoutSignature, verifyWebhookSignature } from './payments.js';
-import { CONSULT, checkRequest, checkCompany, freeKeys, bookable, cancelOutcome, cleanMeetLink, priceForHours, consecutive } from '../src/lib/consult.js';
+import { CONSULT, checkRequest, checkCompany, freeKeys, bookable, cancelOutcome, cleanMeetLink, priceForHours, consecutive, expandPattern, utcToIst } from '../src/lib/consult.js';
+import { CONSULT_SCHEMA } from './consult-schema.js';
 
 const ENDED = ['expired', 'cancelled', 'refund_due', 'refunded'];
 const ACTIVE = ['paid', 'done'];
@@ -48,8 +49,56 @@ export function consultReady(env) {
   return { ready, payments, missing: [...missing, ...paymentsMissing], mode: payments ? keyMode : null };
 }
 
-export const adminEmails = (env) => String(env.ADMIN_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
-export const isAdmin = (env, user) => !!user && adminEmails(env).includes(String(user.email || '').toLowerCase());
+// Admins: ADMIN_EMAILS (secret, plain emails) and/or ADMIN_EMAIL_SHA256 (variable in wrangler.jsonc: SHA-256 of the
+// lower-case email, base64url, so the public repo holds no email address). Comma-separated.
+const list = (v) => String(v || '').split(',').map((s) => s.trim()).filter(Boolean);
+export const adminEmails = (env) => [...list(env.ADMIN_EMAILS).map((s) => s.toLowerCase()), ...list(env.ADMIN_EMAIL_SHA256)];
+export const emailHash = (email) => sha256(String(email || '').trim().toLowerCase());
+export async function isAdmin(env, user) {
+  if (!user || !user.email) return false;
+  const email = String(user.email).toLowerCase();
+  if (list(env.ADMIN_EMAILS).map((s) => s.toLowerCase()).includes(email)) return true;
+  const hashes = list(env.ADMIN_EMAIL_SHA256);
+  return hashes.length > 0 && hashes.includes(await emailHash(email));
+}
+
+/** Creates the booking tables if they are missing (once per Worker instance). */
+const schemaDone = new WeakSet();
+export async function ensureSchema(env) {
+  if (schemaDone.has(env.DB)) return;
+  const statements = CONSULT_SCHEMA.replace(/--[^\n]*/g, '').split(';').map((s) => s.trim()).filter(Boolean);
+  for (const sql of statements) await env.DB.prepare(sql).run();
+  // Tables made before the `blocked` column existed.
+  try { await env.DB.prepare('ALTER TABLE consult_slots ADD COLUMN blocked INTEGER NOT NULL DEFAULT 0').run(); } catch { /* already there */ }
+  schemaDone.add(env.DB);
+}
+
+/**
+ * Keeps the standing weekly availability (CONSULT.availability) in place for the next daysAhead days.
+ * Adds only missing start times that do not overlap an existing slot; removed (blocked) slots stay removed.
+ * Runs at most once an hour per Worker instance, plus from the daily job.
+ */
+const lastFill = new WeakMap();
+export async function ensureSlots(env, now = new Date(), { force = false } = {}) {
+  const a = CONSULT.availability;
+  if (!a || !a.times.length || env.CONSULT_AUTOFILL === '0' || !env.DB) return 0;
+  if (!force && now.getTime() - (lastFill.get(env.DB) || 0) < 3600000) return 0;
+  lastFill.set(env.DB, now.getTime());
+  const from = utcToIst(now.toISOString()).date;
+  const to = utcToIst(new Date(now.getTime() + a.daysAhead * 86400000).toISOString()).date;
+  const minStart = now.getTime() + CONSULT.leadHours * 3600000;
+  const wanted = expandPattern({ from, to, weekdays: a.weekdays, times: a.times }, 1000).filter((s) => Date.parse(s) >= minStart);
+  if (!wanted.length) return 0;
+  const existing = ((await env.DB.prepare('SELECT starts_at FROM consult_slots WHERE starts_at >= ? AND starts_at <= ?')
+    .bind(nowIso(new Date(Date.parse(wanted[0]) - 86400000)), nowIso(new Date(Date.parse(wanted.at(-1)) + 86400000))).all()).results || []).map((r) => Date.parse(r.starts_at));
+  const gap = CONSULT.minutes * 60000;
+  const add = wanted.filter((s) => !existing.some((e) => Math.abs(e - Date.parse(s)) < gap));
+  const t = nowIso(now);
+  for (let i = 0; i < add.length; i += 50) {
+    await env.DB.batch(add.slice(i, i + 50).map((s) => env.DB.prepare('INSERT OR IGNORE INTO consult_slots (id, starts_at, minutes, created_at) VALUES (?, ?, ?, ?)').bind(newId('s'), s, CONSULT.minutes, t)));
+  }
+  return add.length;
+}
 
 /** Is this Razorpay order a paid consultation at the catalogue price? */
 export function checkConsultOrder(order, payment = null) {
@@ -125,6 +174,8 @@ export async function handleConsult(request, env, { fetchImpl = fetch, now = () 
   if (!env.DB) return error(503, 'consult_off', 'Bookings are not open yet.');
   const state = consultReady(env);
   const t = nowIso(now());
+  await ensureSchema(env);
+  if (path === '/api/consult/slots' || path === '/api/consult/admin') await ensureSlots(env, now());
 
   try {
     if (path === '/api/consult/slots' && method === 'GET') {
@@ -132,7 +183,7 @@ export async function handleConsult(request, env, { fetchImpl = fetch, now = () 
       const lead = nowIso(new Date(now().getTime() + CONSULT.leadHours * 3600000));
       const rows = state.ready ? (await env.DB.prepare(`SELECT s.id, s.starts_at, s.minutes FROM consult_slots s
           LEFT JOIN bookings b ON b.id = s.booking_id
-          WHERE s.starts_at >= ? AND s.starts_at <= ? AND (s.booking_id IS NULL OR b.id IS NULL
+          WHERE s.blocked = 0 AND s.starts_at >= ? AND s.starts_at <= ? AND (s.booking_id IS NULL OR b.id IS NULL
             OR b.status IN ('expired', 'cancelled', 'refund_due', 'refunded') OR (b.status = 'held' AND b.hold_until < ?))
           ORDER BY s.starts_at LIMIT 300`).bind(lead, horizon, t).all()).results || [] : [];
       return json({ open: state.ready, payments: state.payments, freeOnly: state.ready && !state.payments, mode: state.mode, price: { inr: CONSULT.inr, listInr: CONSULT.listInr, minutes: CONSULT.minutes, maxHours: CONSULT.maxHours },
@@ -157,7 +208,7 @@ export async function handleConsult(request, env, { fetchImpl = fetch, now = () 
     if (!user) return error(401, 'signed_out', 'Please sign in with Google to book.');
 
     if (path.startsWith('/api/consult/admin')) {
-      if (!isAdmin(env, user)) return error(403, 'not_admin', 'This page is for the site owner.');
+      if (!(await isAdmin(env, user))) return error(403, 'not_admin', 'This page is for the site owner.');
       return await admin(request, env, path, method, now());
     }
 
@@ -180,9 +231,9 @@ export async function handleConsult(request, env, { fetchImpl = fetch, now = () 
       const keyHashes = claimFree ? await hashKeys(freeKeys(co.company, user.id)) : [];
       const hours = Number(b.hours || 1);
       if (priceForHours(hours) === null) return error(400, 'hours', `Book between 1 and ${CONSULT.maxHours} hours.`);
-      const slot = await env.DB.prepare('SELECT * FROM consult_slots WHERE id = ?').bind(String(b.slotId || '')).first();
+      const slot = await env.DB.prepare('SELECT * FROM consult_slots WHERE id = ? AND blocked = 0').bind(String(b.slotId || '')).first();
       if (!slot || !bookable(slot.starts_at, now())) return error(409, 'slot', 'That time is no longer available. Please choose another.');
-      const later = (await env.DB.prepare('SELECT id, starts_at AS startsAt FROM consult_slots WHERE starts_at >= ? AND starts_at < ? ORDER BY starts_at')
+      const later = (await env.DB.prepare('SELECT id, starts_at AS startsAt FROM consult_slots WHERE blocked = 0 AND starts_at >= ? AND starts_at < ? ORDER BY starts_at')
         .bind(slot.starts_at, nowIso(new Date(Date.parse(slot.starts_at) + hours * CONSULT.minutes * 60000))).all()).results || [];
       const run = consecutive(later, slot.id, hours);
       if (!run) return error(409, 'slot', `${hours} back-to-back hours are not free from that time. Choose fewer hours or another time.`);
@@ -279,7 +330,7 @@ async function admin(request, env, path, method, now) {
     const from = nowIso(new Date(now.getTime() - 30 * 86400000));
     const [slots, bookings] = await Promise.all([
       env.DB.prepare(`SELECT s.id, s.starts_at, s.minutes, s.booking_id, b.status FROM consult_slots s LEFT JOIN bookings b ON b.id = s.booking_id
-        WHERE s.starts_at >= ? ORDER BY s.starts_at LIMIT 500`).bind(nowIso(new Date(now.getTime() - 86400000))).all(),
+        WHERE s.blocked = 0 AND s.starts_at >= ? ORDER BY s.starts_at LIMIT 800`).bind(nowIso(new Date(now.getTime() - 86400000))).all(),
       env.DB.prepare(`SELECT b.*, u.email, u.name FROM bookings b LEFT JOIN users u ON u.id = b.user_id
         WHERE (b.starts_at >= ? AND b.status IN ('paid', 'done', 'refund_due', 'refunded', 'cancelled', 'held')) OR b.status = 'refund_due'
         ORDER BY b.starts_at LIMIT 500`).bind(from).all(),
@@ -302,23 +353,31 @@ async function admin(request, env, path, method, now) {
     const max = now.getTime() + CONSULT.horizonDays * 86400000;
     const bad = list.find((s) => !ISO_RE.test(s) || Date.parse(s) <= now.getTime() || Date.parse(s) > max);
     if (bad) return error(400, 'slots', `Start times must be in the future and within ${CONSULT.horizonDays} days (${bad}).`);
-    const existing = ((await env.DB.prepare('SELECT starts_at FROM consult_slots WHERE starts_at >= ?').bind(nowIso(new Date(now.getTime() - 86400000))).all()).results || []).map((r) => Date.parse(r.starts_at));
+    const rows = (await env.DB.prepare('SELECT starts_at, blocked FROM consult_slots WHERE starts_at >= ?').bind(nowIso(new Date(now.getTime() - 86400000))).all()).results || [];
+    const blocked = new Set(rows.filter((r) => r.blocked).map((r) => r.starts_at));
+    const existing = rows.filter((r) => !r.blocked).map((r) => Date.parse(r.starts_at));
     const gap = CONSULT.minutes * 60000;
-    const added = [], skipped = [];
+    const added = [], restored = [], skipped = [];
     for (const s of [...new Set(list)].sort()) {
       const ms = Date.parse(s);
       if (existing.some((e) => Math.abs(e - ms) < gap)) { skipped.push(s); continue; }
-      existing.push(ms); added.push(s);
+      existing.push(ms);
+      (blocked.has(s) ? restored : added).push(s);
     }
-    if (added.length) await env.DB.batch(added.map((s) => env.DB.prepare('INSERT INTO consult_slots (id, starts_at, minutes, created_at) VALUES (?, ?, ?, ?)').bind(newId('s'), s, CONSULT.minutes, t)));
-    return json({ added: added.length, skipped });
+    const stmts = [
+      ...added.map((s) => env.DB.prepare('INSERT INTO consult_slots (id, starts_at, minutes, created_at) VALUES (?, ?, ?, ?)').bind(newId('s'), s, CONSULT.minutes, t)),
+      ...restored.map((s) => env.DB.prepare('UPDATE consult_slots SET blocked = 0, booking_id = NULL WHERE starts_at = ?').bind(s)),
+    ];
+    if (stmts.length) await env.DB.batch(stmts);
+    return json({ added: added.length + restored.length, skipped });
   }
   if (path === '/api/consult/admin/slot-delete' && method === 'POST') {
     const b = await readJson(request, 1000);
     const s = await env.DB.prepare(`SELECT s.id, b.status, b.hold_until FROM consult_slots s LEFT JOIN bookings b ON b.id = s.booking_id WHERE s.id = ?`).bind(String(b.id || '')).first();
     if (!s) return error(404, 'not_found', 'Slot not found.');
     if (s.status && (ACTIVE.includes(s.status) || (s.status === 'held' && s.hold_until >= t))) return error(409, 'booked', 'This slot is booked. Cancel the booking first.');
-    await env.DB.prepare('DELETE FROM consult_slots WHERE id = ?').bind(s.id).run();
+    // Kept as blocked, so the weekly availability does not add it back.
+    await env.DB.prepare('UPDATE consult_slots SET blocked = 1, booking_id = NULL WHERE id = ?').bind(s.id).run();
     return json({ ok: true });
   }
   if (path === '/api/consult/admin/booking' && method === 'POST') {
@@ -338,7 +397,7 @@ async function admin(request, env, path, method, now) {
       // The consultant cannot make it: the visitor gets a full refund (and the free hour back), and the slot is removed.
       await env.DB.batch([
         env.DB.prepare("UPDATE bookings SET status = ?, cancelled_at = ?, cancelled_by = 'consultant' WHERE id = ? AND status = 'paid'").bind(bk.amount_minor > 0 ? 'refund_due' : 'cancelled', t, bk.id),
-        env.DB.prepare('DELETE FROM consult_slots WHERE booking_id = ?').bind(bk.id),
+        env.DB.prepare('UPDATE consult_slots SET blocked = 1, booking_id = NULL WHERE booking_id = ?').bind(bk.id),
         releaseFree(env, bk.id),
       ]);
     } else if (b.action === 'refunded') {
@@ -355,6 +414,7 @@ async function admin(request, env, path, method, now) {
 
 /** Account deletion: upcoming paid bookings are cancelled with a refund due; questions are erased. */
 export async function forgetBookings(env, userId, now = new Date()) {
+  await ensureSchema(env);
   const t = nowIso(now);
   const upcoming = (await env.DB.prepare("SELECT id FROM bookings WHERE user_id = ? AND ((status = 'paid' AND starts_at > ?) OR status = 'held')").bind(userId, t).all()).results || [];
   return [
@@ -368,6 +428,7 @@ export async function forgetBookings(env, userId, now = new Date()) {
 
 /** Daily job: expire unpaid holds, erase questions and contact details 90 days after the meeting, drop old holds and 3-year-old free-hour records. */
 export async function consultCleanup(env, now = new Date()) {
+  await ensureSchema(env);
   const t = nowIso(now);
   const old = nowIso(new Date(now.getTime() - CONSULT.keepDetailsDays * 86400000));
   const month = nowIso(new Date(now.getTime() - 30 * 86400000));
@@ -380,5 +441,6 @@ export async function consultCleanup(env, now = new Date()) {
     env.DB.prepare('DELETE FROM free_claims WHERE created_at < ?').bind(nowIso(new Date(now.getTime() - 3 * 365 * 86400000))),
     env.DB.prepare("DELETE FROM bookings WHERE status IN ('expired', 'cancelled') AND paid_at IS NULL AND created_at < ?").bind(month),
     env.DB.prepare('DELETE FROM consult_slots WHERE booking_id IS NULL AND starts_at < ?').bind(month),
+    // (old blocked slots go too: they are in the past, so the availability no longer adds them)
   ]);
 }
