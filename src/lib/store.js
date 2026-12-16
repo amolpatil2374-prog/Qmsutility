@@ -58,12 +58,24 @@ export const PRODUCTS = [
       ['Supplier audit checklist (Excel)', 'Questions for an on-site or remote supplier audit, with scoring.'],
     ],
   }),
+  // US$9 / ₹899 approved by Amol on 2026-12-17. Not part of the starter bundle.
+  toolkit('iso-9001-2026-transition-toolkit', {
+    name: 'ISO 9001:2015 to 2026 Transition Toolkit',
+    short: 'ISO 9001:2026 transition toolkit',
+    usd: 9, inr: 899,
+    blurb: 'Check every clause of your QMS against the 2026 edition, close the gaps and plan your transition audit before the 2015 certificates expire.',
+    contents: [
+      ['Gap analysis (Excel)', 'Every clause from 4 to 10, the reported 2026 changes marked by how many published summaries confirm them, your current state, gaps, actions, owners, and readiness per clause.'],
+      ['Transition plan (Excel)', 'Milestones from gap analysis to transition audit, with owners, dates, days left and late flags, against the reported 2029 deadline.'],
+      ['Transition guide (PDF)', 'Key dates, what changed, how to use the files, a worked example and the sources. Our own summaries: the standard itself is not included.'],
+    ],
+  }),
   toolkit('qms-starter-bundle', {
     name: 'Complete QMS Starter Bundle',
     short: 'QMS starter bundle',
     usd: 19, inr: 1799,
     bundle: ['iso-9001-internal-audit-toolkit', 'ncr-capa-toolkit', 'supplier-quality-toolkit'],
-    blurb: 'All three toolkits, plus a quality objectives tracker, a KPI dashboard and a management review pack. One download.',
+    blurb: 'All three toolkits, plus a quality objectives and KPI tracker and a management review pack. One download.',
     contents: [
       ['ISO 9001 Internal Audit Toolkit', 'Every file listed for that toolkit.'],
       ['NCR and CAPA Toolkit', 'Every file listed for that toolkit.'],
