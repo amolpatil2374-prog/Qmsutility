@@ -11,6 +11,7 @@
 export const STORE_VERSION = '1.0';
 
 // Mid-2026 market rate (about ₹96.5 per US$, July 2026); a test checks every rupee price against it.
+// Rupee prices ₹899 / ₹699 / ₹699 / ₹1,799 approved by Amol on 2026-12-17.
 export const INR_PER_USD = 96;
 
 const toolkit = (id, f) => ({ id, file: `qms-tools-${id}-v${STORE_VERSION}.zip`, ...f });
