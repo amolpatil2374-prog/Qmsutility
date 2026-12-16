@@ -38,7 +38,7 @@ export const PRODUCTS = [
     blurb: 'Record nonconformities, decide disposition, find the root cause and prove the corrective action worked, with a register that counts itself.',
     contents: [
       ['NCR and CAPA register (Excel)', 'One line per nonconformity: source, category, quantity, cost, disposition, CAPA link, days open, overdue flags and a Pareto summary by category.'],
-      ['Nonconformance report form (Word and Excel)', 'Description, containment, disposition with approval, root cause, corrective action and closure.'],
+      ['Nonconformance report form (Word)', 'Description, containment, disposition with approval, root cause, corrective action and closure.'],
       ['Root cause worksheet (Excel)', '5 Whys, is / is-not and a 6M cause list, with a column to record how each cause was verified.'],
       ['Corrective action plan and effectiveness check (Word)', 'Actions tied to root causes, owners, dates, and the evidence that the problem has not come back.'],
       ['Disposition and authority guide (PDF)', 'Use as is, rework, repair, regrade, scrap and return to supplier: when each applies and who may approve it.'],
