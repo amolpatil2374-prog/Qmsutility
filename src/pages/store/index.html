@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QMS Excel and Word Toolkits: Template Store</title>
+<meta name="description" content="Ready-to-use ISO 9001 internal audit, NCR and CAPA, and supplier quality toolkits in Excel and Word. One-time payment, instant download.">
+<link rel="canonical" href="https://qmstools.flow360.tech/store/">
+<!-- Remove noindex when the store opens (STORE_OPEN "1" and the ZIPs are in R2); the page then joins the sitemap. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#12103a">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<!--HEADER-->
+<div class="page-head"><div class="container">
+  <div class="crumbs"><a href="/">All tools</a></div>
+  <h1>Quality toolkits</h1>
+  <p class="lead">Excel and Word templates for audits, nonconformities and suppliers. Pay once, download the ZIP, edit the files as your own.</p>
+</div></div>
+
+<main class="container">
+<div class="card card-pad overlap">
+  <p class="callout" id="closed"><strong>Not on sale yet.</strong> The toolkits are being finished. Buying opens here soon.</p>
+  <p class="callout" id="test-mode" hidden><strong>Test mode.</strong> Payments use Razorpay's test system: no real money is taken.</p>
+  <div class="field" id="cur-field" hidden><label for="currency">Pay in</label><select id="currency"><option value="INR">Indian rupees (₹)</option><option value="USD">US dollars (US$)</option></select></div>
+  <div class="plans" id="products"></div>
+  <div class="alert" id="pay-msg" role="status" aria-live="polite"></div>
+  <p class="hint">Prices in India are in rupees and include GST at 18%; prices outside India are in US dollars. One-time payment by UPI, card or netbanking, handled by Razorpay. The download link works for 24 hours; after that, get a new one below with the ids on your Razorpay receipt.</p>
+</div>
+
+<section class="block">
+  <div class="prose" style="max-width:none">
+    <h2>What is in each toolkit</h2>
+    <div id="contents"></div>
+    <h2 id="recover">Download again</h2>
+    <form id="recover-form" class="card card-pad">
+      <div class="field"><label for="r-order">Order id</label><input id="r-order" required pattern="order_\w+" placeholder="order_…" autocomplete="off"></div>
+      <div class="field"><label for="r-pay">Payment id</label><input id="r-pay" required pattern="pay_\w+" placeholder="pay_…" autocomplete="off"></div>
+      <button class="btn" type="submit">Get a new download link</button>
+    </form>
+    <p>Questions or a GST invoice: <a href="mailto:connect@flow360.tech">connect@flow360.tech</a>. See the <a href="/refund-policy/">refund policy</a> and <a href="/terms/">terms</a>.</p>
+  </div>
+</section>
+</main>
+<!--FOOTER-->
+<script type="module">
+import { PRODUCTS, productById, bundleValue } from '/assets/js/lib/store.js';
+import { gstIncluded } from '/assets/js/lib/pro.js';
+import { esc } from '/assets/js/lib/ui.js';
+const $ = (id) => document.getElementById(id);
+let cfg = { open: false };
+
+function render() {
+  $('products').innerHTML = PRODUCTS.map((p) => `<div class="card plan${p.bundle ? ' best' : ''}">
+  ${p.bundle ? `<span class="tag">Save US$${bundleValue(p) - p.usd}</span>` : ''}<h3>${esc(p.name)}</h3>
+  <div class="price">₹${p.inr.toLocaleString('en-IN')}</div>
+  <div class="usd">Includes ₹${gstIncluded(p.inr).toFixed(2)} GST (18%)</div>
+  <div class="usd">US$${p.usd} outside India</div>
+  <p>${esc(p.blurb)}</p>
+  <button class="btn ${p.bundle ? 'primary' : ''}" type="button" ${cfg.open ? `data-product="${p.id}"` : 'disabled'}>${cfg.open ? 'Buy' : 'Coming soon'}</button>
+</div>`).join('');
+  $('contents').innerHTML = PRODUCTS.map((p) => `<h3>${esc(p.name)}</h3><ul>${p.contents.map(([t, d]) => `<li><strong>${esc(t)}.</strong> ${esc(d)}</li>`).join('')}</ul>`).join('');
+}
+function msg(html, tone = '') { const m = $('pay-msg'); m.className = `alert ${tone}`; m.innerHTML = html; m.scrollIntoView({ block: 'nearest' }); }
+async function post(path, body) {
+  const res = await fetch(path, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  let data = {}; try { data = await res.json(); } catch { /* empty */ }
+  return { status: res.status, data };
+}
+function ready(v) {
+  const p = productById(v.product);
+  msg(`<strong>Payment received. <a href="${esc(v.url)}">Download ${esc(p ? p.name : 'your toolkit')}</a></strong> (ZIP). The link works for 24 hours.<br>
+    Keep your order id <code>${esc(v.orderId)}</code> and the payment id from your Razorpay receipt to download again later.`, 'ok');
+}
+function loadCheckout() {
+  if (window.Razorpay) return Promise.resolve();
+  return new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'https://checkout.razorpay.com/v1/checkout.js'; sc.onload = ok; sc.onerror = fail; document.head.appendChild(sc); });
+}
+async function buy(id, btn) {
+  btn.disabled = true; msg('Starting secure checkout…');
+  try {
+    const o = await post('/api/store/order', { product: id, currency: $('currency').value });
+    if (o.status !== 200) { msg(esc(o.data.message || o.data.error || 'Checkout could not start. Please try again.'), 'err'); return; }
+    await loadCheckout();
+    const rzp = new window.Razorpay({
+      key: o.data.keyId, order_id: o.data.orderId, amount: o.data.amount, currency: o.data.currency,
+      name: 'QMS Tools', description: productById(id).name, theme: { color: '#12103a' },
+      handler: async (r) => {
+        msg('Checking your payment…');
+        const v = await post('/api/store/verify', r);
+        if (v.status === 200) ready(v.data);
+        else msg(`We could not confirm the payment yet (${esc(v.data.error || v.data.message || 'error')}). If money left your account, nothing is lost: use "Download again" below in a minute with order id <code>${esc(r.razorpay_order_id)}</code> and payment id <code>${esc(r.razorpay_payment_id)}</code>, or write to <a href="mailto:connect@flow360.tech">connect@flow360.tech</a>.`, 'err');
+      },
+      modal: { ondismiss: () => { if (!$('pay-msg').classList.contains('ok')) msg('Checkout closed. You have not been charged.'); } },
+    });
+    rzp.on('payment.failed', (e) => msg(`Payment failed: ${esc(e?.error?.description || 'please try again')}. You have not been charged.`, 'err'));
+    rzp.open();
+  } catch {
+    msg('Checkout could not load. Check your connection or ad blocker and try again.', 'err');
+  } finally { btn.disabled = false; }
+}
+$('products').addEventListener('click', (e) => { const b = e.target.closest('button[data-product]'); if (b) buy(b.dataset.product, b); });
+$('recover-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const v = await post('/api/store/recover', { orderId: $('r-order').value.trim(), paymentId: $('r-pay').value.trim() });
+  if (v.status === 200) ready(v.data); else msg(esc(v.data.message || v.data.error || 'No paid order found for those ids.'), 'err');
+});
+render();
+try { const r = await fetch('/api/store/config', { credentials: 'same-origin' }); if (r.ok) cfg = await r.json(); } catch { /* store stays closed */ }
+if (cfg.open) {
+  $('closed').hidden = true;
+  $('cur-field').hidden = false;
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  $('currency').value = tz === 'Asia/Kolkata' || tz === 'Asia/Calcutta' ? 'INR' : 'USD';
+  $('test-mode').hidden = cfg.mode !== 'test';
+  render();
+}
+</script>
+</body>
+</html>

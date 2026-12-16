@@ -31,6 +31,9 @@
   ],
   // Encrypted Pro file vault. Uncomment once the R2 bucket `qmstools-files` exists.
   // "r2_buckets": [{ "binding": "FILES", "bucket_name": "qmstools-files" }],
+  // Template store ZIPs (worker/store.js), same bucket under store/. A separate binding, so opening the
+  // store does not also switch on the vault. Uncomment once the bucket exists; then set STORE_OPEN "1".
+  // "r2_buckets": [{ "binding": "STORE_FILES", "bucket_name": "qmstools-files" }],
   "vars": {
     "GOOGLE_CLIENT_ID": "665762762623-pnuhju0um2gadkbh5882hg9tm68fptoe.apps.googleusercontent.com",
     "PAYMENTS_LIVE": "1",
